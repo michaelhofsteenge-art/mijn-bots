@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T13:31:42+01:00",
+  "generated_at": "2026-11-29T14:30:16+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -460,8 +460,9 @@
       "text": "Voorbereiden zaterdag AvGW",
       "due": "2026-11-26T09:00",
       "created": "2026-11-25T15:24:25",
-      "status": "herinnerd",
-      "remindedAt": "2026-11-26T09:17:19"
+      "status": "afgerond",
+      "remindedAt": "2026-11-26T09:17:19",
+      "doneAt": "2026-11-29T13:42:43"
     },
     {
       "id": "r-645cd699c9",

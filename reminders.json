@@ -112,8 +112,9 @@
     "text": "Voorbereiden zaterdag AvGW",
     "due": "2026-11-26T09:00",
     "created": "2026-11-25T15:24:25",
-    "status": "herinnerd",
-    "remindedAt": "2026-11-26T09:17:19"
+    "status": "afgerond",
+    "remindedAt": "2026-11-26T09:17:19",
+    "doneAt": "2026-11-29T13:42:43"
   },
   {
     "id": "r-645cd699c9",
