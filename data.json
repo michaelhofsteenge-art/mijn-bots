@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T12:31:30+01:00",
+  "generated_at": "2026-11-29T13:31:42+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -476,8 +476,9 @@
       "text": "Sinterklaas gedicht Kristie en Heleen",
       "due": "2026-11-29T09:00",
       "created": "2026-11-25T15:23:53",
-      "status": "herinnerd",
-      "remindedAt": "2026-11-29T09:01:32"
+      "status": "afgerond",
+      "remindedAt": "2026-11-29T09:01:32",
+      "doneAt": "2026-11-29T12:59:05"
     },
     {
       "id": "r-2d02dce83e",

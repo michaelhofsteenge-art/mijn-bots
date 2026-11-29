@@ -128,8 +128,9 @@
     "text": "Sinterklaas gedicht Kristie en Heleen",
     "due": "2026-11-29T09:00",
     "created": "2026-11-25T15:23:53",
-    "status": "herinnerd",
-    "remindedAt": "2026-11-29T09:01:32"
+    "status": "afgerond",
+    "remindedAt": "2026-11-29T09:01:32",
+    "doneAt": "2026-11-29T12:59:05"
   },
   {
     "id": "r-2d02dce83e",
