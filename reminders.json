@@ -138,8 +138,8 @@
     "text": "Rik ff bellen verjaardag",
     "due": "2026-11-30T09:00",
     "created": "2026-11-29T23:57:18",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "herinnerd",
+    "remindedAt": "2026-11-30T09:05:11"
   },
   {
     "id": "r-2d02dce83e",
