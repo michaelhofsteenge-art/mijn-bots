@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:30:13+01:00",
+  "generated_at": "2026-11-30T20:33:45+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -486,8 +486,9 @@
       "text": "Rik ff bellen verjaardag",
       "due": "2026-11-30T09:00",
       "created": "2026-11-29T23:57:18",
-      "status": "herinnerd",
-      "remindedAt": "2026-11-30T09:05:11"
+      "status": "afgerond",
+      "remindedAt": "2026-11-30T09:05:11",
+      "doneAt": "2026-11-30T20:26:38"
     },
     {
       "id": "r-2d02dce83e",
