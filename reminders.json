@@ -157,5 +157,13 @@
     "created": "2026-11-27T09:30:08",
     "status": "gepland",
     "remindedAt": null
+  },
+  {
+    "id": "r-bc4ca72e9a",
+    "text": "recept apotheek ophalen",
+    "due": "2026-12-02T09:00",
+    "created": "2026-12-01T17:10:08",
+    "status": "gepland",
+    "remindedAt": null
   }
 ]
