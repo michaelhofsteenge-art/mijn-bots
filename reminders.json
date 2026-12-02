@@ -165,8 +165,8 @@
     "text": "recept apotheek ophalen",
     "due": "2026-12-02T09:00",
     "created": "2026-12-01T17:10:08",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "herinnerd",
+    "remindedAt": "2026-12-02T09:04:17"
   },
   {
     "id": "r-2a415ccf39",
