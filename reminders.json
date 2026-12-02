@@ -147,8 +147,9 @@
     "text": "Sinterklaas kado's inpakken (genoeg papier?)",
     "due": "2026-12-02T09:00",
     "created": "2026-11-27T09:28:22",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "afgerond",
+    "remindedAt": null,
+    "doneAt": "2026-12-01T22:35:37"
   },
   {
     "id": "r-8927634fa7",
@@ -172,7 +173,8 @@
     "text": "kado papier kopen",
     "due": "2026-12-02T09:00",
     "created": "2026-12-01T18:58:07",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "afgerond",
+    "remindedAt": null,
+    "doneAt": "2026-12-01T22:35:41"
   }
 ]
