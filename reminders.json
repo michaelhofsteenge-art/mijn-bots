@@ -121,8 +121,9 @@
     "text": "Boustuk loge afmaken",
     "due": "2026-11-28T09:00",
     "created": "2026-11-27T09:28:43",
-    "status": "herinnerd",
-    "remindedAt": "2026-11-28T09:11:07"
+    "status": "afgerond",
+    "remindedAt": "2026-11-28T09:11:07",
+    "doneAt": "2026-12-02T23:37:15"
   },
   {
     "id": "r-bdda266686",
