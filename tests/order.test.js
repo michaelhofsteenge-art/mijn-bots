@@ -45,12 +45,12 @@ function logicTests() {
   assert.ok(app.indexOf("onderzoek-guest-order") > 0);
   assert.ok(app.indexOf("onderzoek-guest-hidden") > 0);
   assert.ok(app.indexOf('APP === "onderzoek"') > 0);
-  ["v57", "v36", "v38"].forEach(function (v, i) {
+  ["v58", "v37", "v39"].forEach(function (v, i) {
     var file = ["sw.js", "onderzoek/sw.js", "acties/sw.js"][i];
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf('VERSION = "' + v + '"') > 0, file);
   });
   ["index.html", "onderzoek/index.html", "acties/index.html"].forEach(function (file) {
-    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261203a") > 0, file);
+    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261203b") > 0, file);
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261109b") < 0, file);
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261116a") < 0, file);
   });

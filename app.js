@@ -955,6 +955,7 @@
   // Herinneringen staan centraal in de Mijn Bots-API (Vercel). data.json is alleen terugval.
   var REM_KEY = "mijnbots-reminders"; // oude lokale opslag (mailto-tijdperk), wordt eenmalig gemigreerd
   var REM_ID = "__herinneringen";
+  var ENERGY_ID = "__energieprijs";
   function remPad(n) { return ("0" + n).slice(-2); }
   function remWhen(due) {
     var p = due.split(/[-T:]/).map(Number);
@@ -1487,7 +1488,8 @@
     if (APP === "onderzoek" && !bots.length && hiddenBots.length && !state.orderMode) {
       emptyNote = '<p class="empty">Alle tegels zijn verborgen. Tik op Tegels aanpassen om ze terug te zetten.</p>';
     }
-    $("botList").innerHTML = guestNote + orderBarHtml() + (APP === "onderzoek" && bots.length ? mgmtSummaryHtml(bots) : "") + bots.map(function (b, i) {
+    var energyTile = (APP === "onderzoek" && window.EnergieOnderzoek) ? EnergieOnderzoek.tileHtml() : "";
+    $("botList").innerHTML = guestNote + orderBarHtml() + energyTile + (APP === "onderzoek" && bots.length ? mgmtSummaryHtml(bots) : "") + bots.map(function (b, i) {
       var html = botBtnHtml(b);
       if (APP === "onderzoek") html = tileWrapHtml(b, html, i, bots.length);
       if (!remInserted && isEmailBot(b)) { remInserted = true; html += remHomeButtonHtml(); }
@@ -1512,6 +1514,7 @@
     }
     syncOrderButton();
     showChromeTips();
+    if (APP === "onderzoek" && window.EnergieOnderzoek) EnergieOnderzoek.paintTile();
   }
   // Managementsamenvatting (Onderzoek-home): dynamisch uit data.json, nieuwe bots komen er vanzelf in.
   function msPlain(s) {
@@ -1610,6 +1613,15 @@
     })(b);
   }
   function renderDetail(id) {
+    if (id === ENERGY_ID) {
+      if (APP !== "onderzoek") { location.replace(appUrl("onderzoek") + "#/bot/" + encodeURIComponent(ENERGY_ID)); return; }
+      $("detailBar").style.setProperty("--c", "#0F766E");
+      $("detailEmoji").textContent = "⚡";
+      $("detailName").textContent = "Energieprijs";
+      $("topicsBtn").hidden = true;
+      if (window.EnergieOnderzoek) EnergieOnderzoek.render();
+      return;
+    }
     if (id === REM_ID) { renderRemindersDetail(); return; }
     var b = findBot(id);
     if (!b) { location.hash = ""; return; }
@@ -1667,7 +1679,7 @@
     if (m && state.data) {
       var botId = decodeURIComponent(m[1]);
       // Link naar een bot die in de andere app (of op het keuzescherm) hoort: daarheen doorsturen.
-      var target = botId === REM_ID ? "acties" : (findBot(botId) ? appForBot(findBot(botId)) : null);
+      var target = botId === REM_ID ? "acties" : (botId === ENERGY_ID ? "onderzoek" : (findBot(botId) ? appForBot(findBot(botId)) : null));
       if (target && target !== APP) { location.replace(appUrl(target) + location.hash); return; }
       if (state._detailBotId !== botId) {
         state.mailOpenId = null;
@@ -1872,7 +1884,10 @@
   });
   $("refreshBtn").addEventListener("click", function () {
     var btn = $("refreshBtn"); btn.classList.add("spin");
-    loadData(true).then(function () { btn.classList.remove("spin"); });
+    loadData(true).then(function () {
+      btn.classList.remove("spin");
+      if (state._detailBotId === ENERGY_ID && window.EnergieOnderzoek) EnergieOnderzoek.reload();
+    });
   });
   window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", function () {

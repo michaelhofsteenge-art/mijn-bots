@@ -86,6 +86,27 @@ function logicTests() {
   assert.strictEqual(ext.max, 0.3);
   assert.strictEqual(EP.band(slots[1], slots), "laag");
   assert.strictEqual(EP.rangeLabel(slots[0].from, slots[0].till), EP.formatTime(slots[0].from) + "–" + EP.formatTime(slots[0].till));
+
+  var p2026 = EP.hourPrice(0.1, "2026-12-03");
+  assert.ok(Math.abs(p2026.allIn - (0.1 + 0.09161 + 0.015) * 1.21) < 1e-9);
+  assert.strictEqual(p2026.ode, 0);
+  assert.strictEqual(p2026.markupVerified, true);
+  var p2025 = EP.hourPrice(0.1, "2025-06-15");
+  assert.ok(Math.abs(p2025.allIn - (0.1 + 0.10154 + 0.015) * 1.21) < 1e-9);
+  assert.strictEqual(p2025.markupVerified, false);
+  var p2022 = EP.hourPrice(0.1, "2022-01-15");
+  assert.ok(Math.abs(p2022.allIn - (0.1 + 0.03679 + 0.0305 + 0.015) * 1.21) < 1e-9);
+  assert.strictEqual(EP.hourPrice(0.1, "2018-01-01"), null);
+  assert.deepStrictEqual(EP.weekBounds("2026-12-03"), { start: "2026-11-30", end: "2026-12-06" });
+  assert.deepStrictEqual(EP.monthBounds("2026-12-03"), { start: "2026-12-01", end: "2026-12-31", next: "2027-01-01" });
+  var hours = EP.decorateHours(EP.hoursFromEnergyZero([
+    { readingDate: "2026-12-02T23:00:00Z", price: 0.2 },
+    { readingDate: "2026-12-03T00:00:00Z", price: 0.3 },
+    { readingDate: "2026-12-03T00:00:00Z", price: 0.3 }
+  ]));
+  assert.strictEqual(hours.length, 2);
+  assert.strictEqual(hours[0].date, "2026-12-03");
+  assert.ok(hours[0].parts.allIn > hours[0].marketExcl);
   console.log("energieprijs logic: ok");
 }
 
