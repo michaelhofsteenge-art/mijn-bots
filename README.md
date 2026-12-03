@@ -60,7 +60,8 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 ## Apps (keuzescherm op de root)
 - `acties/` = **App Acties Michael** (Email Reageren, Herinneringen, GV-vacatures, Crypto Adviseur)
 - `onderzoek/` = **App Onderzoek** (alle andere bots, ook nieuwe bots uit bots.json)
-- `energieprijs/` = **Energieprijs** (actuele day-ahead stroomprijs Nederland, los van de bots en zonder pincode)
+- `energieprijs/` = **Energieprijs** (actuele kwartierprijs, los van de bots en zonder pincode)
+- In **Onderzoek** staat dezelfde markt als uurprijs all-in, met historie vanaf 2019 (`#/bot/__energieprijs`)
 - Root `./` = keuzescherm; oude deep links (`#/bot/<id>`) sturen door naar de juiste bot-app.
 - Eén codebase: `acties/index.html` en `onderzoek/index.html` zetten `APP_VARIANT` en laden `../app.js`; de indeling staat in `ACTIES_KEYS` in app.js.
 - Eigen manifest, iconen (`make_app_icons.py`) en service worker per app. **Na een wijziging aan app.js/style.css/md.js: verhoog VERSION in sw.js, onderzoek/sw.js en acties/sw.js, en `?v=` in de drie index.html.** Energieprijs heeft een eigen `sw.js` en eigen `?v=`.

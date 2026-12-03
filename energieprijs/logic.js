@@ -363,6 +363,101 @@
     return sum / slots.length;
   }
 
+  // Belastingdienst, "Belasting op elektriciteit", schijf tot 10.000 kWh, excl. btw.
+  // ODE: dezelfde pagina, "Opslag duurzame energie" op elektriciteit, schijf 0 t/m 10.000 kWh, excl. btw.
+  // Vanaf 2023 is de ODE € 0 en zit die in de energiebelasting.
+  var TAX_EB = { 2019: 0.09863, 2020: 0.09770, 2021: 0.09428, 2022: 0.03679, 2023: 0.12599, 2024: 0.10880, 2025: 0.10154, 2026: 0.09161 };
+  var TAX_ODE = { 2019: 0.0189, 2020: 0.0273, 2021: 0.0300, 2022: 0.0305, 2023: 0, 2024: 0, 2025: 0, 2026: 0 };
+  var TAX_CREDIT_BY_YEAR = { 2019: 257.54, 2020: 435.68, 2021: 461.62, 2022: 681.63, 2023: 493.27, 2024: 521.81, 2025: 524.95, 2026: 519.80 };
+  var MARKUP_EXCL = 0.015;
+  var MARKUP_VERIFIED_FROM = "2025-10-01";
+  var HISTORY_FROM = "2019-01-01";
+
+  function yearOf(dateStr) { return Number(String(dateStr).slice(0, 4)); }
+
+  function weekdayIndex(dateStr) {
+    var parts = dateStr.split("-").map(Number);
+    var noon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
+    var name = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(noon);
+    return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[name];
+  }
+
+  function weekBounds(dateStr) {
+    var idx = weekdayIndex(dateStr);
+    var monday = addCalendarDays(dateStr, idx === 0 ? -6 : 1 - idx);
+    return { start: monday, end: addCalendarDays(monday, 6) };
+  }
+
+  function monthBounds(dateStr) {
+    var y = Number(dateStr.slice(0, 4));
+    var m = Number(dateStr.slice(5, 7));
+    var start = dateStr.slice(0, 7) + "-01";
+    var next = m === 12 ? (y + 1) + "-01-01" : y + "-" + (m + 1 < 10 ? "0" : "") + (m + 1) + "-01";
+    return { start: start, end: addCalendarDays(next, -1), next: next };
+  }
+
+  function hourPrice(marketExcl, dateStr) {
+    var year = yearOf(dateStr);
+    if (!Object.prototype.hasOwnProperty.call(TAX_EB, year) || !Object.prototype.hasOwnProperty.call(TAX_ODE, year)) return null;
+    var eb = TAX_EB[year];
+    var ode = TAX_ODE[year];
+    return {
+      date: dateStr,
+      year: year,
+      marketExcl: marketExcl,
+      marketIncl: marketExcl * (1 + VAT),
+      eb: eb,
+      ode: ode,
+      markupExcl: MARKUP_EXCL,
+      markupVerified: dateStr >= MARKUP_VERIFIED_FROM,
+      allIn: (marketExcl + eb + ode + MARKUP_EXCL) * (1 + VAT)
+    };
+  }
+
+  function hoursFromEnergyZero(prices) {
+    var slots = [];
+    (prices || []).forEach(function (p) {
+      var market = Number(p.price != null ? p.price : p.energyPriceExcl);
+      var fromIso = p.readingDate || p.from;
+      if (!isFinite(market) || !fromIso) return;
+      var from = new Date(fromIso);
+      if (isNaN(from.getTime())) return;
+      slots.push({ from: from, till: new Date(from.getTime() + 3600000), marketExcl: market });
+    });
+    slots.sort(function (a, b) { return a.from - b.from; });
+    var out = [];
+    slots.forEach(function (s) {
+      if (!out.length || out[out.length - 1].from.getTime() !== s.from.getTime()) out.push(s);
+    });
+    return out;
+  }
+
+  function decorateHours(slots) {
+    return slots.map(function (s) {
+      var dateStr = amsterdamDate(s.from);
+      return { from: s.from, till: s.till, date: dateStr, marketExcl: s.marketExcl, parts: hourPrice(s.marketExcl, dateStr) };
+    });
+  }
+
+  function mean(nums) {
+    if (!nums.length) return null;
+    var sum = 0;
+    nums.forEach(function (n) { sum += n; });
+    return sum / nums.length;
+  }
+
+  function hourLabels(hours) {
+    var base = hours.map(function (h) { return rangeLabel(h.from, h.till); });
+    var tally = {};
+    base.forEach(function (label) { tally[label] = (tally[label] || 0) + 1; });
+    var seen = {};
+    return base.map(function (label) {
+      if (tally[label] < 2) return label;
+      seen[label] = (seen[label] || 0) + 1;
+      return label + (seen[label] === 1 ? " · zomertijd" : " · wintertijd");
+    });
+  }
+
   function revive(rawSlots) {
     return withDuration((rawSlots || []).map(function (s) {
       return {
@@ -404,6 +499,20 @@
     extremes: extremes,
     band: band,
     average: average,
-    revive: revive
+    revive: revive,
+    TAX_EB: TAX_EB,
+    TAX_ODE: TAX_ODE,
+    TAX_CREDIT_BY_YEAR: TAX_CREDIT_BY_YEAR,
+    MARKUP_EXCL: MARKUP_EXCL,
+    MARKUP_VERIFIED_FROM: MARKUP_VERIFIED_FROM,
+    HISTORY_FROM: HISTORY_FROM,
+    yearOf: yearOf,
+    weekBounds: weekBounds,
+    monthBounds: monthBounds,
+    hourPrice: hourPrice,
+    hoursFromEnergyZero: hoursFromEnergyZero,
+    decorateHours: decorateHours,
+    mean: mean,
+    hourLabels: hourLabels
   };
 });

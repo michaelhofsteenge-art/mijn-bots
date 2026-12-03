@@ -1,6 +1,6 @@
 // Service worker voor Energieprijs (scope /mijn-bots/energieprijs/).
 // App-bestanden: network-first, offline uit de eigen cache. Verhoog VERSION na een wijziging.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = "energieprijs-shell-" + VERSION;
 const SHELL = [
   "./", "index.html", "style.css", "logic.js", "app.js", "manifest.webmanifest",

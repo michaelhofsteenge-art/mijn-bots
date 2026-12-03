@@ -189,6 +189,7 @@ html[data-theme="dark"] .tab.is-on { color: #042F2E; }
 .assumptions li { margin: 6px 0; font-size: 13.5px; line-height: 1.45; }
 .assumptions h2 { margin-bottom: 2px; }
 .source, .install { padding: 0 6px; }
+.source a { color: inherit; font-weight: 750; }
 .empty { text-align: center; color: var(--muted); }
 .retry {
   display: block;

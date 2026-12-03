@@ -371,6 +371,7 @@
     root.innerHTML = hero + winHtml + tabs + body +
       '<section class="assumptions">' + assumptionHtml(payload, nowSlot) + "</section>" +
       '<p class="source">' + esc(copy.line) + "</p>" +
+      '<p class="source"><a href="../onderzoek/#/bot/__energieprijs">Uurprijzen en historie staan in Onderzoek</a></p>' +
       '<p class="install" id="installTip" hidden>Chrome op de iPhone opent deze pagina als tab. Voor een icoon op het beginscherm: open de site in Safari, tik op Deel en kies Zet op beginscherm.</p>';
     state.renderedDate = date;
 
