@@ -45,14 +45,19 @@ function logicTests() {
   assert.ok(app.indexOf("onderzoek-guest-order") > 0);
   assert.ok(app.indexOf("onderzoek-guest-hidden") > 0);
   assert.ok(app.indexOf('APP === "onderzoek"') > 0);
-  ["v56", "v35", "v37"].forEach(function (v, i) {
+  ["v57", "v36", "v38"].forEach(function (v, i) {
     var file = ["sw.js", "onderzoek/sw.js", "acties/sw.js"][i];
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf('VERSION = "' + v + '"') > 0, file);
   });
   ["index.html", "onderzoek/index.html", "acties/index.html"].forEach(function (file) {
-    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261116a") > 0, file);
+    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261203a") > 0, file);
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261109b") < 0, file);
+    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261116a") < 0, file);
   });
+  var pub = fs.readFileSync(path.join(ROOT, "publish.sh"), "utf8");
+  assert.ok(pub.indexOf("[ \"$key\" = sligro ] && src=/workspace/sligro-research") > 0, "publish.sh mist de Sligro-bron");
+  assert.ok(pub.indexOf("date -r") > 0, "publish.sh moet de mtime van het bronbestand bewaren in de doelnaam");
+  assert.ok(app.indexOf('b.key === "sligro"') > 0 && app.indexOf('bot.key === "sligro"') > 0, "app.js mist sligro");
   console.log("order logic: ok");
 }
 

@@ -68,6 +68,9 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 ## AI-weekupdate (Onderzoek)
 Bot **AI** (key `airesearch`) staat in App Onderzoek. Blockchain blijft de bestaande bot. Het weekrapport komt uit `/workspace/ai-research/report-YYYY-MM-DD.md` en wordt door `publish.sh` naar `updates/airesearch/` gekopieerd. Vorm, datumregel en de eerste historische editie (periode t/m 1 november 2026): `update_data.md`. Die editie zit in deze branch ter controle; `publish.sh` pusht naar `main` en wordt pas gedraaid na aparte toestemming.
 
+## Sligro-weekupdate (Onderzoek, sinds 3-12-2026, sw v57 / onderzoek v36 / acties v38, ?v=20261203a)
+Bot **Sligro** (key `sligro`, 🛒) staat in App Onderzoek, met dezelfde weergave als AI: samenvatting en conclusies bovenaan, knop **Alles lezen**, daarna de genummerde blokken, en oudere edities eronder. Het weekrapport komt uit `/workspace/sligro-research/report-YYYY-MM-DD.md` (elke maandag rond 07:00). `publish.sh` kopieert dat naar `updates/sligro/<datum>T<uu>-<mm>.md`: de datum komt uit de bestandsnaam, het tijdstip uit de mtime van het bronbestand. Vorm (tien blokken, niet acht): `update_data.md`. De editie zelf zit niet in de repo; `publish.sh` publiceert die na merge. Controle: `python3 tests/check_sligro_report.py <bestand>`.
+
 ## Email Reageren: vakje vs. tekst (sinds 19-10-2026, sw v23 / acties v2)
 - Alleen het **vakje** (eigen `<label class="email-check-box">`, ~52px tikvlak) zet een mail in het archief.
 - De **tekst** is een link (`a.mail-open`, nieuw tabblad) naar de mail zelf: veld `link` per item in de mailacties-API

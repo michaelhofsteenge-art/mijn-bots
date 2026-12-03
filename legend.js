@@ -1343,6 +1343,139 @@
     },
 
     {
+      keys: { sligro: 1 },
+      term: "EBITDA",
+      text: "Bedrijfsresultaat vóór rente, belasting, afschrijvingen en amortisatie. Het weekrapport zet EBITDA naast de halfjaarcijfers.",
+      hit: function (t) { return /\bEBITDA\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "EBIT",
+      text: "Operationeel resultaat vóór rente en belasting. Het weekrapport noemt EBIT bij de halfjaarcijfers, los van EBITDA.",
+      hit: function (t) { return /\bEBIT\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "CX",
+      text: "Customer experience, klantervaring. Het rapport noemt de towers CX en digital CX en schrijft later Customer Experience uit.",
+      hit: function (t) { return /\bCX\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "TCS",
+      text: "Tata Consultancy Services. Het rapport schrijft die naam voluit en gebruikt TCS bij de kansen per tower.",
+      hit: function (t) { return /\bTCS\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "CRM",
+      text: "Klantrelatiebeheer (customer relationship management). Het rapport noemt CRM in het herstelplan en schrijft de letters niet uit.",
+      hit: function (t) { return /\bCRM\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "SAP",
+      text: "Bedrijfssoftware voor het centrale systeem. Het rapport noemt SAP bij de transitie en de kassa-koppeling.",
+      hit: function (t) { return /\bSAP\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "ERP",
+      text: "Centraal bedrijfssysteem (enterprise resource planning). Het rapport beschrijft de ERP-transitie en de boekhouding daarvan.",
+      hit: function (t) { return /\bERP\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "FTE",
+      text: "Voltijdequivalent. Het rapport noemt een doel van minder FTE bij CRM.",
+      hit: function (t) { return /\bFTE\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "IFRS",
+      text: "Internationale boekhoudregels. Het rapport noemt de IFRS-verwerking van de ERP-transitie.",
+      hit: function (t) { return /\bIFRS\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "SaaS",
+      text: "Software als online dienst. Het rapport noemt de SaaS-behandeling waarbij ERP-kosten eerder als kosten worden geboekt.",
+      hit: function (t) { return /\bSaaS\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "FSIN",
+      text: "Foodservice Instituut Nederland. Het rapport citeert FSIN-cijfers; de bronlink gebruikt die naam.",
+      hit: function (t) { return /\bFSIN\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "CMD",
+      text: "Capital Markets Day. Het rapport noemt het CMD-plan; de bronlink heet Capital Markets Day.",
+      hit: function (t) { return /\bCMD\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "POS",
+      text: "Kassa (point of sale). Het rapport noemt een nieuw POS-platform voor de cash-and-carry.",
+      hit: function (t) { return /\bPOS\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "O2C",
+      text: "Order-to-cash: van bestelling tot betaling. Het rapport schrijft order-to-cash en kort dat af tot O2C.",
+      hit: function (t) { return /\bO2C\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "KPI",
+      text: "Stuurgetal. Het rapport noemt klanttevredenheidsdoelen als KPI’s.",
+      hit: function (t) { return /\bKPI\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "MKB",
+      text: "Midden- en kleinbedrijf. Het rapport zet MKB tegenover landelijke ketens.",
+      hit: function (t) { return /\bMKB\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "CEO",
+      text: "Hoogste bestuurder. Het rapport noemt de CEO bij naam.",
+      hit: function (t) { return /\bCEO\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "CFO",
+      text: "Financieel directeur. Het rapport noemt de CFO bij naam.",
+      hit: function (t) { return /\bCFO\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "RvC",
+      text: "Raad van Commissarissen. Het rapport schrijft die naam zo uit.",
+      hit: function (t) { return /\bRvC\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "AvA",
+      text: "Algemene vergadering van aandeelhouders. Het rapport noemt de AvA en de agenda.",
+      hit: function (t) { return /\bAvA\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "ACM",
+      text: "Autoriteit Consument & Markt. Het rapport noemt een ACM-toestemming voor een overname.",
+      hit: function (t) { return /\bACM\b/.test(t); }
+    },
+    {
+      keys: { sligro: 1 },
+      term: "DC",
+      text: "Distributiecentrum. Het rapport noemt een DC; een bronlink schrijft distributiecentrum.",
+      hit: function (t) { return /\bDC\b/.test(t); }
+    },
+
+    {
       keys: { gvresearch: 1, statines: 1, parkinson: 1, tcs: 1, blockchain: 1, quantum: 1, covidkritisch: 1 },
       term: "DOI",
       text: "Vast nummer van een publicatie. Een link met doi.org of doi: wijst daarmee naar het artikel.",

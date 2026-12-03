@@ -14,6 +14,7 @@ Voor elk van de bots (zie `bots.json`):
 | klimaat | Klimaat Kritisch | 80ec10c0-457b-46f7-b152-23e19cba262a |
 | congres | Congres Trades | a0738999-573e-47b3-8b79-8d39798a19a8 |
 | airesearch | AI | 571ba203-9b88-40a8-b5e6-2b215f8e0446 |
+| sligro | Sligro | (bot-id onbekend; id in bots.json = `sligro`) |
 | covidkritisch | Covid kritisch | (bot-id onbekend; id in bots.json = `covidkritisch`) |
 
 1. Lees het gesprek van de bot met de tool **ReadTranscript** (dynamische namespace `cursor`,
@@ -98,6 +99,52 @@ Periode: <begin> t/m <eind>. De titeldatum is de einddatum van de verslagperiode
 ### Eerste historische editie
 
 `updates/airesearch/2026-11-01T00-00.md` is de gecontroleerde selectie voor **26 oktober t/m 1 november 2026** (week 44). Het tijdstip `00:00` betekent: alleen de periode-einddatum is vastgelegd, geen publicatieklok. Dit is geen rapport van 9 november. `publish.sh` is voor deze editie niet gedraaid.
+
+## Sligro-weekupdate (`sligro`)
+
+De bot schrijft één weekrapport, elke maandag rond 07:00, naar:
+
+```
+/workspace/sligro-research/report-YYYY-MM-DD.md
+```
+
+`YYYY-MM-DD` is de editiedatum in de bestandsnaam. `publish.sh` kopieert dat bestand, op dezelfde manier als de AI-weekupdate, naar `updates/sligro/<datum>T<uu>-<mm>.md` en bouwt daarna `data.json`. De datum komt uit de bestandsnaam; `uu-mm` is de mtime van het bronbestand. De key is `sligro` (map `updates/sligro/`). Niet de AI-map of de Blockchain-pipeline gebruiken.
+
+Zolang er nog geen bestand is, toont de app “Nog geen update beschikbaar”. Staat het rapport eenmaal in `data.json`, dan komt de tegel vanzelf in de managementsamenvatting: de eerste alinea onder `## Samenvatting en conclusies`. De app toont per bot de nieuwste 3 edities.
+
+De weergave is die van de AI-tegel: samenvatting en conclusies bovenaan, knop **Alles lezen**, daarna elk genummerd blok als onderwerp. Het aantal blokken komt uit de koppen; niets in de app gaat uit van acht.
+
+### Vaste vorm
+
+```markdown
+# Sligro — weekupdate <datum>
+
+## Samenvatting en conclusies
+
+<alinea>
+
+**Conclusies:**
+
+- <punt>
+
+## 1. Top 3 van de week
+## 2. Cijfers en financiële prestaties
+## 3. Persberichten en nieuws
+## 4. Management en governance
+## 5. Zorgen en risico's
+## 6. Strategie en nieuwe ontwikkelingen
+## 7. Concurrenten en markt
+## 8. IT-innovaties en TCS-kansen per tower
+## 9. Gespreksstarters voor de directie
+## 10. Om in de gaten te houden
+```
+
+- Precies deze tien genummerde blokken, in deze volgorde. Een blok zonder nieuws blijft staan, met een korte melding.
+- `###` subkoppen zijn toegestaan, ook binnen de samenvatting.
+- Bronnen zijn markdownlinks `[label](https://…)` of een kale `https://`-URL.
+- Afkortingen die in de tekst voorkomen (EBITDA, CX, TCS, CRM, SAP en andere uit `legend.js` met `keys: { sligro: 1 }`) krijgen een legenda op de tegel.
+- Controle vóór opname: `python3 tests/check_sligro_report.py <bestand>`.
+- De editie zelf wordt niet met de app-code gecommit. `publish.sh` zet hem in `updates/sligro/` na merge, zodra het bestand op de publicatiemachine staat.
 
 ## Covid kritisch (`covidkritisch`)
 
