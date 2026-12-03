@@ -126,5 +126,13 @@
     "emoji": "🤖",
     "color": "#155E75",
     "subtitle": "Weekupdate AI-onderzoek"
+  },
+  {
+    "id": "sligro",
+    "key": "sligro",
+    "name": "Sligro",
+    "emoji": "🛒",
+    "color": "#E85D04",
+    "subtitle": "Weekupdate Sligro Food Group"
   }
 ]

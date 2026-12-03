@@ -19,13 +19,15 @@ for f in /workspace/gv-vacatures-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
   rm -f updates/gv/"$day"T*.md
   cp -p "$f" "updates/gv/$d.md"
 done
-# Parkinson-, Covid-, Covid kritisch-, GV-research-, AI- en Klimaatcritici-bot schrijven wekelijks report-<datum>.md
-# AI: /workspace/ai-research  ·  GV Research: /workspace/gv-research  ·  overige: /workspace/<key>
-for key in parkinson covid covidkritisch gvresearch airesearch klimaatcritici; do
+# Parkinson-, Covid-, Covid kritisch-, GV-research-, AI-, Klimaatcritici- en Sligro-bot schrijven wekelijks report-<datum>.md
+# AI: /workspace/ai-research  ·  GV Research: /workspace/gv-research  ·  Sligro: /workspace/sligro-research  ·  overige: /workspace/<key>
+# Datum uit de bestandsnaam (report-YYYY-MM-DD); tijdstip in de doelnaam = mtime van het bronbestand.
+for key in parkinson covid covidkritisch gvresearch airesearch klimaatcritici sligro; do
   mkdir -p updates/$key
   src=/workspace/$key
   [ "$key" = gvresearch ] && src=/workspace/gv-research
   [ "$key" = airesearch ] && src=/workspace/ai-research
+  [ "$key" = sligro ] && src=/workspace/sligro-research
   for f in $src/report-*.md; do
     [ -e "$f" ] || continue
     d=$(basename "$f" .md); d=${d#report-}

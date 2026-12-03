@@ -139,6 +139,16 @@ hasTerm(ck6, "[RET]");
 lacks(ck6, "IgG4");
 lacks(terms("covid", ck), "[RET]");
 
+var sligroMd = "EBITDA en EBIT, CX, TCS, CRM, SAP, ERP, FTE, IFRS, SaaS, FSIN, CMD, POS, O2C, KPI’s, MKB, CEO, CFO, RvC, AvA, ACM en DC.";
+var slTerms = terms("sligro", sligroMd);
+["EBITDA", "EBIT", "CX", "TCS", "CRM", "SAP", "ERP", "FTE", "IFRS", "SaaS", "FSIN", "CMD", "POS", "O2C", "KPI", "MKB", "CEO", "CFO", "RvC", "AvA", "ACM", "DC"].forEach(function (t) {
+  hasTerm(slTerms, t);
+});
+assert.deepStrictEqual(terms("sligro", "Alleen EBITDA in deze zin."), ["EBITDA"]);
+lacks(terms("sligro", "SMDC Veghel"), "DC");
+assert.deepStrictEqual(terms("airesearch", sligroMd), []);
+assert.deepStrictEqual(terms("sligro", "geen afkortingen, alleen een zin over de groothandel."), []);
+
 var app = read("app.js");
 assert.ok(app.indexOf("codeLegendHtml") > 0);
 assert.ok(/bot\.key === "congres"/.test(app));
