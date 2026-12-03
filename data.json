@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T12:28:08+01:00",
+  "generated_at": "2026-12-03T12:41:22+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -76,16 +76,16 @@
       "subtitle": "Crypto-markt & advies",
       "updates": [
         {
+          "date": "2026-12-03T12:39+01:00",
+          "markdown": "BTC is in 24 uur 12,3% gedaald, naar €48672 (24u-hoog 55471.5, laag 48000). Dat is de drempel van 12% of meer binnen 24 uur. De koers staat ook ruim onder €62.000; die eerdere crashmelding was op 14-11, deze dagdaling is nieuw.\n\nScenario's:\n- Vasthouden: past bij je lange-termijnplan; er zijn geen trailing stops.\n- Deel verkopen: bijvoorbeeld 15–25% van je ~0,1199 BTC om het risico te verkleinen.\n- Bijkopen: alleen met geld dat je kunt missen; de koers ligt onder je gemiddelde van ~€59.726.\n\nOpenstaand:\n- BTC: ~0,1199, gem. ~€59.726, nu €48672\n- XRP: ~582,27, gem. ~€0,7424 (geen actie)\n\nEr wordt niet automatisch gehandeld; je plaatst orders zelf."
+        },
+        {
           "date": "2026-11-14T08:10+01:00",
           "markdown": "# ⚠️ BTC onder €62.000 (11-14 08:10 CET)\n\n**Actie:** niets doen is prima; geen verplichte actie. Je houdt bewust vast.\n\n- BTC nu **€61.139** (24u hoog €63.438 / laag €60.323), ca. 21% onder de piek van €77.520,90. Daling in 24u ~1,3% t.o.v. open: geen 12%-crash.\n- Positie ~0,1199 BTC ≈ €7.330 (gem. aankoop €59.726, nog ca. +2,4%).\n\n**Scenario's**\n1. Vasthouden (past bij je hodl-plan): geen actie.\n2. Deel verkopen (bijv. 15% ≈ 0,018 BTC ≈ €1.100): alleen als je risico wilt beperken; je zit net boven je instap.\n3. Bijkopen: staffelen, bijv. €250–500 per stap, pas bij stabilisatie boven ~€60.300 (24u-laagste).\n\nContext/nieuws niet onderzocht. Ik handel nooit zelf; orders plaats jij.\n\n## Openstaand\n- BTC ~0,1199 (gem. €59.726)\n- XRP ~582,27 (gem. €0,7424, geen meldingen)"
         },
         {
           "date": "2026-11-13T16:37+01:00",
           "markdown": "# BTC-alert: onder €62.000\n\n**Actie nu: niets verplicht. Advies is vasthouden; bijkopen alleen in kleine stukjes.**\n\nBTC staat op €61.806,60 (Kraken), net onder je grens van €62.000. In 24 uur is dat ongeveer 5,3% omlaag (24u-hoog €65.241, laag €61.115,20), dus geen 12%-crash. Het is ruim 20% onder de piek van €77.520,90. Oorzaak heb ik niet gecheckt.\n\nScenario's:\n- **Vasthouden (mijn advies):** je bent hodler, je gemiddelde aankoop is €59.726 en je zit nog ongeveer 3,5% in de plus.\n- **Deel verkopen:** alleen als je risico wilt verkleinen. 20% is ~0,024 BTC, ongeveer €1.480.\n- **Bijkopen:** bijvoorbeeld ~€500 (~0,008 BTC) nu en een tweede stuk als de prijs richting €58.000 zakt. Niet alles in één keer.\n\nEr wordt niets automatisch gedaan; orders plaats je zelf.\n\n## Wat openstaat\n- BTC: ~0,1199 BTC, gem. ~€59.726, waarde ~€7.410\n- XRP: ~582,27 XRP, gem. ~€0,7424 (geen meldingen)\n- Alerts alleen bij BTC onder €62.000 / -12% in 24u, of boven €95.000 / +20% in een week"
-        },
-        {
-          "date": "2026-10-11T12:47+02:00",
-          "markdown": "Je houdt BTC en XRP allebei bewust vast. Er zijn geen trailing stops meer en geen XRP-meldingen.\n\nJe krijgt alleen nog een melding als:\n- **BTC echt instort:** onder €62.000, of 12% of meer daling binnen 24 uur.\n- **BTC een extreme piek bereikt:** boven €95.000, of 20% of meer stijging binnen een week naar een nieuw record. Dan raad ik aan een deel (15–25%) te verkopen.\n\n**Openstaand**\n- **BTC:** ~0,1199 (gem. ~€59.726), nu ~€74.050\n- **XRP:** ~582,27 (gem. ~€0,7424), nu ~€1,24"
         }
       ]
     },
