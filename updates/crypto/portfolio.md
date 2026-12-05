@@ -1,9 +1,9 @@
 # Portfolio Crypto Adviseur
 
-Laatst bijgewerkt: 2026-12-03 12:39 CET (BTC €48.672, 12,3% daling in 24 uur)
+Laatst bijgewerkt: 2026-12-05 08:09 CET (BTC €41.437,50, 14,8% daling in 24 uur)
 
 ## Openstaand (bewust vastgehouden, lange termijn)
-- **BTC:** ~0,1199 BTC, gem. aankoop ~€59.726, nu €48.672, piek €77.520,90
+- **BTC:** ~0,1199 BTC, gem. aankoop ~€59.726, nu €41.437,50, waarde circa €4.968, piek €77.520,90
 - **XRP:** ~582,27 XRP, gem. aankoop ~€0,7424 (geen meldingen meer)
 
 ## Afgerond
