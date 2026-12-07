@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T08:01:00+01:00",
+  "generated_at": "2026-12-07T08:05:27+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-07T08:05+01:00",
+          "markdown": "**Actie nodig**\n\n- Apotheek Vleuten (Outlook): medicatie ophalen, ma-vr 08:00-17:30 [id:medicatie-apotheek-vleuten]"
+        },
+        {
           "date": "2026-12-06T08:00+01:00",
           "markdown": "**Actie nodig**\n\n## Deze week\n- okke wisse (Outlook): tekst Westerse Filosofie printen/meenemen, college wo 9 dec [id:westerse-filosofie-college-9dec]\n- Apotheek Vleuten (Outlook): medicatie ophalen [id:apotheek-vleuten-medicatie-afhalen]\n\n## Wanneer het uitkomt\n- Feenstra (Outlook): cv-onderhoud 14 jan 2027 07:30–10:00 in agenda [id:feenstra-cv-onderhoud-14jan]"
         },
         {
           "date": "2026-12-05T08:00+01:00",
           "markdown": "**Actie nodig**\n\n- Okke Wisse (Outlook): tekst + syllabus voorbereiden voor college wo 9 dec [id:westerse-filosofie-college-9dec]\n- Eindejaarscommissie JHV (Outlook): aanmelden vóór 18 dec voor nieuwjaarsbijeenkomst 14 jan [id:jhv-nieuwjaarsbijeenkomst-aanmelden]\n- Upstash (Outlook): database fidesofie-teller wordt binnen een week gearchiveerd [id:upstash-redis-fidesofie-teller]"
-        },
-        {
-          "date": "2026-12-04T08:10+01:00",
-          "markdown": "**Actie nodig**\n\n**Deze week**\n- Erik Swillens (Outlook): bouwstuk presenteren di 8 dec [id:bouwstuk-8-december]\n- Apotheek Vleuten (Outlook): medicatie ophalen [id:apotheek-medicatie-afhalen]\n\n**Voor Quinten**\n- YOEP (Gmail Quinten): intake ma 14 dec 09:30 Woerden [id:yoep-quinten-intake-14dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-onderhoud 14 jan 2027 in agenda [id:feenstra-cv-onderhoud-14jan]"
         }
       ]
     },
