@@ -92,6 +92,15 @@ async function stubSpeech(page) {
 }
 
 (async function () {
+  var src = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+  assert.ok(src.indexOf("u.rate = SPEAK_RATE") > 0 && src.indexOf("var SPEAK_RATE = 1.1") > 0, "snelheid hoort 1.1 te zijn");
+  assert.ok(src.indexOf("setTimeout(function () { kick(0); }, 60)") < 0, "eerste speak() mag niet in een timeout");
+  assert.ok(src.indexOf("Geen geluid? Controleer of de stille modus van je iPhone uit staat en het volume aan.") > 0);
+  ["sw.js", "onderzoek/sw.js", "acties/sw.js"].forEach(function (file) {
+    var sw = fs.readFileSync(path.join(ROOT, file), "utf8");
+    assert.ok(sw.indexOf('"app.js"') > 0 || sw.indexOf("app.js") > 0, file + " moet app.js cachen");
+    assert.ok(sw.indexOf('cache: "no-cache"') > 0, file + " moet app.js network-first ophalen");
+  });
   fs.mkdirSync(SHOTS, { recursive: true });
   var puppeteer = loadPuppeteer();
   var server = await startServer();
@@ -165,8 +174,11 @@ async function stubSpeech(page) {
     await page.click(".summary-fold .topic-summary .speak-btn");
     await page.waitForFunction(function () { return window.__speaks && window.__speaks.length >= 1; }, { timeout: 2000 });
     var first = await page.evaluate(function () { return window.__speaks[0]; });
-    assert.ok(Math.abs(first.rate - 1.2) < 1e-5, "rate " + first.rate);
+    assert.ok(Math.abs(first.rate - 1.1) < 1e-5, "rate " + first.rate);
     assert.strictEqual(first.lang, "nl-NL");
+    assert.strictEqual(first.voiceLang, "", "geen stem forceren als getVoices geen echte SpeechSynthesisVoice geeft");
+    var queued = await page.evaluate(function () { return window.__speaks.length; });
+    assert.ok(queued > 1, "alle stukken horen in dezelfde tik in de wachtrij, kreeg " + queued);
     assert.ok(first.text.length > 40, first.text);
     assert.ok(first.text.indexOf("http") < 0 && first.text.indexOf("**") < 0 && first.text.indexOf("|") < 0, first.text);
     assert.ok(/samenvatting|cryptografie|NSA|OpenAI/i.test(first.text), first.text.slice(0, 180));
@@ -193,8 +205,8 @@ async function stubSpeech(page) {
 
     await page.click(".summary-fold .topic-conclusion .speak-btn");
     await page.waitForFunction(function (n) { return window.__speaks.length > n; }, { timeout: 2000 }, nAfterStop);
-    var second = await page.evaluate(function () { return window.__speaks[window.__speaks.length - 1]; });
-    assert.ok(Math.abs(second.rate - 1.2) < 1e-5, "rate " + second.rate);
+    var second = await page.evaluate(function (n) { return window.__speaks[n]; }, nAfterStop);
+    assert.ok(Math.abs(second.rate - 1.1) < 1e-5, "rate " + second.rate);
     assert.ok(/conclusie/i.test(second.text), second.text.slice(0, 160));
     var onlyOne = await page.$$eval(".speak-btn.is-speaking", function (els) { return els.length; });
     assert.strictEqual(onlyOne, 1, "meer dan één blok speelt");
@@ -217,7 +229,7 @@ async function stubSpeech(page) {
     var blockUtter = await page.evaluate(function () {
       return window.__speaks.filter(function (s) { return /^1\./.test(s.text); })[0];
     });
-    assert.ok(Math.abs(blockUtter.rate - 1.2) < 1e-5, "rate " + blockUtter.rate);
+    assert.ok(Math.abs(blockUtter.rate - 1.1) < 1e-5, "rate " + blockUtter.rate);
     assert.strictEqual(blockUtter.lang, "nl-NL");
     var blockParts = await page.evaluate(function () {
       var root = document.querySelector(".speak-block");
@@ -261,7 +273,7 @@ async function stubSpeech(page) {
     await page.click(".summary-fold .speak-btn");
     await page.waitForFunction(function () { return window.__speaks.length >= 1; }, { timeout: 2000 });
     var kk = await page.evaluate(function () { return window.__speaks[0]; });
-    assert.ok(Math.abs(kk.rate - 1.2) < 1e-5, "rate " + kk.rate);
+    assert.ok(Math.abs(kk.rate - 1.1) < 1e-5, "rate " + kk.rate);
     assert.strictEqual(kk.lang, "nl-NL");
     assert.ok(kk.text.length > 40, kk.text.slice(0, 200));
     assert.ok(kk.text.indexOf("http") < 0, kk.text.slice(0, 200));
