@@ -66,6 +66,9 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 - Eén codebase: `acties/index.html` en `onderzoek/index.html` zetten `APP_VARIANT` en laden `../app.js`; de indeling staat in `ACTIES_KEYS` in app.js.
 - Eigen manifest, iconen (`make_app_icons.py`) en service worker per app. **Na een wijziging aan app.js/style.css/md.js: verhoog VERSION in sw.js, onderzoek/sw.js en acties/sw.js, en `?v=` in de drie index.html.** Energieprijs heeft een eigen `sw.js` en eigen `?v=`.
 
+## Voorlezen (Onderzoek)
+In App Onderzoek heeft elk blok (samenvatting, conclusie en genummerd onderwerp) een speakerknop. Die leest de tekst voor in het Nederlands (`nl-NL`) op **1,1×** normale snelheid. App Acties heeft die knop niet. Op de iPhone moet de stille schakelaar uit staan en het volume aan; anders komt er geen geluid. De service workers laden `app.js` network-first; na een wijziging hoort de nieuwe `VERSION` (en `?v=`) in de drie apps te staan.
+
 ## AI-weekupdate (Onderzoek)
 Bot **AI** (key `airesearch`) staat in App Onderzoek. Blockchain blijft de bestaande bot. Het weekrapport komt uit `/workspace/ai-research/report-YYYY-MM-DD.md` en wordt door `publish.sh` naar `updates/airesearch/` gekopieerd. Vorm, datumregel en de eerste historische editie (periode t/m 1 november 2026): `update_data.md`. Die editie zit in deze branch ter controle; `publish.sh` pusht naar `main` en wordt pas gedraaid na aparte toestemming.
 

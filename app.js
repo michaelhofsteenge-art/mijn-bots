@@ -252,9 +252,9 @@
   $("pinModalCancel").addEventListener("click", closePinModal);
 
   // ---------- Data ----------
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("toast"); t.textContent = msg; t.hidden = false;
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 2600);
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, ms || 2600);
   }
   function loadData(manual) {
     var url = DATA_URL + (DATA_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
@@ -762,6 +762,9 @@
   var SPEAK_ICON_PLAY = '<svg class="speak-icon speak-icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5h3.2L12 19V5L7.2 9.5H4zm9.2-.9v6.8a3.6 3.6 0 0 0 0-6.8zM14 4.4v1.7a6.2 6.2 0 0 1 0 11.8v1.7a8 8 0 0 0 0-15.2z"/></svg>';
   var SPEAK_ICON_STOP = '<svg class="speak-icon speak-icon-stop" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1.6" fill="currentColor"/></svg>';
   var speakGen = 0;
+  var speakUtterances = [];
+  var speakWatch = null;
+  var SPEAK_RATE = 1.1;
   function speechSupported() {
     return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
   }
@@ -1068,11 +1071,16 @@
     btn.setAttribute("aria-label", label);
     btn.title = label;
   }
-  function stopSpeak() {
-    speakGen++;
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  function clearSpeakUi() {
+    if (speakWatch) { clearTimeout(speakWatch); speakWatch = null; }
+    speakUtterances = [];
     var nodes = document.querySelectorAll(".speak-btn.is-speaking");
     for (var i = 0; i < nodes.length; i++) setSpeakBtn(nodes[i], false);
+  }
+  function stopSpeak() {
+    speakGen++;
+    clearSpeakUi();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   }
   function toggleSpeak(btn) {
     if (!speechSupported() || !btn) return;
@@ -1081,37 +1089,62 @@
     if (!root) return;
     var chunks = chunkSpeakText(speakTextFrom(root));
     if (!chunks.length) return;
-    stopSpeak();
+    var synth = window.speechSynthesis;
+    var busy = false;
+    try { busy = !!(synth.speaking || synth.pending); } catch (e) {}
+    speakGen++;
+    clearSpeakUi();
+    // cancel() vlak voor speak() laat iOS WebKit de nieuwe utterance vallen. Alleen annuleren als er al iets speelt.
+    if (busy) { try { synth.cancel(); } catch (e) {} }
+    try { if (synth.paused) synth.resume(); } catch (e) {}
     var gen = speakGen;
     setSpeakBtn(btn, true);
-    var synth = window.speechSynthesis;
-    try { synth.cancel(); } catch (e) {}
+    var voice = null;
+    try {
+      var picked = dutchVoice();
+      if (picked && typeof SpeechSynthesisVoice !== "undefined" && picked instanceof SpeechSynthesisVoice) voice = picked;
+    } catch (e) {}
+    var started = false;
     function finish() {
       if (gen !== speakGen) return;
-      setSpeakBtn(btn, false);
+      clearSpeakUi();
     }
-    function kick(i) {
-      if (gen !== speakGen) return;
-      if (i >= chunks.length) { finish(); return; }
+    var list = [];
+    for (var i = 0; i < chunks.length; i++) {
       var u = new SpeechSynthesisUtterance(chunks[i]);
       u.lang = "nl-NL";
-      u.rate = 1.2;
-      var voice = dutchVoice();
-      try {
-        if (voice && typeof SpeechSynthesisVoice !== "undefined" && voice instanceof SpeechSynthesisVoice) u.voice = voice;
-      } catch (err) {}
-      u.onend = function () { kick(i + 1); };
+      u.rate = SPEAK_RATE;
+      if (voice) u.voice = voice;
+      u.onstart = function () {
+        if (gen !== speakGen) return;
+        started = true;
+        if (speakWatch) { clearTimeout(speakWatch); speakWatch = null; }
+      };
+      if (i === chunks.length - 1) {
+        u.onend = function () { finish(); };
+      }
       u.onerror = function (ev) {
         if (gen !== speakGen) return;
         var code = ev && ev.error;
         if (code === "canceled" || code === "interrupted") return;
-        kick(i + 1);
+        if (!started) finish();
       };
-      try { synth.speak(u); } catch (err) { finish(); }
+      list.push(u);
     }
-    // iOS WebKit (Chrome op iPhone) laat een utterance vallen die in dezelfde beurt als cancel() start.
-    // Lange tekst gaat in korte stukken (kick via onend), anders kapt WebKit de zin af.
-    setTimeout(function () { kick(0); }, 60);
+    // Referenties bewaren, anders ruimt WebKit de utterances op voordat ze klinken.
+    speakUtterances = list;
+    // Eerste én volgende stukken in deze tik in de wachtrij. Een setTimeout verliest op iOS de tik-activatie.
+    for (var k = 0; k < list.length; k++) {
+      try { synth.speak(list[k]); } catch (err) { finish(); return; }
+    }
+    speakWatch = setTimeout(function () {
+      if (gen !== speakGen || started) return;
+      var still = false;
+      try { still = !!(synth.speaking || synth.pending); } catch (e) {}
+      if (still) return;
+      toast("Geen geluid? Controleer of de stille modus van je iPhone uit staat en het volume aan.", 5000);
+      finish();
+    }, 1500);
   }
   /** Uitklapbare legenda. Congres en App Acties blijven zonder. */
   function codeLegendHtml(bot, md, nested) {

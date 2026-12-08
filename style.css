@@ -264,8 +264,10 @@ details.hist[open] summary {
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(var(--sab) + 24px); z-index: 30;
+  max-width: calc(100% - 32px); box-sizing: border-box;
   background: rgba(15, 18, 32, 0.92); color: #fff;
-  padding: 10px 16px; border-radius: 999px; font-size: 14px; box-shadow: var(--shadow);
+  padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.35;
+  text-align: center; box-shadow: var(--shadow);
 }
 @media (prefers-color-scheme: dark) {
   .toast { background: rgba(232, 234, 242, 0.94); color: #0B0D14; }
