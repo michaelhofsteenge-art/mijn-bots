@@ -577,11 +577,53 @@ a.mail-open, .mail-expand { cursor: pointer; }
 .full-block{margin-top:12px}
 .full-block .topic-title:first-child{margin-top:0}
 
-.summary-fold > summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none}
+.summary-fold > summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none;display:flex;align-items:center;gap:8px}
 .summary-fold > summary::-webkit-details-marker{display:none}
-.summary-fold > summary::after{content:" ▾";float:right}
-.summary-fold[open] > summary::after{content:" ▴"}
+.summary-fold > summary::after{content:"▾";float:none;margin-left:0;font-weight:500;flex:none}
+.summary-fold-label{flex:1 1 auto;min-width:0}
+.summary-fold[open] > summary::after{content:"▴"}
 .summary-fold[open] > summary{margin-bottom:8px}
+
+/* Voorleesknop op rapportblokken (alleen App Onderzoek rendert de knop) */
+.topic-head{display:flex;align-items:flex-start;gap:8px}
+.topic-head > .topic-title,
+.topic-head > .topic-section-label,
+.topic-head > .card-date{flex:1 1 auto;min-width:0;margin:0}
+.speak-block > .topic-head,
+.topic-summary > .topic-head,
+.topic-conclusion > .topic-head{margin-bottom:8px}
+.speak-btn{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;margin:0;padding:0;border-radius:10px;
+  border:1px solid var(--line);
+  background:color-mix(in srgb, var(--fg) 5%, var(--card));
+  color:var(--muted);cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+.speak-btn:active{transform:scale(0.96)}
+.speak-btn:focus{outline:none}
+.speak-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.speak-btn.is-speaking{
+  color:var(--link);
+  border-color:color-mix(in srgb, var(--link) 55%, var(--line));
+  background:color-mix(in srgb, var(--link) 14%, var(--card));
+}
+.speak-btn .speak-icon{display:block}
+.speak-btn .speak-icon-stop{display:none}
+.speak-btn.is-speaking .speak-icon-play{display:none}
+.speak-btn.is-speaking .speak-icon-stop{display:block}
+.topic-summary .speak-btn{
+  color:var(--sum-fg, var(--link));
+  border-color:var(--sum-line, var(--line));
+  background:color-mix(in srgb, var(--card) 72%, transparent);
+}
+.topic-conclusion .speak-btn{
+  color:var(--con-fg, var(--fg));
+  border-color:var(--con-line, var(--line));
+  background:color-mix(in srgb, var(--card) 72%, transparent);
+}
+.speak-plain{display:flow-root}
+.speak-plain > .topic-head-end{float:right;margin:0 0 4px 8px}
+.summary-fold > summary .speak-btn{flex:none}
 
 /* Legenda afkortingen en codes (rapportleesweergave) */
 details.code-legend.card {

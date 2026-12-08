@@ -758,6 +758,257 @@
   }
 
   function allBtnHtml(on) { return '<button type="button" class="topic-chip topic-all' + (on ? " is-active" : "") + '" data-topic="alles"' + (on ? ' aria-current="true"' : "") + '>📖 Alles lezen</button>'; }
+  // ---- voorlezen (alleen App Onderzoek) ----
+  var SPEAK_ICON_PLAY = '<svg class="speak-icon speak-icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5h3.2L12 19V5L7.2 9.5H4zm9.2-.9v6.8a3.6 3.6 0 0 0 0-6.8zM14 4.4v1.7a6.2 6.2 0 0 1 0 11.8v1.7a8 8 0 0 0 0-15.2z"/></svg>';
+  var SPEAK_ICON_STOP = '<svg class="speak-icon speak-icon-stop" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1.6" fill="currentColor"/></svg>';
+  var speakGen = 0;
+  function speechSupported() {
+    return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+  }
+  function speakEnabled() { return APP === "onderzoek" && speechSupported(); }
+  function speakBtnHtml(label) {
+    if (!speakEnabled()) return "";
+    var al = label || "Lees voor";
+    return '<button type="button" class="speak-btn" data-play-label="' + esc(al) + '" aria-label="' + esc(al) + '" title="' + esc(al) + '" aria-pressed="false">' + SPEAK_ICON_PLAY + SPEAK_ICON_STOP + "</button>";
+  }
+  function topicHeadHtml(inner, label) {
+    var btn = speakBtnHtml(label);
+    if (!btn) return inner;
+    return '<div class="topic-head">' + inner + btn + "</div>";
+  }
+  function speakWrap(html) {
+    if (!speakEnabled()) return html;
+    return '<div class="speak-block" data-speak-block="1">' + html + "</div>";
+  }
+  function summaryChunkHtml(cls, label, md) {
+    md = String(md || "").trim();
+    if (!md) return "";
+    var btn = speakBtnHtml("Lees " + label + " voor");
+    var head = '<div class="topic-section-label">' + esc(label) + "</div>";
+    if (btn) head = '<div class="topic-head">' + head + btn + "</div>";
+    return '<div class="' + cls + '"' + (btn ? ' data-speak-block="1"' : "") + ">" + head + '<div class="md">' + window.renderMarkdown(md) + "</div></div>";
+  }
+  function topicSectionHtml(name, md) {
+    var cls = /samenvatting/i.test(name) ? "topic-summary" : /conclusie/i.test(name) ? "topic-conclusion" : "topic-section";
+    if (/samenvatting|conclusie/i.test(name)) return summaryChunkHtml(cls, name, md);
+    var t = String(md || "").trim();
+    if (!t) return "";
+    return '<div class="' + cls + '"><div class="topic-section-label">' + esc(name) + '</div><div class="md">' + window.renderMarkdown(t) + "</div></div>";
+  }
+  /** Split a lead-in on a Conclusie(s) heading so each part can be read on its own. Keeps the original line. */
+  function splitLeadConclusion(md) {
+    var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+    var idx = -1;
+    for (var i = 0; i < lines.length; i++) {
+      if (/^\s*\*\*Conclusies?\s*:?\s*\*\*/i.test(lines[i]) || /^\s*#{2,4}\s+Conclusies?\b/i.test(lines[i])) { idx = i; break; }
+    }
+    if (idx <= 0) return null;
+    var summary = lines.slice(0, idx).join("\n").trim();
+    var conclusion = lines.slice(idx).join("\n").trim();
+    if (!summary || !conclusion) return null;
+    return { summary: summary, conclusion: conclusion };
+  }
+  function summaryFoldHtml(inner) {
+    var sectional = inner.indexOf("data-speak-block") >= 0;
+    var btn = sectional ? "" : speakBtnHtml("Lees samenvatting voor");
+    var attr = btn ? ' data-speak-block="1"' : "";
+    return '<details class="card summary-fold"' + attr + ' open><summary><span class="summary-fold-label">📋 Samenvatting en conclusies</span>' + btn + "</summary>" + inner + "</details>";
+  }
+  function foldBodyHtml(pre, labeledHtml, hasBlocks) {
+    var html = "";
+    var plain = false;
+    if (pre && hasBlocks) {
+      var split = splitLeadConclusion(pre);
+      if (split) {
+        html += summaryChunkHtml("topic-summary", "Samenvatting", split.summary);
+        html += summaryChunkHtml("topic-conclusion", "Conclusie", split.conclusion);
+      } else {
+        html += '<div class="topic-summary"><div class="md">' + window.renderMarkdown(pre) + "</div></div>";
+        plain = true;
+      }
+    }
+    html += labeledHtml;
+    if (plain && html.indexOf("data-speak-block") >= 0) {
+      var btn = speakBtnHtml("Lees inleiding voor");
+      if (btn) {
+        html = html.replace(
+          '<div class="topic-summary"><div class="md">',
+          '<div class="topic-summary speak-plain" data-speak-block="1"><div class="topic-head topic-head-end">' + btn + '</div><div class="md">'
+        );
+      }
+    }
+    return html;
+  }
+  function plainLatestHtml(u) {
+    var date = '<div class="card-date">Laatste update · ' + esc(fmtDate(u.date, true)) + "</div>";
+    var head = topicHeadHtml(date, "Lees update voor");
+    var body = '<div class="md">' + window.renderMarkdown(u.markdown) + "</div>";
+    if (!speakEnabled()) return '<article class="card latest">' + date + body + "</article>";
+    return '<article class="card latest" data-speak-block="1">' + head + body + "</article>";
+  }
+  function markdownHasTopics(md) { return /(?:^|\n)##\s+\S/.test(String(md || "")); }
+  function onderzoekTopicBot(b, u) {
+    if (APP !== "onderzoek" || !b || !u) return false;
+    if (isEmailBot(b) || isCryptoBot(b)) return false;
+    if (ACTIES_KEYS.indexOf(b.key) >= 0) return false;
+    if (b.id === ENERGY_ID || b.id === REM_ID) return false;
+    return markdownHasTopics(u.markdown);
+  }
+  function cleanSpeakText(raw) {
+    var s = String(raw || "").replace(/\u00a0/g, " ");
+    s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, " ");
+    s = s.replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)\s]+\)/gi, "$1");
+    s = s.replace(/https?:\/\/\S+/gi, " ");
+    s = s.replace(/[*_]{1,3}([^*_\n]+)[*_]{1,3}/g, "$1");
+    s = s.replace(/^\s{0,3}#{1,6}\s+/gm, "");
+    s = s.replace(/`+/g, "");
+    s = s.replace(/\|/g, ", ");
+    s = s.replace(/\(\s*[A-E](?:\s*\/\s*[A-E])?(?:\s+tegen)?\s*\)/g, " ");
+    s = s.replace(/\[[A-Z?](?:\s*\/\s*[A-Z?]+)?\]/g, " ");
+    s = s.replace(/\b[TK]\d+(?:\.\d+)?\b/g, " ");
+    s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}]/gu, " ");
+    s = s.replace(/[▾▴▼▲]/g, " ");
+    s = s.replace(/\(\s*\)/g, " ");
+    s = s.replace(/\s+/g, " ");
+    return s.trim();
+  }
+  function chunkSpeakText(text) {
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return [];
+    var MAX = 180;
+    var parts = [];
+    var start = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch !== "." && ch !== "!" && ch !== "?") continue;
+      var prev = i > 0 ? s.charAt(i - 1) : "";
+      var next = i + 1 < s.length ? s.charAt(i + 1) : "";
+      if (ch === "." && /\d/.test(prev) && /\d/.test(next)) continue;
+      if (next && next !== " ") continue;
+      var piece = s.slice(start, i + 1).trim();
+      if (piece) parts.push(piece);
+      start = i + 1;
+      while (start < s.length && s.charAt(start) === " ") start++;
+      i = start - 1;
+    }
+    if (start < s.length) {
+      var tail = s.slice(start).trim();
+      if (tail) parts.push(tail);
+    }
+    if (!parts.length) parts = [s];
+    var chunks = [];
+    var cur = "";
+    function flush() { if (cur) { chunks.push(cur); cur = ""; } }
+    function pushLong(part) {
+      var rest = part;
+      while (rest.length > MAX) {
+        var cut = rest.lastIndexOf(" ", MAX);
+        if (cut < 40) cut = MAX;
+        var bit = rest.slice(0, cut).trim();
+        if (bit) chunks.push(bit);
+        rest = rest.slice(cut).trim();
+      }
+      cur = rest;
+    }
+    for (var p = 0; p < parts.length; p++) {
+      var sen = parts[p];
+      if (!sen) continue;
+      if (sen.length > MAX) { flush(); pushLong(sen); continue; }
+      if (cur && (cur + " " + sen).length > MAX) { flush(); cur = sen; }
+      else cur = cur ? cur + " " + sen : sen;
+    }
+    flush();
+    return chunks;
+  }
+  function voiceLang(v) { return String((v && v.lang) || "").replace(/_/g, "-").toLowerCase(); }
+  function dutchVoice() {
+    var list = [];
+    try { list = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+    var nl = [];
+    for (var i = 0; i < list.length; i++) {
+      var L = voiceLang(list[i]);
+      if (L === "nl" || L.indexOf("nl-") === 0 || /dutch|nederlands/i.test(list[i].name || "")) nl.push(list[i]);
+    }
+    for (var j = 0; j < nl.length; j++) if (voiceLang(nl[j]) === "nl-nl") return nl[j];
+    return nl[0] || null;
+  }
+  function speakTextFrom(root) {
+    var clone = root.cloneNode(true);
+    var drop = clone.querySelectorAll(".speak-btn, .code-legend, nav, .topic-back, .topic-hint, .topic-empty, .card-date");
+    for (var i = 0; i < drop.length; i++) drop[i].remove();
+    var tables = clone.querySelectorAll("table");
+    for (var t = 0; t < tables.length; t++) {
+      var lines = [];
+      var rows = tables[t].querySelectorAll("tr");
+      for (var r = 0; r < rows.length; r++) {
+        var cells = rows[r].querySelectorAll("th, td");
+        var bits = [];
+        for (var c = 0; c < cells.length; c++) {
+          var tx = (cells[c].textContent || "").replace(/\s+/g, " ").trim();
+          if (tx) bits.push(tx);
+        }
+        if (bits.length) lines.push(bits.join(", "));
+      }
+      var para = document.createElement("p");
+      para.textContent = lines.join(". ");
+      if (tables[t].parentNode) tables[t].parentNode.replaceChild(para, tables[t]);
+    }
+    return cleanSpeakText(clone.innerText || clone.textContent || "");
+  }
+  function setSpeakBtn(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle("is-speaking", !!on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    var play = btn.getAttribute("data-play-label") || "Lees voor";
+    var label = on ? "Stop voorlezen" : play;
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  }
+  function stopSpeak() {
+    speakGen++;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    var nodes = document.querySelectorAll(".speak-btn.is-speaking");
+    for (var i = 0; i < nodes.length; i++) setSpeakBtn(nodes[i], false);
+  }
+  function toggleSpeak(btn) {
+    if (!speechSupported() || !btn) return;
+    if (btn.classList.contains("is-speaking")) { stopSpeak(); return; }
+    var root = btn.closest("[data-speak-block]");
+    if (!root) return;
+    var chunks = chunkSpeakText(speakTextFrom(root));
+    if (!chunks.length) return;
+    stopSpeak();
+    var gen = speakGen;
+    setSpeakBtn(btn, true);
+    var synth = window.speechSynthesis;
+    try { synth.cancel(); } catch (e) {}
+    function finish() {
+      if (gen !== speakGen) return;
+      setSpeakBtn(btn, false);
+    }
+    function kick(i) {
+      if (gen !== speakGen) return;
+      if (i >= chunks.length) { finish(); return; }
+      var u = new SpeechSynthesisUtterance(chunks[i]);
+      u.lang = "nl-NL";
+      u.rate = 1.2;
+      var voice = dutchVoice();
+      try {
+        if (voice && typeof SpeechSynthesisVoice !== "undefined" && voice instanceof SpeechSynthesisVoice) u.voice = voice;
+      } catch (err) {}
+      u.onend = function () { kick(i + 1); };
+      u.onerror = function (ev) {
+        if (gen !== speakGen) return;
+        var code = ev && ev.error;
+        if (code === "canceled" || code === "interrupted") return;
+        kick(i + 1);
+      };
+      try { synth.speak(u); } catch (err) { finish(); }
+    }
+    // iOS WebKit (Chrome op iPhone) laat een utterance vallen die in dezelfde beurt als cancel() start.
+    // Lange tekst gaat in korte stukken (kick via onend), anders kapt WebKit de zin af.
+    setTimeout(function () { kick(0); }, 60);
+  }
   /** Uitklapbare legenda. Congres en App Acties blijven zonder. */
   function codeLegendHtml(bot, md, nested) {
     if (!bot || bot.key === "congres" || !window.ReportLegend) return "";
@@ -833,12 +1084,12 @@
     if (bot && (bot.key === "blockchain" || bot.key === "statines" || bot.key === "gvresearch" || bot.key === "airesearch" || bot.key === "sligro")) u = Object.assign({}, u, { markdown: normalizeSegMd(u.markdown, bot.key) });
     var plain = !!bot && bot.key === "congres";
     var summaryMd = "";
-    var all = parseParkinson(u.markdown), top = "", blocks = all.filter(function (bl) {
+    var all = parseParkinson(u.markdown), labeled = "", blocks = all.filter(function (bl) {
       if (/^(?:overall\s+|algemene\s+)?(?:samenvatting|conclusies?)(?:\s+van de week)?$/i.test(bl.title)) {
         var t = bl.intro.join("\n").trim();
         if (t) {
           summaryMd += bl.title + "\n" + t + "\n";
-          top += '<div class="' + (/conclusie/i.test(bl.title) ? "topic-conclusion" : "topic-summary") + '"><div class="topic-section-label">' + esc(bl.title) + '</div><div class="md">' + window.renderMarkdown(t) + "</div></div>";
+          labeled += summaryChunkHtml(/conclusie/i.test(bl.title) ? "topic-conclusion" : "topic-summary", bl.title, t);
         }
         return false;
       }
@@ -846,23 +1097,21 @@
     });
     var pre = String(u.markdown || "").replace(/\r\n/g, "\n").split(/\n(?=##\s)/)[0];
     pre = /^##\s/.test(pre) ? "" : pre.replace(/^#\s+.*\n?/, "").trim();
-    if (pre && blocks.length) {
-      summaryMd = pre + "\n" + summaryMd;
-      top = '<div class="topic-summary"><div class="md">' + window.renderMarkdown(pre) + "</div></div>" + top;
-    }
-    if (plain) { top = ""; summaryMd = ""; }
-    if (top) top = '<div class="card">' + top + "</div>";
-    if (!blocks.length) return '<article class="card latest"><div class="card-date">Laatste update · ' + esc(fmtDate(u.date, true)) + '</div><div class="md">' + window.renderMarkdown(u.markdown) + "</div></article>";
+    if (pre && blocks.length) summaryMd = pre + "\n" + summaryMd;
+    var top = plain ? "" : foldBodyHtml(pre, labeled, blocks.length);
+    if (plain) summaryMd = "";
+    if (top) top = summaryFoldHtml('<div>' + top + "</div>");
+    if (!blocks.length) return plainLatestHtml(u);
     var blockHtml = function (bl, i) {
-      var x = '<h2 class="topic-title">' + esc((i + 1) + ". " + bl.title) + "</h2>";
+      var title = (i + 1) + ". " + bl.title;
+      var x = topicHeadHtml('<h2 class="topic-title">' + esc(title) + "</h2>", "Lees " + title + " voor");
       var intro = bl.intro.join("\n").trim();
       if (intro) x += '<div class="md">' + window.renderMarkdown(intro) + "</div>";
       bl.order.forEach(function (name) {
-        var t = bl.secs[name].join("\n").trim(); if (!t) return;
-        var cls = /samenvatting/i.test(name) ? "topic-summary" : /conclusie/i.test(name) ? "topic-conclusion" : "topic-section";
-        x += '<div class="' + cls + '"><div class="topic-section-label">' + esc(name) + '</div><div class="md">' + window.renderMarkdown(t) + "</div></div>";
+        var t = (bl.secs[name] || []).join("\n").trim();
+        if (t) x += topicSectionHtml(name, t);
       });
-      return x;
+      return speakWrap(x);
     };
     if (state.klimaatTopic === "alles") {
       return '<div class="card klimaat-topics"><div class="card-date">Laatste update · ' + esc(fmtDate(u.date, true)) + '</div><button type="button" class="topic-back" data-topic-back="1">‹ Alle onderwerpen</button><h2 class="topic-title">📖 Volledig rapport</h2></div>' +
@@ -877,7 +1126,7 @@
     }).join("") + "</nav>";
     var overviewLegend = (idx < 0 && !plain) ? codeLegendHtml(bot, summaryMd || u.markdown, false) : "";
     var topicLegend = (idx >= 0 && !plain) ? codeLegendHtml(bot, blockSource(blocks[idx]), true) : "";
-    var h = (idx < 0 && !plain ? allBtnHtml(false) : "") + overviewLegend + (idx < 0 && top ? '<details class="card summary-fold" open><summary>📋 Samenvatting en conclusies</summary>' + top.replace(/^<div class="card">/, "<div>") + "</details>" : "") + '<div class="card klimaat-topics' + (idx < 0 && !plain ? " topics-grid" : "") + '"><div class="card-date">Laatste update · ' + esc(fmtDate(u.date, true)) + "</div>" +
+    var h = (idx < 0 && !plain ? allBtnHtml(false) : "") + overviewLegend + (idx < 0 && top ? top : "") + '<div class="card klimaat-topics' + (idx < 0 && !plain ? " topics-grid" : "") + '"><div class="card-date">Laatste update · ' + esc(fmtDate(u.date, true)) + "</div>" +
       topicLegend +
       '<p class="topic-hint">' + (idx >= 0 ? "Onderwerp" : "Kies een onderwerp") + "</p>" + nav;
     if (idx < 0) return h + '<p class="topic-empty">Tik op een onderwerp om alleen dat blok te lezen.</p></div>';
@@ -900,14 +1149,16 @@
     var byNum = parseKlimaatBlocks(u.markdown);
     var active = state.klimaatTopic;
     var catHtml = function (cat, withLegend) {
-      var raw = (byNum[cat.n] || "").trim(), x = '<h2 class="topic-title">' + esc(cat.n + ". " + cat.title) + "</h2>";
+      var raw = (byNum[cat.n] || "").trim();
+      var title = cat.n + ". " + cat.title;
+      var x = topicHeadHtml('<h2 class="topic-title">' + esc(title) + "</h2>", "Lees " + title + " voor");
       if (withLegend) x += codeLegendHtml(bot, raw, true);
-      if (!raw) return x + '<p class="topic-empty-cat">Nog niets in deze categorie vandaag.</p>';
+      if (!raw) return speakWrap(x + '<p class="topic-empty-cat">Nog niets in deze categorie vandaag.</p>');
       var parts = splitKlimaatBlock(raw);
-      if (parts.summary) x += '<div class="topic-summary"><div class="topic-section-label">Samenvatting</div><div class="md">' + window.renderMarkdown(parts.summary) + "</div></div>";
-      if (parts.conclusion) x += '<div class="topic-conclusion"><div class="topic-section-label">Conclusie</div><div class="md">' + window.renderMarkdown(parts.conclusion) + "</div></div>";
+      if (parts.summary) x += summaryChunkHtml("topic-summary", "Samenvatting", parts.summary);
+      if (parts.conclusion) x += summaryChunkHtml("topic-conclusion", "Conclusie", parts.conclusion);
       if (parts.body) x += '<div class="md">' + window.renderMarkdown(parts.body) + "</div>";
-      return x;
+      return speakWrap(x);
     };
     if (active === "alles") {
       return '<div class="card klimaat-topics"><div class="card-date">Laatste update · ' + esc(fmtDate(u.date, true)) + '</div><button type="button" class="topic-back" data-topic-back="1">‹ Alle onderwerpen</button><h2 class="topic-title">📖 Volledig rapport</h2></div>' +
@@ -929,23 +1180,7 @@
       return h;
     }
     h += '<button type="button" class="topic-back" data-topic-back="1">‹ Alle onderwerpen</button>';
-    h += '<h2 class="topic-title">' + esc(n + ". " + cat.title) + "</h2>";
-    if (!raw) {
-      h += '<p class="topic-empty-cat">Nog niets in deze categorie vandaag.</p></div>';
-      return h;
-    }
-    var parts = splitKlimaatBlock(raw);
-    if (parts.summary) {
-      h += '<div class="topic-summary"><div class="topic-section-label">Samenvatting</div><div class="md">' + window.renderMarkdown(parts.summary) + "</div></div>";
-    }
-    if (parts.conclusion) {
-      h += '<div class="topic-conclusion"><div class="topic-section-label">Conclusie</div><div class="md">' + window.renderMarkdown(parts.conclusion) + "</div></div>";
-    }
-    if (parts.body) {
-      h += '<div class="md">' + window.renderMarkdown(parts.body) + "</div>";
-    } else if (!parts.summary && !parts.conclusion) {
-      h += '<p class="topic-empty-cat">Nog niets in deze categorie vandaag.</p>';
-    }
+    h += catHtml(cat, false);
     h += "</div>";
     return h;
   }
@@ -1630,7 +1865,7 @@
     $("detailName").textContent = b.name;
     var ups = b.updates || [], h = "";
     var klimaat = isKlimaatBot(b);
-    var parkinson = isParkinsonBot(b);
+    var parkinson = isParkinsonBot(b) || onderzoekTopicBot(b, ups[0]);
     if (!klimaat && !parkinson) state.klimaatTopic = null;
     if (isCryptoBot(b)) h += cryptoPanelHtml();
     if (!ups.length && isEmailBot(b) && mailOnline()) {
@@ -1644,6 +1879,8 @@
         h += renderParkinsonLatest(ups[0], b);
       } else if (isEmailBot(b)) {
         h += (mailOnline() ? mailListHtml() + mailDigestHtml(ups[0]) : mailOfflineNote() + renderEmailLatest(ups[0]));
+      } else if (APP === "onderzoek") {
+        h += plainLatestHtml(ups[0]);
       } else {
         h += '<article class="card latest"><div class="card-date">Laatste update · ' + esc(fmtDate(ups[0].date, true)) + '</div><div class="md">' + window.renderMarkdown(ups[0].markdown) + "</div></article>";
       }
@@ -1673,6 +1910,7 @@
     if (state.refreshTimer) { clearInterval(state.refreshTimer); state.refreshTimer = null; }
   }
   function route() {
+    stopSpeak();
     if (!/^#\/bot\//.test(location.hash)) state.mailOpenId = null;
     if (!isUnlocked()) { if ($("lock").hidden) showLock(); return; }
     var m = location.hash.match(/^#\/bot\/([^\/]+)(?:\/(blok-\d+|alles))?$/);
@@ -1703,6 +1941,19 @@
   }
   function render() { route(); }
 
+  $("detailBody").addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest && e.target.closest(".speak-btn");
+    if (!btn) return;
+    var details = btn.closest("details");
+    var wasOpen = !!(details && details.open);
+    e.preventDefault();
+    e.stopPropagation();
+    toggleSpeak(btn);
+    if (details && wasOpen) {
+      details.open = true;
+      setTimeout(function () { details.open = true; }, 0);
+    }
+  }, true);
   $("detailBody").addEventListener("toggle", function (e) {
     if (e.target && e.target.id === "remDoneDetails") state.remDoneOpen = e.target.open;
     if (e.target && e.target.id === "remNewDetails") { state.remFormOpen = e.target.open; }
@@ -1891,11 +2142,18 @@
   });
   window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && isUnlocked()) loadData(false);
+    if (document.hidden) { stopSpeak(); return; }
+    if (isUnlocked()) loadData(false);
   });
+  window.addEventListener("pagehide", stopSpeak);
   window.addEventListener("pageshow", function (e) {
     if (e.persisted || isUnlocked()) loadData(false);
   });
+  if (speechSupported() && APP === "onderzoek") {
+    try { window.speechSynthesis.getVoices(); } catch (e) {}
+    try { window.speechSynthesis.addEventListener("voiceschanged", function () { dutchVoice(); }); } catch (e) {}
+  }
+  window.__voorlezen = { clean: cleanSpeakText, chunks: chunkSpeakText, supported: speechSupported };
 
   // Lichte pull-to-refresh op startscherm (werkt in Chrome + Safari)
   (function setupPullRefresh() {
