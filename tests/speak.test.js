@@ -113,8 +113,18 @@ async function stubSpeech(page) {
     var cleaned = await page.evaluate(function () {
       var api = window.__voorlezen;
       var text = api.clean("Terecht (**B**) en [F] volgens T4.6 en K1.2. Zie [bron](https://example.com/a) | cel | en (A tegen).");
+      var stars = api.clean("peer-reviewed in *Risk Analysis* en **vet**.");
       var long = api.chunks(new Array(30).join("Dit is een zin die hardop voorgelezen wordt. "));
-      return { text: text, n: long.length, max: long.reduce(function (m, c) { return Math.max(m, c.length); }, 0) };
+      var split = api.chunks("1. Top 3 van de week.\nAI-modellen vinden zwakke plekken in versleuteling.");
+      var glued = api.chunks("1. Top 3 van de week. AI-modellen vinden zwakke plekken.");
+      return {
+        text: text,
+        stars: stars,
+        n: long.length,
+        max: long.reduce(function (m, c) { return Math.max(m, c.length); }, 0),
+        split: split,
+        glued: glued
+      };
     });
     assert.ok(cleaned.text.indexOf("http") < 0, cleaned.text);
     assert.ok(cleaned.text.indexOf("**") < 0, cleaned.text);
@@ -122,8 +132,16 @@ async function stubSpeech(page) {
     assert.ok(cleaned.text.indexOf("T4.6") < 0 && cleaned.text.indexOf("K1.2") < 0, cleaned.text);
     assert.ok(cleaned.text.indexOf("[F]") < 0 && cleaned.text.indexOf("(B)") < 0, cleaned.text);
     assert.ok(cleaned.text.indexOf("Terecht") >= 0 && cleaned.text.indexOf("bron") >= 0, cleaned.text);
+    assert.ok(cleaned.stars.indexOf("*") < 0, cleaned.stars);
+    assert.ok(cleaned.stars.indexOf("Risk Analysis") >= 0, cleaned.stars);
     assert.ok(cleaned.n > 1, "lange tekst moet in stukken");
     assert.ok(cleaned.max <= 180, "stuk te lang: " + cleaned.max);
+    assert.strictEqual(cleaned.split[0], "1. Top 3 van de week.", "kopnummer hoort bij de titel: " + cleaned.split.join(" | "));
+    assert.notStrictEqual(cleaned.split[0], "1.");
+    assert.ok(cleaned.split[1] && cleaned.split[1].indexOf("AI-modellen") === 0, cleaned.split.join(" | "));
+    assert.ok(cleaned.split[1].indexOf("Top 3 van de week") < 0, cleaned.split.join(" | "));
+    assert.strictEqual(cleaned.glued[0], "1. Top 3 van de week.");
+    assert.ok(cleaned.glued[1].indexOf("AI-modellen") === 0, cleaned.glued.join(" | "));
 
     async function shot(name, sel) {
       var el = await page.$(sel);
@@ -201,6 +219,16 @@ async function stubSpeech(page) {
     });
     assert.ok(Math.abs(blockUtter.rate - 1.2) < 1e-5, "rate " + blockUtter.rate);
     assert.strictEqual(blockUtter.lang, "nl-NL");
+    var blockParts = await page.evaluate(function () {
+      var root = document.querySelector(".speak-block");
+      return window.__voorlezen.chunks(window.__voorlezen.textFrom(root));
+    });
+    assert.ok(/^1\.\s+Top 3 van de week\.$/.test(blockParts[0]), blockParts[0]);
+    assert.notStrictEqual(blockParts[0], "1.");
+    assert.ok(blockParts[0].indexOf("AI-modellen") < 0, blockParts[0]);
+    assert.ok(blockParts[1] && blockParts[1].indexOf("AI-modellen") >= 0, (blockParts[1] || "").slice(0, 160));
+    assert.ok(blockParts[1].indexOf("Top 3 van de week") < 0, blockParts[1].slice(0, 160));
+    assert.strictEqual(blockUtter.text, blockParts[0]);
     await shot("voorlezen-ai-blok-390-light.png", ".speak-block");
     assert.deepStrictEqual(page.__errors || [], []);
 
@@ -241,8 +269,26 @@ async function stubSpeech(page) {
     assert.strictEqual(kkOpenBefore && kkOpenAfter, true, "Klimaat-samenvatting klapte dicht");
     await page.click("#detailBody .topic-chip:not(.topic-all)");
     await page.waitForSelector(".speak-block > .topic-head .speak-btn");
-    var kkTitle = await page.$eval(".speak-block > .topic-head .topic-title", function (el) { return el.textContent.trim(); });
-    assert.ok(/^1\.\s/.test(kkTitle), kkTitle);
+    var kkTitleInfo = await page.$eval(".speak-block > .topic-head .topic-title", function (el) {
+      return { text: el.textContent.trim(), html: el.innerHTML };
+    });
+    assert.ok(/^1\.\s/.test(kkTitleInfo.text), kkTitleInfo.text);
+    assert.ok(kkTitleInfo.text.indexOf("*") < 0, kkTitleInfo.text);
+    assert.ok(kkTitleInfo.text.indexOf("Risk Analysis") >= 0, kkTitleInfo.text);
+    assert.ok(kkTitleInfo.html.indexOf("<em>") >= 0, kkTitleInfo.html);
+    var kkChip = await page.$eval('.topic-chip[data-topic="blok-1"]', function (el) { return el.textContent; });
+    assert.ok(kkChip.indexOf("*") < 0, kkChip);
+    assert.ok(kkChip.indexOf("Risk Analysis") >= 0, kkChip);
+    var kkParts = await page.evaluate(function () {
+      var root = document.querySelector(".speak-block");
+      return window.__voorlezen.chunks(window.__voorlezen.textFrom(root)).slice(0, 3);
+    });
+    assert.ok(/^1\.\s/.test(kkParts[0]), kkParts[0]);
+    assert.notStrictEqual(kkParts[0], "1.");
+    assert.ok(kkParts[0].indexOf("Risk Analysis") >= 0, kkParts[0]);
+    assert.ok(kkParts[0].indexOf("*") < 0, kkParts[0]);
+    assert.ok(kkParts[0].indexOf("Aanleiding") < 0, kkParts[0]);
+    assert.ok(kkParts[1] && kkParts[1].indexOf("Aanleiding") >= 0, (kkParts[1] || "").slice(0, 180));
     await shot("voorlezen-klimaat-blok-390-dark.png", ".speak-block");
 
     var keys = await page.evaluate(function () { return [].map.call(document.querySelectorAll("#botList .tile-wrap"), function (el) { return el.getAttribute("data-key"); }); });
