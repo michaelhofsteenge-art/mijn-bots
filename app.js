@@ -780,11 +780,35 @@
     if (!speakEnabled()) return html;
     return '<div class="speak-block" data-speak-block="1">' + html + "</div>";
   }
+  function stripMdInline(s) {
+    return String(s || "")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/\*\*\*([^*]+)\*\*\*/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\*([^*]+)\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/(^|\s)_([^_\n]+)_/g, "$1$2")
+      .replace(/~~([^~]+)~~/g, "$1")
+      .replace(/[*_]+/g, "");
+  }
+  function titleHtml(s) {
+    var t = esc(String(s || ""));
+    t = t.replace(/`([^`]+)`/g, "$1");
+    t = t.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+    t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    t = t.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    t = t.replace(/(^|\s)_([^_]+)_/g, "$1<em>$2</em>");
+    t = t.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+    return t;
+  }
   function summaryChunkHtml(cls, label, md) {
     md = String(md || "").trim();
     if (!md) return "";
-    var btn = speakBtnHtml("Lees " + label + " voor");
-    var head = '<div class="topic-section-label">' + esc(label) + "</div>";
+    var btn = speakBtnHtml("Lees " + stripMdInline(label) + " voor");
+    var head = '<div class="topic-section-label">' + titleHtml(label) + "</div>";
     if (btn) head = '<div class="topic-head">' + head + btn + "</div>";
     return '<div class="' + cls + '"' + (btn ? ' data-speak-block="1"' : "") + ">" + head + '<div class="md">' + window.renderMarkdown(md) + "</div></div>";
   }
@@ -793,7 +817,7 @@
     if (/samenvatting|conclusie/i.test(name)) return summaryChunkHtml(cls, name, md);
     var t = String(md || "").trim();
     if (!t) return "";
-    return '<div class="' + cls + '"><div class="topic-section-label">' + esc(name) + '</div><div class="md">' + window.renderMarkdown(t) + "</div></div>";
+    return '<div class="' + cls + '"><div class="topic-section-label">' + titleHtml(name) + '</div><div class="md">' + window.renderMarkdown(t) + "</div></div>";
   }
   /** Split a lead-in on a Conclusie(s) heading so each part can be read on its own. Keeps the original line. */
   function splitLeadConclusion(md) {
@@ -860,6 +884,7 @@
     s = s.replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)\s]+\)/gi, "$1");
     s = s.replace(/https?:\/\/\S+/gi, " ");
     s = s.replace(/[*_]{1,3}([^*_\n]+)[*_]{1,3}/g, "$1");
+    s = s.replace(/[*_]+/g, "");
     s = s.replace(/^\s{0,3}#{1,6}\s+/gm, "");
     s = s.replace(/`+/g, "");
     s = s.replace(/\|/g, ", ");
@@ -869,13 +894,12 @@
     s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}]/gu, " ");
     s = s.replace(/[▾▴▼▲]/g, " ");
     s = s.replace(/\(\s*\)/g, " ");
-    s = s.replace(/\s+/g, " ");
+    s = s.replace(/[ \t]*\n[ \t]*/g, "\n");
+    s = s.replace(/\n{2,}/g, "\n");
+    s = s.replace(/[ \t]{2,}/g, " ");
     return s.trim();
   }
-  function chunkSpeakText(text) {
-    var s = String(text || "").replace(/\s+/g, " ").trim();
-    if (!s) return [];
-    var MAX = 180;
+  function splitSentences(s) {
     var parts = [];
     var start = 0;
     for (var i = 0; i < s.length; i++) {
@@ -884,6 +908,8 @@
       var prev = i > 0 ? s.charAt(i - 1) : "";
       var next = i + 1 < s.length ? s.charAt(i + 1) : "";
       if (ch === "." && /\d/.test(prev) && /\d/.test(next)) continue;
+      // "1." is een kop- of lijstnummer, geen eigen zin.
+      if (ch === "." && /^\d+$/.test(s.slice(start, i).trim())) continue;
       if (next && next !== " ") continue;
       var piece = s.slice(start, i + 1).trim();
       if (piece) parts.push(piece);
@@ -891,11 +917,15 @@
       while (start < s.length && s.charAt(start) === " ") start++;
       i = start - 1;
     }
-    if (start < s.length) {
-      var tail = s.slice(start).trim();
-      if (tail) parts.push(tail);
-    }
-    if (!parts.length) parts = [s];
+    var tail = s.slice(start).trim();
+    if (tail) parts.push(tail);
+    return parts;
+  }
+  function chunkSpeakText(text) {
+    var src = String(text || "").trim();
+    if (!src) return [];
+    var MAX = 180;
+    var lines = src.split(/\n+/);
     var chunks = [];
     var cur = "";
     function flush() { if (cur) { chunks.push(cur); cur = ""; } }
@@ -910,15 +940,109 @@
       }
       cur = rest;
     }
-    for (var p = 0; p < parts.length; p++) {
-      var sen = parts[p];
-      if (!sen) continue;
-      if (sen.length > MAX) { flush(); pushLong(sen); continue; }
+    function take(sen) {
+      if (!sen) return;
+      if (/^\d+\.\s+\S/.test(sen)) {
+        flush();
+        if (sen.length > MAX) pushLong(sen);
+        else chunks.push(sen);
+        flush();
+        return;
+      }
+      if (sen.length > MAX) {
+        if (cur && cur.length < 60) { sen = cur + " " + sen; cur = ""; }
+        else flush();
+        pushLong(sen);
+        return;
+      }
       if (cur && (cur + " " + sen).length > MAX) { flush(); cur = sen; }
       else cur = cur ? cur + " " + sen : sen;
     }
+    for (var L = 0; L < lines.length; L++) {
+      var line = lines[L].replace(/[ \t]+/g, " ").trim();
+      if (!line) continue;
+      var sentences = splitSentences(line);
+      for (var i = 0; i < sentences.length; i++) take(sentences[i]);
+    }
     flush();
     return chunks;
+  }
+  function ensureSentence(text) {
+    text = String(text || "").replace(/\s+/g, " ").trim();
+    if (!text) return "";
+    if (/[.!?…]["”'»)]*$/.test(text)) return text;
+    return text + ".";
+  }
+  function speakLinesFrom(root) {
+    var clone = root.cloneNode(true);
+    var drop = clone.querySelectorAll(".speak-btn, .code-legend, nav, .topic-back, .topic-hint, .topic-empty, .card-date, script, style");
+    for (var d = 0; d < drop.length; d++) drop[d].remove();
+    var lines = [];
+    var pending = "";
+    function pushLine(text) { if (text) lines.push(text); }
+    function emitBody(text) {
+      text = ensureSentence(text);
+      if (!text) return;
+      if (pending) { text = pending + " " + text; pending = ""; }
+      pushLine(text);
+    }
+    function emitHead(text) {
+      text = ensureSentence(text);
+      if (!text) return;
+      if (pending) { pushLine(pending); pending = ""; }
+      if (/^\d+\.\s+\S/.test(text)) pushLine(text);
+      else if (text.length <= 80) pending = text;
+      else pushLine(text);
+    }
+    var INLINE = { strong: 1, em: 1, b: 1, i: 1, a: 1, code: 1, span: 1, del: 1, sub: 1, sup: 1, small: 1, mark: 1, abbr: 1, time: 1 };
+    function isLabel(el) {
+      return el.classList && (el.classList.contains("topic-title") || el.classList.contains("topic-section-label") || el.classList.contains("summary-fold-label"));
+    }
+    function walk(el) {
+      if (!el || el.nodeType !== 1) return;
+      var tag = el.tagName.toLowerCase();
+      if (isLabel(el) || /^h[1-6]$/.test(tag)) { emitHead(el.textContent); return; }
+      if (tag === "li" || tag === "p" || tag === "blockquote" || tag === "pre" || tag === "figcaption") {
+        emitBody(el.textContent);
+        return;
+      }
+      if (tag === "tr") {
+        var cells = el.querySelectorAll("th, td");
+        var bits = [];
+        for (var c = 0; c < cells.length; c++) {
+          var tx = (cells[c].textContent || "").replace(/\s+/g, " ").trim();
+          if (tx) bits.push(tx);
+        }
+        if (bits.length) emitBody(bits.join(", "));
+        return;
+      }
+      if (tag === "table") {
+        var rows = el.querySelectorAll("tr");
+        for (var r = 0; r < rows.length; r++) walk(rows[r]);
+        return;
+      }
+      var kids = el.childNodes;
+      var buf = "";
+      function flushBuf() {
+        var t = buf.replace(/\s+/g, " ").trim();
+        buf = "";
+        if (t) emitBody(t);
+      }
+      for (var i = 0; i < kids.length; i++) {
+        var n = kids[i];
+        if (n.nodeType === 3) { buf += n.textContent; continue; }
+        if (n.nodeType !== 1) continue;
+        var tn = n.tagName.toLowerCase();
+        if (tn === "br") { flushBuf(); continue; }
+        if (INLINE[tn] && !isLabel(n)) { buf += n.textContent; continue; }
+        flushBuf();
+        walk(n);
+      }
+      flushBuf();
+    }
+    walk(clone);
+    if (pending) pushLine(pending);
+    return lines.join("\n");
   }
   function voiceLang(v) { return String((v && v.lang) || "").replace(/_/g, "-").toLowerCase(); }
   function dutchVoice() {
@@ -933,27 +1057,7 @@
     return nl[0] || null;
   }
   function speakTextFrom(root) {
-    var clone = root.cloneNode(true);
-    var drop = clone.querySelectorAll(".speak-btn, .code-legend, nav, .topic-back, .topic-hint, .topic-empty, .card-date");
-    for (var i = 0; i < drop.length; i++) drop[i].remove();
-    var tables = clone.querySelectorAll("table");
-    for (var t = 0; t < tables.length; t++) {
-      var lines = [];
-      var rows = tables[t].querySelectorAll("tr");
-      for (var r = 0; r < rows.length; r++) {
-        var cells = rows[r].querySelectorAll("th, td");
-        var bits = [];
-        for (var c = 0; c < cells.length; c++) {
-          var tx = (cells[c].textContent || "").replace(/\s+/g, " ").trim();
-          if (tx) bits.push(tx);
-        }
-        if (bits.length) lines.push(bits.join(", "));
-      }
-      var para = document.createElement("p");
-      para.textContent = lines.join(". ");
-      if (tables[t].parentNode) tables[t].parentNode.replaceChild(para, tables[t]);
-    }
-    return cleanSpeakText(clone.innerText || clone.textContent || "");
+    return cleanSpeakText(speakLinesFrom(root));
   }
   function setSpeakBtn(btn, on) {
     if (!btn) return;
@@ -1103,8 +1207,8 @@
     if (top) top = summaryFoldHtml('<div>' + top + "</div>");
     if (!blocks.length) return plainLatestHtml(u);
     var blockHtml = function (bl, i) {
-      var title = (i + 1) + ". " + bl.title;
-      var x = topicHeadHtml('<h2 class="topic-title">' + esc(title) + "</h2>", "Lees " + title + " voor");
+      var plainTitle = (i + 1) + ". " + stripMdInline(bl.title);
+      var x = topicHeadHtml('<h2 class="topic-title">' + (i + 1) + ". " + titleHtml(bl.title) + "</h2>", "Lees " + plainTitle + " voor");
       var intro = bl.intro.join("\n").trim();
       if (intro) x += '<div class="md">' + window.renderMarkdown(intro) + "</div>";
       bl.order.forEach(function (name) {
@@ -1121,8 +1225,8 @@
     var active = state.klimaatTopic, idx = active ? parseInt(String(active).replace(/^blok-/, ""), 10) - 1 : -1;
     if (!(idx >= 0 && idx < blocks.length)) idx = -1;
     var nav = '<nav class="topic-nav" aria-label="Onderwerpen">' + blocks.map(function (bl, i) {
-      var id = "blok-" + (i + 1), on = i === idx, label = (i + 1) + "  " + bl.title;
-      return '<button type="button" class="topic-chip' + (on ? " is-active" : "") + '" data-topic="' + id + '"' + (on ? ' aria-current="true"' : "") + ' title="' + esc(label) + '">' + esc(label) + "</button>";
+      var id = "blok-" + (i + 1), on = i === idx, plain = (i + 1) + "  " + stripMdInline(bl.title);
+      return '<button type="button" class="topic-chip' + (on ? " is-active" : "") + '" data-topic="' + id + '"' + (on ? ' aria-current="true"' : "") + ' title="' + esc(plain) + '">' + (i + 1) + "  " + titleHtml(bl.title) + "</button>";
     }).join("") + "</nav>";
     var overviewLegend = (idx < 0 && !plain) ? codeLegendHtml(bot, summaryMd || u.markdown, false) : "";
     var topicLegend = (idx >= 0 && !plain) ? codeLegendHtml(bot, blockSource(blocks[idx]), true) : "";
@@ -2153,7 +2257,7 @@
     try { window.speechSynthesis.getVoices(); } catch (e) {}
     try { window.speechSynthesis.addEventListener("voiceschanged", function () { dutchVoice(); }); } catch (e) {}
   }
-  window.__voorlezen = { clean: cleanSpeakText, chunks: chunkSpeakText, supported: speechSupported };
+  window.__voorlezen = { clean: cleanSpeakText, chunks: chunkSpeakText, supported: speechSupported, textFrom: speakTextFrom };
 
   // Lichte pull-to-refresh op startscherm (werkt in Chrome + Safari)
   (function setupPullRefresh() {
