@@ -632,15 +632,10 @@
 
   function saveSettingsForm(form) {
     var data = readForm(form);
-    var apiUrl = String(data.api || "").trim().replace(/\/$/, "");
-    var key = String(data.key || "").trim();
+    var check = L.validateSetup(data.api, data.key);
+    if (!check.ok) { toast(check.error); return; }
     var mediaBase = String(data.mediaBase || "").trim().replace(/\/$/, "");
-    try {
-      var u = new URL(apiUrl);
-      if (u.protocol !== "https:" && u.hostname !== "localhost" && u.hostname !== "127.0.0.1") throw new Error("Gebruik https");
-    } catch (e) { toast("API-adres klopt niet"); return; }
-    if (key.length < 16) { toast("De sleutel moet minimaal 16 tekens zijn"); return; }
-    saveSettings({ api: apiUrl, key: key, mediaBase: mediaBase });
+    saveSettings({ api: check.api, key: check.key, mediaBase: mediaBase });
     setDemo(false);
     api("GET", "/api/health").then(function () { return loadItems(); }).then(function () {
       toast("Verbonden");
@@ -772,7 +767,43 @@
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("knipselmap-theme", next); } catch (e) {}
   });
-  window.addEventListener("hashchange", function () { state.factOpen = false; render(); });
+  function consumeKoppel() {
+    var parsed = L.parseKoppelHash(location.hash);
+    if (!parsed) return "";
+    var check = L.validateSetup(parsed.api, parsed.key);
+    var dest = check.ok ? "#/inbox" : "#/instellingen";
+    try {
+      history.replaceState(null, "", location.pathname + location.search + dest);
+    } catch (e) {
+      location.hash = dest;
+    }
+    if (!check.ok) {
+      toast(check.error);
+      return "bad";
+    }
+    var prev = settings();
+    saveSettings({ api: check.api, key: check.key, mediaBase: prev.mediaBase || "" });
+    setDemo(false);
+    toast("Gekoppeld");
+    return "ok";
+  }
+
+  function startApp() {
+    state.demo = demoOn();
+    if (configured() || state.demo) {
+      loadItems().then(function () { render(); }, function (err) {
+        render();
+        toast(err.message || "Laden mislukt");
+      });
+    } else render();
+  }
+
+  window.addEventListener("hashchange", function () {
+    state.factOpen = false;
+    var koppel = consumeKoppel();
+    if (koppel === "ok") { startApp(); return; }
+    render();
+  });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
@@ -780,11 +811,6 @@
     });
   }
 
-  state.demo = demoOn();
-  if (configured() || state.demo) {
-    loadItems().then(function () { render(); }, function (err) {
-      render();
-      toast(err.message || "Laden mislukt");
-    });
-  } else render();
+  if (consumeKoppel() === "bad") render();
+  else startApp();
 })();

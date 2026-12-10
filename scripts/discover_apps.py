@@ -461,6 +461,9 @@ def external_url_ok(url: str) -> str | None:
         host = host[4:]
     if host in PLACEHOLDER_HOSTS or host == OWN_HOST:
         return None
+    # API-hosts (knipselmap-api, mijnbots-api) zijn geen app-tegels.
+    if host.endswith("-api.vercel.app"):
+        return None
     if not (host.endswith(".vercel.app") or host.endswith(".github.io")):
         return None
     path = parsed.path or "/"
