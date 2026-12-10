@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T12:26:43+01:00",
+  "generated_at": "2026-12-10T13:26:08+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -548,6 +548,46 @@
       "status": "afgerond",
       "remindedAt": null,
       "doneAt": "2026-12-01T22:35:41"
+    },
+    {
+      "id": "r-f98ee36b82",
+      "text": "Verslag Transpersoonlijke Psychologie",
+      "due": "2026-12-11T09:00",
+      "created": "2026-12-10T12:47:10",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-824629f6a3",
+      "text": "Kerstmaatijd Heleen & Ouders + Lizette",
+      "due": "2026-12-11T09:00",
+      "created": "2026-12-10T12:47:56",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-7ad7bfb756",
+      "text": "Afspraken Hospice Jan & Feb ook in agenda's zetten",
+      "due": "2026-12-11T09:00",
+      "created": "2026-12-10T12:49:05",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-4efb1c6f73",
+      "text": "weekendje plannen met Heleen",
+      "due": "2026-12-11T09:00",
+      "created": "2026-12-10T12:56:57",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-a7c0654c15",
+      "text": "Applicaties Grokbot bijwerken",
+      "due": "2026-12-11T09:00",
+      "created": "2026-12-10T13:04:57",
+      "status": "gepland",
+      "remindedAt": null
     },
     {
       "id": "r-8fdb48c489",
