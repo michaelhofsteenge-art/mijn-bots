@@ -1,0 +1,80 @@
+{
+  "baseUrl": "https://michaelhofsteenge-art.github.io/mijn-bots/",
+  "apps": [
+    {
+      "id": "acties",
+      "name": "Akties Michael",
+      "description": "Mails om op te reageren, herinneringen, GV-vacatures en crypto-advies",
+      "category": "Werk",
+      "emoji": "✅",
+      "icon": "../acties/icons/icon-192.png",
+      "href": "../acties/",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/acties/",
+      "color": "#C2410C",
+      "colorEnd": "#7C2907",
+      "addedAt": "2026-09-28",
+      "source": "repo",
+      "order": 100
+    },
+    {
+      "id": "onderzoek",
+      "name": "App Onderzoek",
+      "description": "Updates van Mike's onderzoeks- en nieuwsbots",
+      "category": "Onderzoek",
+      "emoji": "🔬",
+      "icon": "../onderzoek/icons/icon-192.png",
+      "href": "../onderzoek/",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/onderzoek/",
+      "color": "#1E40AF",
+      "colorEnd": "#132870",
+      "addedAt": "2026-09-28",
+      "source": "repo",
+      "order": 100
+    },
+    {
+      "id": "mijn-bots",
+      "name": "Mijn Bots",
+      "description": "Keuzescherm voor Akties, Onderzoek en Energieprijs",
+      "category": "Bots",
+      "emoji": "🤖",
+      "icon": "../icons/icon-192.png",
+      "href": "../",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/",
+      "color": "#4F46E5",
+      "colorEnd": "#322C92",
+      "addedAt": "2026-09-28",
+      "source": "repo",
+      "order": 100
+    },
+    {
+      "id": "energieprijs",
+      "name": "Energieprijs",
+      "description": "Actuele dynamische stroomprijs in Nederland, in euro per kWh",
+      "category": "Persoonlijk",
+      "emoji": "⚡",
+      "icon": "../energieprijs/icons/icon-192.png",
+      "href": "../energieprijs/",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/energieprijs/",
+      "color": "#0F766E",
+      "colorEnd": "#094B46",
+      "addedAt": "2026-11-16",
+      "source": "repo",
+      "order": 100
+    },
+    {
+      "id": "archief",
+      "name": "Knipselmap",
+      "description": "Bewaarde links, video's en recepten",
+      "category": "Persoonlijk",
+      "emoji": "✂️",
+      "icon": "../archief/icons/icon-192.png",
+      "href": "../archief/",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/archief/",
+      "color": "#3730A3",
+      "colorEnd": "#231E68",
+      "addedAt": "2026-12-10",
+      "source": "repo",
+      "order": 100
+    }
+  ]
+}

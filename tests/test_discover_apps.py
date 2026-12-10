@@ -1,0 +1,149 @@
+"""Ontdekking van app-mappen en extra-apps."""
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("discover_apps", ROOT / "scripts" / "discover_apps.py")
+discover = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(discover)
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+class FixtureTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write(self.root / "apps" / "extra-apps.json", '{"apps": []}\n')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def manifest(self, folder, name, description="#3366AA", color="#3366AA"):
+        write(
+            self.root / folder / "index.html",
+            f"<title>{name}</title><meta name=\"description\" content=\"html-{name}\">",
+        )
+        write(
+            self.root / folder / "manifest.webmanifest",
+            json.dumps({
+                "name": name,
+                "description": description if description != "#3366AA" else f"Over {name}",
+                "theme_color": color,
+                "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}],
+            }),
+        )
+        write(self.root / folder / "icons" / "icon-192.png", "png")
+
+    def test_repo_app_and_skips(self):
+        self.manifest("notities", "Notities", "Korte notities", "#0F766E")
+        write(self.root / "los" / "index.html", "<title>Geen manifest</title>")
+        self.manifest("verborgen", "Geheim", "Niet tonen", "#7C5CE0")
+        write(self.root / "verborgen" / "launcher.json", '{"hidden": true}\n')
+        write(
+            self.root / "README.md",
+            "Zie https://samenvat.vercel.app/ voor teksten.\n\n"
+            "API https://mijnbots-api.vercel.app/api/reminders blijft weg.\n"
+            "Zelf: https://michaelhofsteenge-art.github.io/mijn-bots/\n"
+            "```\nhttps://niet-meetellen.vercel.app/\n```\n",
+        )
+        data = discover.build(self.root)
+        ids = [app["id"] for app in data["apps"]]
+        self.assertIn("notities", ids)
+        self.assertNotIn("los", ids)
+        self.assertNotIn("verborgen", ids)
+        self.assertNotIn("apps", ids)
+        note = next(app for app in data["apps"] if app["id"] == "notities")
+        self.assertEqual(note["name"], "Notities")
+        self.assertEqual(note["href"], "../notities/")
+        self.assertTrue(note["url"].endswith("/notities/"))
+        self.assertEqual(note["icon"], "../notities/icons/icon-192.png")
+        self.assertEqual(note["color"], "#0F766E")
+        urls = [app["url"] for app in data["apps"]]
+        self.assertIn("https://samenvat.vercel.app/", urls)
+        self.assertFalse(any("mijnbots-api" in url or "/api/" in url for url in urls))
+        self.assertFalse(any("niet-meetellen" in url for url in urls))
+        self.assertFalse(any(url.startswith("https://michaelhofsteenge-art.github.io/mijn-bots/") and app["source"] != "repo"
+                             for app, url in ((a, a["url"]) for a in data["apps"])))
+
+    def test_extra_overrides_scanned_link_and_keeps_added_at(self):
+        write(
+            self.root / "README.md",
+            "App: https://samenvat.vercel.app/\n",
+        )
+        write(
+            self.root / "apps" / "extra-apps.json",
+            json.dumps({"apps": [{
+                "id": "samenvat",
+                "name": "Samenvat",
+                "description": "Tekst kort samenvatten",
+                "url": "https://samenvat.vercel.app",
+                "emoji": "📝",
+                "category": "Werk",
+                "color": "#7C3AED",
+            }]}),
+        )
+        write(
+            self.root / "apps" / "apps.json",
+            json.dumps({"apps": [{"id": "samenvat", "addedAt": "2020-01-02"}]}),
+        )
+        data = discover.build(self.root)
+        app = next(item for item in data["apps"] if item["id"] == "samenvat")
+        self.assertEqual(app["source"], "extra")
+        self.assertEqual(app["description"], "Tekst kort samenvatten")
+        self.assertEqual(app["emoji"], "📝")
+        self.assertEqual(app["category"], "Werk")
+        self.assertEqual(app["addedAt"], "2020-01-02")
+        self.assertEqual(app["url"], "https://samenvat.vercel.app/")
+        self.assertEqual(sum(1 for item in data["apps"] if "samenvat" in item["url"]), 1)
+
+    def test_check_mode_matches_dump(self):
+        self.manifest("alfa", "Alfa", "Eerste", "#C2410C")
+        text = discover.dump(discover.build(self.root))
+        again = discover.dump(discover.build(self.root))
+        self.assertEqual(text, again)
+
+
+class RealRepoTests(unittest.TestCase):
+    def test_current_apps_are_found(self):
+        data = discover.build(ROOT)
+        by_id = {app["id"]: app for app in data["apps"]}
+        for app_id in ("mijn-bots", "acties", "onderzoek", "energieprijs"):
+            self.assertIn(app_id, by_id)
+        self.assertNotIn("apps", by_id)
+        self.assertEqual(by_id["acties"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/acties/")
+        self.assertEqual(by_id["onderzoek"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/onderzoek/")
+        self.assertEqual(by_id["energieprijs"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/energieprijs/")
+        self.assertEqual(by_id["mijn-bots"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/")
+        self.assertEqual(by_id["mijn-bots"]["href"], "../")
+        self.assertEqual(by_id["acties"]["href"], "../acties/")
+        self.assertTrue(by_id["acties"]["name"])
+        self.assertTrue(by_id["onderzoek"]["description"])
+        self.assertEqual(by_id["onderzoek"]["category"], "Onderzoek")
+        self.assertEqual(by_id["acties"]["category"], "Werk")
+        self.assertEqual(by_id["energieprijs"]["category"], "Persoonlijk")
+        self.assertEqual(by_id["mijn-bots"]["category"], "Bots")
+        self.assertEqual(by_id["energieprijs"]["emoji"], "⚡")
+        for app in data["apps"]:
+            if app["source"] != "repo":
+                continue
+            icon = (ROOT / "apps" / app["icon"]).resolve()
+            self.assertTrue(icon.is_file(), app["icon"])
+            self.assertNotIn("/api/", app["url"])
+        sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("acties|onderzoek|energieprijs|apps", sw)
+
+    def test_no_api_host_slips_in(self):
+        data = discover.build(ROOT)
+        urls = [app["url"] for app in data["apps"]]
+        self.assertFalse(any("mijnbots-api.vercel.app" in url for url in urls))
+
+
+if __name__ == "__main__":
+    unittest.main()

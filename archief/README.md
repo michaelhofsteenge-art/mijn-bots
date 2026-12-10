@@ -97,7 +97,7 @@ Doe dit nadat de branch op GitHub staat.
    - `KNIPSELMAP_TOKEN` = die sleutel
    - `KNIPSELMAP_ORIGINS` = `https://michaelhofsteenge-art.github.io`
 5. Storage → Create → Blob → **Private**. Koppel de store aan dit project. Vercel zet dan zelf `BLOB_READ_WRITE_TOKEN`. Een publieke store gebruiken we niet: de archieftekst mag niet op een raadbare URL staan.
-6. Deploy. Noteer het adres, bijvoorbeeld `https://knipselmap-xxxx.vercel.app`.
+6. Deploy. Noteer het adres, bijvoorbeeld `https://jouw-app.vercel.app` (dat is een voorbeeld, geen echte site).
 7. Controle: `curl https://JOUW-ADRES.vercel.app/api/health` antwoordt `{"ok":true,...}`.
 8. Op de iPhone: open Knipselmap → Instellingen → plak het adres (zonder `/api`) en de sleutel → **Bewaar en verbind**.
 

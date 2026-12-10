@@ -166,8 +166,9 @@
     "text": "recept apotheek ophalen",
     "due": "2026-12-02T09:00",
     "created": "2026-12-01T17:10:08",
-    "status": "herinnerd",
-    "remindedAt": "2026-12-02T09:04:17"
+    "status": "afgerond",
+    "remindedAt": "2026-12-02T09:04:17",
+    "doneAt": "2026-12-09T23:36:11"
   },
   {
     "id": "r-2a415ccf39",
@@ -177,5 +178,13 @@
     "status": "afgerond",
     "remindedAt": null,
     "doneAt": "2026-12-01T22:35:41"
+  },
+  {
+    "id": "r-8fdb48c489",
+    "text": "stpzetten gratis LinkedIn abonnement",
+    "due": "2027-01-01T09:00",
+    "created": "2026-12-09T23:36:37",
+    "status": "gepland",
+    "remindedAt": null
   }
 ]
