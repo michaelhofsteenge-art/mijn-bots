@@ -220,6 +220,14 @@
     "remindedAt": null
   },
   {
+    "id": "r-7c41ffbd4d",
+    "text": "WhatsApp groepje Herma, Aukje en Heleen. Vrijdag 18 dec 19:30-20:30",
+    "due": "2026-12-11T09:00",
+    "created": "2026-12-10T15:36:36",
+    "status": "gepland",
+    "remindedAt": null
+  },
+  {
     "id": "r-8fdb48c489",
     "text": "stpzetten gratis LinkedIn abonnement",
     "due": "2027-01-01T09:00",

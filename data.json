@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T15:27:51+01:00",
+  "generated_at": "2026-12-10T16:30:27+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -586,6 +586,14 @@
       "text": "Applicaties Grokbot bijwerken",
       "due": "2026-12-11T09:00",
       "created": "2026-12-10T13:04:57",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-7c41ffbd4d",
+      "text": "WhatsApp groepje Herma, Aukje en Heleen. Vrijdag 18 dec 19:30-20:30",
+      "due": "2026-12-11T09:00",
+      "created": "2026-12-10T15:36:36",
       "status": "gepland",
       "remindedAt": null
     },
