@@ -77,6 +77,7 @@ Zet een object in `apps/extra-apps.json` en push. Verplicht zijn `name` en `url`
 ```
 
 `addedAt` (`YYYY-MM-DD`) is optioneel en bepaalt de badge Nieuw.
+De volgorde die Mike sleept staat alleen op zijn toestel. Een nieuwe app komt achteraan die volgorde en houdt de badge Nieuw.
 `"hidden": true` verbergt de regel.
 
 Een homepage op `*.vercel.app` of `*.github.io` die in een README, pagina of

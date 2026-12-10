@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=1">
+  <link rel="stylesheet" href="app.css?v=2">
   <script>
     (function () {
       var choice = null;
@@ -44,7 +44,10 @@
       </button>
     </header>
 
-    <p class="lede" id="lede">Eén tik, en je bent er.</p>
+    <div class="lede-row">
+      <p class="lede" id="lede">Eén tik, en je bent er.</p>
+      <button type="button" class="orden" id="editBtn">Ordenen</button>
+    </div>
 
     <form class="search" role="search" id="searchForm">
       <label class="sr-only" for="q">Zoek een app</label>
@@ -74,9 +77,14 @@
       <p>Op je iPhone: open in Safari, tik op Deel en kies <strong>Zet op beginscherm</strong>.</p>
     </footer>
   </div>
+  <div class="editbar" id="editbar" hidden>
+    <button type="button" class="reset" id="resetOrder">Volgorde herstellen</button>
+    <button type="button" class="done" id="doneBtn">Klaar</button>
+  </div>
+  <p class="toast" id="toast" role="status" hidden></p>
   <noscript>
     <p class="noscript">Zet JavaScript aan om de tegels te zien.</p>
   </noscript>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
