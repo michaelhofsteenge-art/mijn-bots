@@ -1,3 +1,51 @@
 {
-  "apps": []
+  "apps": [
+    {
+      "id": "samenvat",
+      "name": "Samenvat",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net/",
+      "description": "Video's, podcasts, artikelen en X-posts samenvatten en checken",
+      "emoji": "📝",
+      "category": "Werk",
+      "color": "#B45309",
+      "hint": "🔒 via Tailscale"
+    },
+    {
+      "id": "gespreksverslag",
+      "name": "Gespreksverslag",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8443/",
+      "description": "Opnames uit Voice Recorder omzetten in een gespreksverslag",
+      "emoji": "🎙️",
+      "category": "Werk",
+      "color": "#0E7490",
+      "hint": "🔒 via Tailscale"
+    },
+    {
+      "id": "brozus",
+      "name": "Brozus",
+      "url": "https://brozus-website.vercel.app/",
+      "description": "Website van mijn praktijk voor geestelijke verzorging en zingeving",
+      "emoji": "🌅",
+      "category": "Websites",
+      "color": "#C05621"
+    },
+    {
+      "id": "fidesofie",
+      "name": "Fidesofie",
+      "url": "https://fidesofie.vercel.app/",
+      "description": "Filosofisch perspectief op je levensvragen",
+      "emoji": "🧠",
+      "category": "Websites",
+      "color": "#6D28D9"
+    },
+    {
+      "id": "stichtse-broederschap",
+      "name": "Stichtse Broederschap – Reflectie",
+      "url": "https://stichtse-broederschap.vercel.app/",
+      "description": "Reflectie-app van de loge (met inloggen)",
+      "emoji": "🔨",
+      "category": "Persoonlijk",
+      "color": "#9F1239"
+    }
+  ]
 }

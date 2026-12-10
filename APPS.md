@@ -77,8 +77,11 @@ Zet een object in `apps/extra-apps.json` en push. Verplicht zijn `name` en `url`
 ```
 
 `addedAt` (`YYYY-MM-DD`) is optioneel en bepaalt de badge Nieuw.
+`hint` is een korte regel op de tegel, bijvoorbeeld `🔒 via Tailscale`.
 De volgorde die Mike sleept staat alleen op zijn toestel. Een nieuwe app komt achteraan die volgorde en houdt de badge Nieuw.
 `"hidden": true` verbergt de regel.
+
+Een adres in `extra-apps.json` wordt altijd een tegel, ook als het alleen op een privénetwerk antwoordt (Tailscale, een poort op de Mac mini). De workflow controleert niet of de link bereikbaar is.
 
 Een homepage op `*.vercel.app` of `*.github.io` die in een README, pagina of
 script van deze repo staat (buiten een codeblok, en geen `/api/`-pad) wordt

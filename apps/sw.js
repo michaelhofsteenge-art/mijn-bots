@@ -1,7 +1,7 @@
 // Service worker voor App-overzicht. Scope blijft /apps/, zodat Mijn Bots,
 // Akties, Onderzoek en Energieprijs hun eigen worker houden.
 // Verhoog VERSION na een wijziging aan HTML, CSS, JS of iconen.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = "appoverzicht-shell-" + VERSION;
 const SHELL = [
   "./",

@@ -103,6 +103,29 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(app["url"], "https://samenvat.vercel.app/")
         self.assertEqual(sum(1 for item in data["apps"] if "samenvat" in item["url"]), 1)
 
+    def test_private_extra_url_is_kept_without_a_request(self):
+        write(
+            self.root / "apps" / "extra-apps.json",
+            json.dumps({"apps": [{
+                "id": "gespreksverslag",
+                "name": "Gespreksverslag",
+                "description": "Opnames omzetten",
+                "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8443",
+                "emoji": "🎙️",
+                "category": "Werk",
+                "hint": "🔒 via Tailscale",
+            }]}),
+        )
+        source = (ROOT / "scripts" / "discover_apps.py").read_text(encoding="utf-8")
+        self.assertNotIn("urlopen", source)
+        self.assertNotIn("requests.", source)
+        data = discover.build(self.root)
+        app = next(item for item in data["apps"] if item["id"] == "gespreksverslag")
+        self.assertEqual(app["url"], "https://mac-mini-van-michael.tail999b3a.ts.net:8443/")
+        self.assertEqual(app["href"], app["url"])
+        self.assertEqual(app["hint"], "🔒 via Tailscale")
+        self.assertEqual(app["source"], "extra")
+
     def test_check_mode_matches_dump(self):
         self.manifest("alfa", "Alfa", "Eerste", "#C2410C")
         text = discover.dump(discover.build(self.root))
@@ -114,8 +137,18 @@ class RealRepoTests(unittest.TestCase):
     def test_current_apps_are_found(self):
         data = discover.build(ROOT)
         by_id = {app["id"]: app for app in data["apps"]}
-        for app_id in ("mijn-bots", "acties", "onderzoek", "energieprijs"):
+        for app_id in (
+            "mijn-bots", "acties", "onderzoek", "energieprijs", "archief",
+            "samenvat", "gespreksverslag", "brozus", "fidesofie", "stichtse-broederschap",
+        ):
             self.assertIn(app_id, by_id)
+        self.assertEqual(len(by_id), 10)
+        self.assertEqual(by_id["archief"]["name"], "Knipselmap")
+        self.assertTrue(by_id["archief"]["url"].endswith("/archief/"))
+        self.assertEqual(by_id["samenvat"]["hint"], "🔒 via Tailscale")
+        self.assertEqual(by_id["gespreksverslag"]["hint"], "🔒 via Tailscale")
+        self.assertTrue(by_id["gespreksverslag"]["url"].endswith(":8443/"))
+        self.assertEqual(by_id["brozus"]["category"], "Websites")
         self.assertNotIn("apps", by_id)
         self.assertEqual(by_id["acties"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/acties/")
         self.assertEqual(by_id["onderzoek"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/onderzoek/")
