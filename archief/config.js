@@ -1,6 +1,6 @@
-/* Knipselmap — optioneel vast API-adres.
-   Laat API_URL leeg: je vult het adres en de sleutel de eerste keer in de app in.
-   Die blijven op dit toestel staan (localStorage), niet in git. */
+/* Knipselmap — standaard API-adres.
+   De sleutel staat niet in dit bestand. Die komt uit Instellingen of uit een
+   eenmalige koppel-link (#/koppel, alleen in het fragment). */
 window.KNIPSELMAP_CONFIG = {
-  API_URL: ""
+  API_URL: "https://knipselmap-api.vercel.app"
 };

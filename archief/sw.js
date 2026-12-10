@@ -1,6 +1,8 @@
 /* Service worker voor Knipselmap (scope /mijn-bots/archief/).
-   Netwerk eerst, zodat een nieuwe versie meteen binnenkomt. Offline de eigen cache. */
-const VERSION = "v1";
+   Netwerk eerst, zodat een nieuwe versie meteen binnenkomt. Offline de eigen cache.
+   Een koppel-link zit in het fragment (#/koppel?...). Dat fragment gaat niet mee
+   in het netwerkverzoek en wordt hier nooit als cache-sleutel bewaard. */
+const VERSION = "v2";
 const SHELL_CACHE = "knipselmap-shell-" + VERSION;
 const SHELL = [
   "./", "index.html", "style.css", "logic.js", "config.js", "app.js", "manifest.webmanifest",

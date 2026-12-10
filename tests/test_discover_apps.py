@@ -176,6 +176,7 @@ class RealRepoTests(unittest.TestCase):
         data = discover.build(ROOT)
         urls = [app["url"] for app in data["apps"]]
         self.assertFalse(any("mijnbots-api.vercel.app" in url for url in urls))
+        self.assertFalse(any("knipselmap-api.vercel.app" in url for url in urls))
 
 
 if __name__ == "__main__":

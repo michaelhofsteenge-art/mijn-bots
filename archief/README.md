@@ -99,7 +99,23 @@ Doe dit nadat de branch op GitHub staat.
 5. Storage → Create → Blob → **Private**. Koppel de store aan dit project. Vercel zet dan zelf `BLOB_READ_WRITE_TOKEN`. Een publieke store gebruiken we niet: de archieftekst mag niet op een raadbare URL staan.
 6. Deploy. Noteer het adres, bijvoorbeeld `https://jouw-app.vercel.app` (dat is een voorbeeld, geen echte site).
 7. Controle: `curl https://JOUW-ADRES.vercel.app/api/health` antwoordt `{"ok":true,...}`.
-8. Op de iPhone: open Knipselmap → Instellingen → plak het adres (zonder `/api`) en de sleutel → **Bewaar en verbind**.
+8. Op de iPhone: open de koppel-link hieronder één keer, of vul adres en sleutel zelf in via Instellingen.
+
+### Koppel-link (één tik op de iPhone)
+
+Het API-adres staat vast op `https://knipselmap-api.vercel.app` (ook alvast ingevuld in Instellingen). De sleutel typ je niet over. Maak op de Mac een link en stuur die naar jezelf (AirDrop of een notitie, niet in een openbare chat):
+
+```
+https://michaelhofsteenge-art.github.io/mijn-bots/archief/#/koppel?api=API&key=SLEUTEL
+```
+
+`API` en `SLEUTEL` zijn `encodeURIComponent` van het adres en de sleutel. Zonder echte sleutel ziet dat er zo uit:
+
+```
+https://michaelhofsteenge-art.github.io/mijn-bots/archief/#/koppel?api=https%3A%2F%2Fknipselmap-api.vercel.app&key=JOUW_SLEUTEL
+```
+
+Alles na het `#` blijft op het toestel. GitHub Pages ziet die sleutel niet, en de service worker bewaart hem niet. De app controleert het adres en de sleutel zoals het formulier (https, sleutel minstens 16 tekens), zet ze in dezelfde opslag, haalt het fragment meteen uit de adresbalk (`history.replaceState`) en opent Inkomend met de melding **Gekoppeld**. Een kapotte of halve link opent Instellingen met een foutmelding en bewaart niets. De link werkt in Safari en in het beginscherm-icoon. Stuur hem niet door: wie hem heeft, heeft je sleutel.
 
 Localhost mag altijd, zodat je thuis kunt testen. Andere origins alleen als ze in `KNIPSELMAP_ORIGINS` staan.
 

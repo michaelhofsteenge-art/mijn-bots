@@ -417,6 +417,31 @@
     return lines.join("\n");
   }
 
+  function parseKoppelHash(hash) {
+    var raw = String(hash || "");
+    if (raw.charAt(0) === "#") raw = raw.slice(1);
+    var match = raw.match(/^\/?koppel(?:\?(.*))?$/);
+    if (!match) return null;
+    var params = new URLSearchParams(match[1] || "");
+    return { api: params.get("api") || "", key: params.get("key") || "" };
+  }
+
+  function validateSetup(apiUrl, key) {
+    apiUrl = String(apiUrl == null ? "" : apiUrl).trim().replace(/\/$/, "");
+    key = String(key == null ? "" : key).trim();
+    if (!apiUrl || !key) return { ok: false, error: "Koppel-link is onvolledig" };
+    try {
+      var u = new URL(apiUrl);
+      if (u.protocol !== "https:" && u.hostname !== "localhost" && u.hostname !== "127.0.0.1") {
+        throw new Error("https");
+      }
+    } catch (e) {
+      return { ok: false, error: "API-adres klopt niet" };
+    }
+    if (key.length < 16) return { ok: false, error: "De sleutel moet minimaal 16 tekens zijn" };
+    return { ok: true, api: apiUrl, key: key, error: "" };
+  }
+
   function formatStamp(s) {
     var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
     if (!m) return "";
@@ -653,6 +678,8 @@
     normalizeTags: normalizeTags,
     haystack: haystack,
     buildFactcheckPrompt: buildFactcheckPrompt,
+    parseKoppelHash: parseKoppelHash,
+    validateSetup: validateSetup,
     formatStamp: formatStamp,
     demoItems: demoItems
   };

@@ -75,6 +75,24 @@ function logicTests() {
   assert.ok(prompt.indexOf("Het net zit vol.") >= 0);
   assert.ok(prompt.indexOf("geen invoerveld") >= 0);
 
+  assert.strictEqual(logic.parseKoppelHash("#/inbox"), null);
+  assert.strictEqual(logic.parseKoppelHash(""), null);
+  var secret = "abcd+/=geheim-sleutel";
+  var parsed = logic.parseKoppelHash("#/koppel?api=" + encodeURIComponent("https://knipselmap-api.vercel.app/") + "&key=" + encodeURIComponent(secret));
+  assert.strictEqual(parsed.api, "https://knipselmap-api.vercel.app/");
+  assert.strictEqual(parsed.key, secret);
+  var good = logic.validateSetup(parsed.api, secret);
+  assert.strictEqual(good.ok, true);
+  assert.strictEqual(good.api, "https://knipselmap-api.vercel.app");
+  assert.strictEqual(logic.validateSetup("", secret).error, "Koppel-link is onvolledig");
+  assert.strictEqual(logic.validateSetup("http://example.com", secret).error, "API-adres klopt niet");
+  assert.strictEqual(logic.validateSetup("https://knipselmap-api.vercel.app", "te-kort").error, "De sleutel moet minimaal 16 tekens zijn");
+  assert.strictEqual(logic.validateSetup("http://127.0.0.1:8788", secret).ok, true);
+  var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
+  assert.ok(sw.indexOf('VERSION = "v2"') > 0);
+  assert.ok(sw.indexOf("fragment") > 0);
+  assert.ok(sw.indexOf('x.put("index.html"') > 0);
+
   var hub = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
   assert.ok(hub.indexOf('btn("archief"') >= 0, "hub mist de tegel");
   assert.ok(fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").indexOf("archief") >= 0);
@@ -347,6 +365,29 @@ async function uiTests() {
     await tap("#pasteForm button[type=submit]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("youtube.com/watch?v=uiTestVideo1") >= 0; }, { timeout: 8000 });
     assert.deepStrictEqual(page.__errors || [], []);
+
+    var koppel = await browser.newPage();
+    koppel.on("pageerror", function (err) { koppel.__errors = (koppel.__errors || []).concat([String(err)]); });
+    await koppel.evaluateOnNewDocument(function () { try { localStorage.clear(); } catch (e) {} });
+    await koppel.goto("http://127.0.0.1:" + staticPort + "/archief/#/koppel?api=" + encodeURIComponent("http://example.com") + "&key=" + encodeURIComponent("te-kort"), { waitUntil: "domcontentloaded" });
+    await koppel.waitForFunction(function () {
+      return location.hash.indexOf("koppel") < 0 && document.getElementById("settingsForm");
+    });
+    assert.ok(koppel.url().indexOf("example.com") < 0, koppel.url());
+    assert.ok(koppel.url().indexOf("te-kort") < 0, koppel.url());
+    assert.strictEqual(await koppel.evaluate(function () { return localStorage.getItem("knipselmap-settings"); }), null);
+    var badToast = await koppel.$eval("#toast", function (el) { return el.hidden ? "" : el.textContent; });
+    assert.ok(badToast.indexOf("API-adres") >= 0, badToast);
+
+    await koppel.goto("http://127.0.0.1:" + staticPort + "/archief/#/koppel?api=" + encodeURIComponent("http://127.0.0.1:" + apiPort + "/") + "&key=" + encodeURIComponent("test-token-1234567890"), { waitUntil: "domcontentloaded" });
+    await koppel.waitForFunction(function () {
+      return location.hash === "#/inbox" && document.body.innerText.indexOf("Link plakken") >= 0;
+    });
+    assert.ok(koppel.url().indexOf("test-token") < 0, koppel.url());
+    var stored = await koppel.evaluate(function () { return JSON.parse(localStorage.getItem("knipselmap-settings") || "{}"); });
+    assert.strictEqual(stored.api, "http://127.0.0.1:" + apiPort);
+    assert.strictEqual(stored.key, "test-token-1234567890");
+    assert.deepStrictEqual(koppel.__errors || [], []);
     console.log("knipselmap ui: ok");
   } finally {
     await browser.close();
