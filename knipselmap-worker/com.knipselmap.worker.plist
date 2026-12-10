@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Voorbeeld. install.sh schrijft de echte plist naar ~/Library/LaunchAgents
+  met jouw gebruikersnaam en paden. Deze kopie laat zien wat erin komt te staan.
+  Zet de sleutel niet in deze plist; die blijft in ~/Knipselmap/.env.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.knipselmap.worker</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/JOUWNAAM/Knipselmap/venv/bin/python</string>
+    <string>/Users/JOUWNAAM/Knipselmap/bin/worker.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/JOUWNAAM/Knipselmap</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>KNIPSELMAP_ENV</key>
+    <string>/Users/JOUWNAAM/Knipselmap/.env</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/JOUWNAAM/Knipselmap/logs/worker.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/JOUWNAAM/Knipselmap/logs/worker.err</string>
+</dict>
+</plist>

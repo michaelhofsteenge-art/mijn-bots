@@ -2,3 +2,8 @@
 __pycache__/
 .reminders-api
 .superdesign/
+node_modules/
+knipselmap-api/.env
+knipselmap-api/.env.local
+knipselmap-api/.vercel
+knipselmap-worker/.env

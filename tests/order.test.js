@@ -45,12 +45,12 @@ function logicTests() {
   assert.ok(app.indexOf("onderzoek-guest-order") > 0);
   assert.ok(app.indexOf("onderzoek-guest-hidden") > 0);
   assert.ok(app.indexOf('APP === "onderzoek"') > 0);
-  ["v61", "v40", "v42"].forEach(function (v, i) {
+  ["v62", "v41", "v43"].forEach(function (v, i) {
     var file = ["sw.js", "onderzoek/sw.js", "acties/sw.js"][i];
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf('VERSION = "' + v + '"') > 0, file);
   });
   ["index.html", "onderzoek/index.html", "acties/index.html"].forEach(function (file) {
-    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261208c") > 0, file);
+    assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261210a") > 0, file);
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261109b") < 0, file);
     assert.ok(fs.readFileSync(path.join(ROOT, file), "utf8").indexOf("20261116a") < 0, file);
   });
@@ -436,8 +436,9 @@ async function shot(page, name) {
     await root.waitForFunction(function () { return document.body.innerText.indexOf("Akties Michael") >= 0; });
     assert.strictEqual(await root.$("#orderBtn"), null);
     assert.strictEqual(await root.$("#guestSuggest"), null);
-    assert.strictEqual(await root.$$eval("a.launch-btn", function (els) { return els.length; }), 3);
+    assert.strictEqual(await root.$$eval("a.launch-btn", function (els) { return els.length; }), 4);
     assert.ok((await root.evaluate(function () { return document.body.innerText; })).indexOf("Energieprijs") >= 0);
+    assert.ok((await root.evaluate(function () { return document.body.innerText; })).indexOf("Knipselmap") >= 0);
     await root.close();
 
     console.log("OK volgorde en gastmodus, screenshots in " + SHOTS);

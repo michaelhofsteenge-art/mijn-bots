@@ -61,6 +61,7 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 - `acties/` = **App Acties Michael** (Email Reageren, Herinneringen, GV-vacatures, Crypto Adviseur)
 - `onderzoek/` = **App Onderzoek** (alle andere bots, ook nieuwe bots uit bots.json)
 - `energieprijs/` = **Energieprijs** (actuele kwartierprijs, los van de bots en zonder pincode)
+- `archief/` = **Knipselmap** (privé-archief van gedeelde links; API in `knipselmap-api/`, worker in `knipselmap-worker/`). Uitleg: `archief/README.md`
 - In **Onderzoek** staat dezelfde markt als uurprijs all-in, met historie vanaf 2019 (`#/bot/__energieprijs`)
 - Root `./` = keuzescherm; oude deep links (`#/bot/<id>`) sturen door naar de juiste bot-app.
 - Eén codebase: `acties/index.html` en `onderzoek/index.html` zetten `APP_VARIANT` en laden `../app.js`; de indeling staat in `ACTIES_KEYS` in app.js.

@@ -1,0 +1,14 @@
+{
+  "name": "knipselmap-api",
+  "private": true,
+  "description": "Privé-API voor Knipselmap: wachtrij, items en kleine media in een private Vercel Blob.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.3.2"
+  }
+}

@@ -1,4 +1,4 @@
-"""Iconen voor de apps: Acties (oranje, vinkje), Onderzoek (blauw, vergrootglas) en Energieprijs (groen, bliksem)."""
+"""Iconen voor de apps: Acties (oranje, vinkje), Onderzoek (blauw, vergrootglas), Energieprijs (groen, bliksem) en Knipselmap (indigo, knipsel)."""
 import sys
 from PIL import Image, ImageDraw
 def hex2rgb(h): return tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
@@ -16,6 +16,12 @@ def icon(size, top, bot, glyph, pad=0.0):
             cx, cy = P(x, y); d.ellipse([cx - w/2, cy - w/2, cx + w/2, cy + w/2], fill="white")
     elif glyph == "bolt":
         d.polygon([P(x, y) for x, y in [(.56, .10), (.30, .54), (.48, .54), (.36, .90), (.74, .42), (.54, .42)]], fill="white")
+    elif glyph == "clip":
+        x0, y0 = P(.28, .16); x1, y1 = P(.72, .84)
+        d.rounded_rectangle([x0, y0, x1, y1], radius=S * k * 0.08, outline="white", width=w)
+        d.line([P(.40, .40), P(.60, .40)], fill="white", width=max(3, w // 2))
+        d.line([P(.40, .54), P(.60, .54)], fill="white", width=max(3, w // 2))
+        d.line([P(.40, .68), P(.54, .68)], fill="white", width=max(3, w // 2))
     else:
         cx, cy = P(.43, .43); r = S * k * .22
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline="white", width=w)
@@ -23,7 +29,7 @@ def icon(size, top, bot, glyph, pad=0.0):
         ex, ey = P(.78, .78); q = w * .62; d.ellipse([ex - q, ey - q, ex + q, ey + q], fill="white")
     return img.resize((size, size), Image.LANCZOS)
 only = set(sys.argv[1:])
-for app, top, bot, g in [("acties", "#F59E0B", "#C2410C", "check"), ("onderzoek", "#38BDF8", "#1E40AF", "glass"), ("energieprijs", "#FDE047", "#0F766E", "bolt")]:
+for app, top, bot, g in [("acties", "#F59E0B", "#C2410C", "check"), ("onderzoek", "#38BDF8", "#1E40AF", "glass"), ("energieprijs", "#FDE047", "#0F766E", "bolt"), ("archief", "#A5B4FC", "#312E81", "clip")]:
     if only and app not in only: continue
     icon(180, top, bot, g).save(f"{app}/icons/apple-touch-icon.png")
     icon(192, top, bot, g).save(f"{app}/icons/icon-192.png")
