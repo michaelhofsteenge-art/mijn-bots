@@ -25,6 +25,8 @@ jobs:
           fetch-depth: 0
 
       - name: Ontdek apps
+        # Geen link-check. Regels in extra-apps.json blijven staan,
+        # ook als het adres alleen via Tailscale bereikbaar is.
         run: python3 scripts/discover_apps.py
 
       - name: Commit apps.json als die veranderd is

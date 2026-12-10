@@ -9,7 +9,7 @@
   var HOLD_MS = 460;
   var SCROLL_SLOP = 12;
   var DRAG_SLOP = 8;
-  var CAT_ORDER = ["Werk", "Onderzoek", "Bots", "Crypto", "Persoonlijk", "Overig"];
+  var CAT_ORDER = ["Werk", "Onderzoek", "Bots", "Crypto", "Persoonlijk", "Websites", "Overig"];
   var STAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.1l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.1 6.9 18.8l1-5.7-4.1-4 5.7-.8L12 3.1z"></path></svg>';
 
   var apps = [];
@@ -155,7 +155,7 @@
     if (filter === "fav" && favs().indexOf(app.id) < 0) return false;
     if (filter !== "alle" && filter !== "fav" && app.category !== filter) return false;
     if (!query) return true;
-    var hay = norm([app.name, app.description, app.category, app.emoji].join(" "));
+    var hay = norm([app.name, app.description, app.category, app.emoji, app.hint].join(" "));
     return hay.indexOf(norm(query)) >= 0;
   }
 
@@ -268,6 +268,13 @@
       desc.className = "desc";
       desc.textContent = app.description;
       link.appendChild(desc);
+    }
+
+    if (app.hint) {
+      var hint = document.createElement("span");
+      hint.className = "tile-hint";
+      hint.textContent = app.hint;
+      link.appendChild(hint);
     }
 
     var star = document.createElement("button");

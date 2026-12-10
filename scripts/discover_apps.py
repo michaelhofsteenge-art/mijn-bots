@@ -53,12 +53,13 @@ CATEGORY_RULES = (
     ("Persoonlijk", ("energie", "stroomprijs", "persoonlijk")),
     ("Bots", ("bot", "grok")),
 )
-CATEGORY_ORDER = ["Werk", "Onderzoek", "Bots", "Crypto", "Persoonlijk", "Overig"]
+CATEGORY_ORDER = ["Werk", "Onderzoek", "Bots", "Crypto", "Persoonlijk", "Websites", "Overig"]
 EMOJI_BY_CATEGORY = {
     "Crypto": "🪙",
     "Onderzoek": "🔬",
     "Werk": "✅",
     "Persoonlijk": "🏠",
+    "Websites": "🌐",
     "Bots": "🤖",
     "Overig": "✨",
 }
@@ -354,6 +355,7 @@ def make_record(
     added_at: str,
     source: str,
     order: int,
+    hint: str = "",
 ) -> dict:
     color = usable_color(color) or palette_color(app_id)
     record = {
@@ -371,7 +373,11 @@ def make_record(
         "source": source,
         "order": order,
     }
-    return {key: record[key] for key in APP_KEYS}
+    out = {key: record[key] for key in APP_KEYS}
+    hint = clean_text(hint, 48)
+    if hint:
+        out["hint"] = hint
+    return out
 
 
 def discover_repo_apps(root: Path, dates: dict[str, str]) -> list[dict]:
@@ -428,6 +434,23 @@ def discover_repo_apps(root: Path, dates: dict[str, str]) -> list[dict]:
 
 def strip_fences(text: str) -> str:
     return FENCE_RE.sub(" ", text)
+
+
+def normalize_extra_url(url: str) -> str | None:
+    """Maak een extra-app-URL netjes, zonder te kijken of het adres bereikbaar is.
+
+    Privé-adressen (Tailscale, een poort op de Mac mini) blijven staan.
+    Een mislukte verbinding is geen reden om de tegel weg te laten.
+    """
+    parsed = urlparse(str(url or "").strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return None
+    host = parsed.hostname.lower()
+    netloc = f"{host}:{parsed.port}" if parsed.port else host
+    path = parsed.path or "/"
+    if not path.endswith("/") and not re.search(r"\.[a-z0-9]{1,5}$", path.rsplit("/", 1)[-1]):
+        path += "/"
+    return f"{parsed.scheme}://{netloc}{path}"
 
 
 def external_url_ok(url: str) -> str | None:
@@ -527,14 +550,12 @@ def discover_external(root: Path, dates: dict[str, str], taken_ids: set[str], ta
     for item in load_extra(root):
         if item.get("hidden") is True:
             continue
-        url = external_url_ok(str(item.get("url") or "")) or str(item.get("url") or "").strip()
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        # Geen netwerkcheck: een privé-adres dat hier niet antwoordt blijft een tegel.
+        url = normalize_extra_url(str(item.get("url") or ""))
+        if not url:
             print(f"extra-apps: sla ongeldige url over ({item.get('name') or item.get('id')})", file=sys.stderr)
             continue
-        if not url.endswith("/") and not re.search(r"\.[a-z0-9]{1,5}$", url.rsplit("/", 1)[-1]):
-            url += "/"
-        name = clean_text(item.get("name") or name_from_url(url), 60)
+        name = clean_text(item.get("name") or name_from_url(url), 80)
         app_id = slug(str(item.get("id") or name))
         description = clean_text(item.get("description") or "")
         category = category_for("", name, description, item.get("category"))
@@ -550,6 +571,7 @@ def discover_external(root: Path, dates: dict[str, str], taken_ids: set[str], ta
                 "url": url,
                 "category": category,
                 "color": item.get("color"),
+                "hint": item.get("hint"),
                 "addedAt": item.get("addedAt") if _is_date(item.get("addedAt")) else None,
                 "order": item.get("order") if isinstance(item.get("order"), int) else 100,
                 "source": "extra",
@@ -579,6 +601,7 @@ def discover_external(root: Path, dates: dict[str, str], taken_ids: set[str], ta
                 added_at=dates.get(app_id) or item.get("addedAt") or today,
                 source=item.get("source") or "extra",
                 order=item.get("order") if isinstance(item.get("order"), int) else 100,
+                hint=str(item.get("hint") or ""),
             )
         )
     return records
