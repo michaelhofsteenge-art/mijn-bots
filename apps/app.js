@@ -4,7 +4,11 @@
   var THEME_KEY = "appoverzicht-theme";
   var FAV_KEY = "appoverzicht-favs";
   var RECENT_KEY = "appoverzicht-recent";
+  var ORDER_KEY = "appoverzicht-order";
   var NEW_DAYS = 14;
+  var HOLD_MS = 460;
+  var SCROLL_SLOP = 12;
+  var DRAG_SLOP = 8;
   var CAT_ORDER = ["Werk", "Onderzoek", "Bots", "Crypto", "Persoonlijk", "Overig"];
   var STAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.1l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.1 6.9 18.8l1-5.7-4.1-4 5.7-.8L12 3.1z"></path></svg>';
 
@@ -12,6 +16,11 @@
   var query = "";
   var filter = "alle";
   var booted = false;
+  var editing = false;
+  var suppressClick = false;
+  var press = null;
+  var drag = null;
+  var toastTimer = 0;
 
   var greetEl = document.getElementById("greet");
   var ledeEl = document.getElementById("lede");
@@ -27,6 +36,11 @@
   var themeBtn = document.getElementById("themeBtn");
   var themeIcon = document.getElementById("themeIcon");
   var installEl = document.getElementById("install");
+  var editBtn = document.getElementById("editBtn");
+  var editbar = document.getElementById("editbar");
+  var doneBtn = document.getElementById("doneBtn");
+  var resetBtn = document.getElementById("resetOrder");
+  var toastEl = document.getElementById("toast");
 
   function readJson(key, fallback) {
     try {
@@ -145,8 +159,37 @@
     return hay.indexOf(norm(query)) >= 0;
   }
 
+  function savedOrder() {
+    var list = readJson(ORDER_KEY, null);
+    if (!Array.isArray(list)) return null;
+    return list.filter(function (id) { return typeof id === "string"; });
+  }
+
+  function arranged() {
+    var saved = savedOrder();
+    if (!saved) return apps.slice();
+    var map = {};
+    apps.forEach(function (app) { map[app.id] = app; });
+    var out = [];
+    var seen = {};
+    saved.forEach(function (id) {
+      if (map[id] && !seen[id]) {
+        out.push(map[id]);
+        seen[id] = true;
+      }
+    });
+    apps.forEach(function (app) {
+      if (!seen[app.id]) out.push(app);
+    });
+    return out;
+  }
+
   function visible() {
-    return apps.filter(matches);
+    return arranged().filter(matches);
+  }
+
+  function canReorder() {
+    return filter === "alle" && !query && apps.length > 1;
   }
 
   function splitFavs(list) {
@@ -157,7 +200,6 @@
       if (ids.indexOf(app.id) >= 0) pinned.push(app);
       else rest.push(app);
     });
-    pinned.sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); });
     return { pinned: pinned, rest: rest };
   }
 
@@ -175,6 +217,7 @@
     img.width = 54;
     img.height = 54;
     img.decoding = "async";
+    img.draggable = false;
     img.src = src;
     img.addEventListener("error", function () {
       img.remove();
@@ -188,6 +231,7 @@
   function tileNode(app, index) {
     var article = document.createElement("article");
     article.className = "tile";
+    article.dataset.id = app.id;
     article.style.setProperty("--c1", safeColor(app.color, "#4F46E5"));
     article.style.setProperty("--c2", safeColor(app.colorEnd, "#312E81"));
     article.style.setProperty("--angle", (148 + (index % 4) * 14) + "deg");
@@ -197,6 +241,7 @@
     link.className = "tile-open";
     link.href = safeHttp(app.href) || safeHttp(app.url) || "#";
     link.dataset.id = app.id;
+    link.draggable = false;
     var label = "Open " + (app.name || "app");
     link.setAttribute("aria-label", label);
 
@@ -270,6 +315,11 @@
   }
 
   function renderRecent() {
+    if (editing) {
+      recentEl.hidden = true;
+      recentRow.replaceChildren();
+      return;
+    }
     var show = filter === "alle" && !query;
     var rows = show ? recents().map(function (row) { return byId(row.id); }).filter(Boolean).slice(0, 6) : [];
     recentRow.replaceChildren();
@@ -308,11 +358,19 @@
     recentEl.hidden = false;
   }
 
+  function paintEditChrome() {
+    document.body.classList.toggle("editing", editing);
+    editbar.hidden = !editing;
+    editBtn.hidden = editing;
+  }
+
   function render() {
+    if (drag) return;
     var list = visible();
     var parts = splitFavs(list);
     groupsEl.replaceChildren();
     emptyEl.hidden = true;
+    paintEditChrome();
 
     if (!apps.length) {
       statusEl.textContent = "Geen apps";
@@ -340,7 +398,9 @@
     }
 
     var noun = list.length === 1 ? "1 app" : list.length + " apps";
-    ledeEl.textContent = list.length === apps.length ? "Eén tik, en je bent er." : noun + " van " + apps.length;
+    ledeEl.textContent = editing
+      ? "Sleep een tegel. Daarna tik je op Klaar."
+      : (list.length === apps.length ? "Eén tik, en je bent er." : noun + " van " + apps.length);
     statusEl.textContent = noun + (query ? " voor " + query : "");
     renderRecent();
     if (booted) groupsEl.classList.add("settled");
@@ -369,6 +429,7 @@
     var btn = event.target.closest("button[data-filter]");
     if (!btn) return;
     filter = btn.dataset.filter;
+    if (editing && !canReorder()) editing = false;
     renderChips();
     render();
   });
@@ -381,17 +442,23 @@
     if (star) {
       event.preventDefault();
       event.stopPropagation();
+      if (drag) return;
       toggleFav(star.dataset.fav);
       return;
     }
     var link = event.target.closest("a[data-id]");
     if (!link) return;
+    if (editing || suppressClick) {
+      event.preventDefault();
+      return;
+    }
     remember(link.dataset.id);
   }
 
   input.addEventListener("input", function () {
     query = input.value.trim();
     clearBtn.hidden = !input.value;
+    if (editing && !canReorder()) editing = false;
     render();
   });
 
@@ -406,6 +473,208 @@
   document.getElementById("searchForm").addEventListener("submit", function (event) {
     event.preventDefault();
     input.blur();
+  });
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2400);
+  }
+
+  function armSuppress() {
+    suppressClick = true;
+    setTimeout(function () { suppressClick = false; }, 450);
+  }
+
+  function filterReason() {
+    if (query) return "Wis de zoekopdracht om de volgorde te wijzigen.";
+    if (filter !== "alle") return "Kies Alle om de volgorde te wijzigen.";
+    return "Er is nog maar één app.";
+  }
+
+  function enterEdit() {
+    if (editing) return;
+    if (!canReorder()) {
+      toast(filterReason());
+      return;
+    }
+    editing = true;
+    armSuppress();
+    render();
+  }
+
+  function exitEdit() {
+    if (drag) cancelDrag();
+    if (!editing) return;
+    editing = false;
+    render();
+  }
+
+  editBtn.addEventListener("click", enterEdit);
+  doneBtn.addEventListener("click", exitEdit);
+  resetBtn.addEventListener("click", function () {
+    try { localStorage.removeItem(ORDER_KEY); } catch (e) {}
+    render();
+    toast("Standaardvolgorde terug.");
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && editing) exitEdit();
+  });
+
+  function cssAttr(id) {
+    return String(id).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+
+  function applySectionOrder(sectionIds) {
+    var master = arranged().map(function (app) { return app.id; });
+    var slots = [];
+    var i;
+    for (i = 0; i < master.length; i++) {
+      if (sectionIds.indexOf(master[i]) >= 0) slots.push(i);
+    }
+    if (slots.length !== sectionIds.length) return;
+    for (i = 0; i < sectionIds.length; i++) master[slots[i]] = sectionIds[i];
+    writeJson(ORDER_KEY, master);
+  }
+
+  function idsInGrid(grid) {
+    var ids = [];
+    Array.prototype.forEach.call(grid.children, function (child) {
+      if (child.classList.contains("slot")) ids.push(drag.id);
+      else if (child.dataset && child.dataset.id && child !== drag.tile) ids.push(child.dataset.id);
+    });
+    return ids;
+  }
+
+  function beginDrag(tile, point) {
+    if (!tile || drag || !editing) return;
+    var rect = tile.getBoundingClientRect();
+    var placeholder = document.createElement("div");
+    placeholder.className = "slot";
+    placeholder.style.height = Math.round(rect.height) + "px";
+    tile.parentNode.insertBefore(placeholder, tile);
+    document.body.appendChild(tile);
+    tile.classList.add("lifting");
+    tile.style.width = Math.round(rect.width) + "px";
+    tile.style.height = Math.round(rect.height) + "px";
+    tile.style.left = rect.left + "px";
+    tile.style.top = rect.top + "px";
+    drag = {
+      id: tile.dataset.id,
+      tile: tile,
+      placeholder: placeholder,
+      grid: placeholder.parentNode,
+      dx: point.clientX - rect.left,
+      dy: point.clientY - rect.top
+    };
+    document.body.classList.add("is-dragging");
+    moveDrag(point);
+  }
+
+  function moveDrag(point) {
+    if (!drag) return;
+    var tile = drag.tile;
+    var left = point.clientX - drag.dx;
+    var top = point.clientY - drag.dy;
+    tile.style.left = left + "px";
+    tile.style.top = top + "px";
+    var edge = 72;
+    var speed = 0;
+    if (point.clientY < edge) speed = -Math.min(18, Math.ceil((edge - point.clientY) / 6));
+    else if (point.clientY > window.innerHeight - edge) speed = Math.min(18, Math.ceil((point.clientY - (window.innerHeight - edge)) / 6));
+    if (speed) window.scrollBy(0, speed);
+    var hit = document.elementFromPoint(point.clientX, point.clientY);
+    var target = hit && hit.closest ? hit.closest(".tile") : null;
+    if (!target || target === tile || !drag.grid.contains(target)) return;
+    var rect = target.getBoundingClientRect();
+    var after = point.clientX > rect.left + rect.width / 2;
+    if (point.clientY < rect.top + rect.height * 0.28) after = false;
+    else if (point.clientY > rect.bottom - rect.height * 0.28) after = true;
+    var ref = after ? target.nextSibling : target;
+    if (ref === drag.placeholder) return;
+    drag.grid.insertBefore(drag.placeholder, ref);
+  }
+
+  function clearDrag() {
+    drag = null;
+    document.body.classList.remove("is-dragging");
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    var tile = drag.tile;
+    if (drag.placeholder && drag.placeholder.parentNode) drag.placeholder.remove();
+    clearDrag();
+    if (tile && tile.parentNode) tile.remove();
+  }
+
+  function finishDrag() {
+    if (!drag) return;
+    var ids = idsInGrid(drag.grid);
+    var tile = drag.tile;
+    if (drag.placeholder && drag.placeholder.parentNode) drag.placeholder.remove();
+    clearDrag();
+    if (tile && tile.parentNode) tile.remove();
+    applySectionOrder(ids);
+    armSuppress();
+    render();
+  }
+
+  function onPointerDown(event) {
+    if (event.button != null && event.button !== 0) return;
+    if (event.target.closest("button.star")) return;
+    var tile = event.target.closest(".tile");
+    if (!tile || !groupsEl.contains(tile)) return;
+    press = {
+      id: tile.dataset.id,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      timer: null
+    };
+    if (editing) return;
+    press.timer = setTimeout(function () {
+      if (!press) return;
+      press.timer = null;
+      enterEdit();
+    }, HOLD_MS);
+  }
+
+  function onPointerMove(event) {
+    if (press && event.pointerId === press.pointerId) {
+      var dx = event.clientX - press.x;
+      var dy = event.clientY - press.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (!editing) {
+        if (dist > SCROLL_SLOP) {
+          clearTimeout(press.timer);
+          press = null;
+        }
+      } else if (!drag && dist > DRAG_SLOP) {
+        var tile = groupsEl.querySelector('.tile[data-id="' + cssAttr(press.id) + '"]');
+        if (tile) beginDrag(tile, event);
+      }
+    }
+    if (drag) moveDrag(event);
+  }
+
+  function onPointerUp(event) {
+    if (press && event.pointerId !== press.pointerId) return;
+    if (press && press.timer) clearTimeout(press.timer);
+    if (drag) finishDrag();
+    press = null;
+  }
+
+  groupsEl.addEventListener("pointerdown", onPointerDown);
+  document.addEventListener("pointermove", onPointerMove);
+  document.addEventListener("pointerup", onPointerUp);
+  document.addEventListener("pointercancel", onPointerUp);
+  document.addEventListener("touchmove", function (event) {
+    if (drag || (editing && press && !press.timer)) event.preventDefault();
+  }, { passive: false });
+  groupsEl.addEventListener("contextmenu", function (event) {
+    if (event.target.closest(".tile")) event.preventDefault();
   });
 
   fetch("apps.json", { cache: "no-cache" })
@@ -424,6 +693,11 @@
       errorEl.hidden = false;
       statusEl.textContent = "Het overzicht kon niet geladen worden.";
     });
+
+  window.addEventListener("pagehide", function () {
+    if (drag) cancelDrag();
+    editing = false;
+  });
 
   window.addEventListener("pageshow", function () {
     if (apps.length) render();
