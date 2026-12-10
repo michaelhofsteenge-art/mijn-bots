@@ -60,6 +60,21 @@
       "addedAt": "2026-11-16",
       "source": "repo",
       "order": 100
+    },
+    {
+      "id": "archief",
+      "name": "Knipselmap",
+      "description": "Bewaarde links, video's en recepten",
+      "category": "Persoonlijk",
+      "emoji": "✂️",
+      "icon": "../archief/icons/icon-192.png",
+      "href": "../archief/",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/archief/",
+      "color": "#3730A3",
+      "colorEnd": "#231E68",
+      "addedAt": "2026-12-10",
+      "source": "repo",
+      "order": 100
     }
   ]
 }

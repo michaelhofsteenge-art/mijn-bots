@@ -1,7 +1,7 @@
 // Service worker voor Mijn Bots.
 // - App-bestanden: cache-first (verhoog VERSION na elke wijziging aan HTML/JS/CSS/iconen).
 // - data.json: network-first (altijd nieuwste updates), bij offline de laatst opgeslagen versie.
-const VERSION = "v62";
+const VERSION = "v63";
 const SHELL_CACHE = "mijnbots-shell-" + VERSION;
 const DATA_CACHE = "mijnbots-data";
 const SHELL = [
@@ -26,9 +26,9 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Sub-apps hebben een eigen service worker. /apps/ is het overzicht; die pagina
-  // niet als de shell van Mijn Bots cachen.
-  if (/^\/(acties|onderzoek|energieprijs|apps)\//.test(url.pathname.slice(new URL(self.registration.scope).pathname.length - 1))) return;
+  // Sub-apps en het overzicht hebben een eigen service worker. Die paden
+  // niet als de shell van Mijn Bots afhandelen.
+  if (/^\/(acties|onderzoek|energieprijs|apps|archief)\//.test(url.pathname.slice(new URL(self.registration.scope).pathname.length - 1))) return;
 
   if (url.pathname.endsWith("/data.json")) {
     e.respondWith(

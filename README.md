@@ -61,6 +61,7 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 - `acties/` = **App Acties Michael** (Email Reageren, Herinneringen, GV-vacatures, Crypto Adviseur)
 - `onderzoek/` = **App Onderzoek** (alle andere bots, ook nieuwe bots uit bots.json)
 - `energieprijs/` = **Energieprijs** (actuele kwartierprijs, los van de bots en zonder pincode)
+- `archief/` = **Knipselmap** (privé-archief van gedeelde links; API in `knipselmap-api/`, worker in `knipselmap-worker/`). Uitleg: `archief/README.md`
 - In **Onderzoek** staat dezelfde markt als uurprijs all-in, met historie vanaf 2019 (`#/bot/__energieprijs`)
 - Root `./` = keuzescherm; oude deep links (`#/bot/<id>`) sturen door naar de juiste bot-app.
 - Eén codebase: `acties/index.html` en `onderzoek/index.html` zetten `APP_VARIANT` en laden `../app.js`; de indeling staat in `ACTIES_KEYS` in app.js.
@@ -69,7 +70,7 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 ## App-overzicht
 Alle apps op één pagina: https://michaelhofsteenge-art.github.io/mijn-bots/apps/
 
-Een nieuwe map met `index.html` en een manifest wordt na een push vanzelf een tegel. Externe apps (Vercel e.d.) komen in `apps/extra-apps.json`. Afspraak voor andere bots: [APPS.md](APPS.md). De root-serviceworker laat `/apps/` met rust (eigen worker, scope alleen die map).
+Een nieuwe map met `index.html` en een manifest wordt na een push vanzelf een tegel. Externe apps (Vercel e.d.) komen in `apps/extra-apps.json`. Afspraak voor andere bots: [APPS.md](APPS.md). De root-serviceworker laat `/apps/` en `/archief/` met rust (elk een eigen worker).
 
 ## Voorlezen (Onderzoek)
 In App Onderzoek heeft elk blok (samenvatting, conclusie en genummerd onderwerp) een speakerknop. Die leest de tekst voor in het Nederlands (`nl-NL`) op **1,1×** normale snelheid. App Acties heeft die knop niet. Op de iPhone moet de stille schakelaar uit staan en het volume aan; anders komt er geen geluid. De service workers laden `app.js` network-first; na een wijziging hoort de nieuwe `VERSION` (en `?v=`) in de drie apps te staan.
