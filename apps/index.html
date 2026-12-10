@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>App-overzicht</title>
+  <meta name="description" content="Al je apps op één plek. Tik op een tegel om de app te openen.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Apps">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#F3EFE8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#090B10" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="app.css?v=1">
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem("appoverzicht-theme"); } catch (e) {}
+      var dark = choice === "dark" || (choice !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.setAttribute("data-theme", dark ? "dark" : "light");
+      if (choice === "light" || choice === "dark") root.setAttribute("data-theme-choice", choice);
+    })();
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <img class="brand-mark" src="icons/icon-192.png" alt="" width="48" height="48">
+        <div>
+          <p class="eyebrow" id="greet">Hallo</p>
+          <h1>App-overzicht</h1>
+        </div>
+      </div>
+      <button type="button" class="theme" id="themeBtn" aria-label="Donkere modus">
+        <span aria-hidden="true" id="themeIcon">🌙</span>
+      </button>
+    </header>
+
+    <p class="lede" id="lede">Eén tik, en je bent er.</p>
+
+    <form class="search" role="search" id="searchForm">
+      <label class="sr-only" for="q">Zoek een app</label>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <path d="M16 16.5L20 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <input id="q" type="search" placeholder="Zoek een app" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" class="clear" id="clearBtn" hidden aria-label="Zoekveld leegmaken">×</button>
+    </form>
+
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter"></div>
+
+    <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <section id="recent" class="block" hidden>
+      <h2>Recent geopend</h2>
+      <div class="recent-row" id="recentRow"></div>
+    </section>
+
+    <div id="groups"></div>
+
+    <p class="empty" id="empty" hidden></p>
+    <p class="error" id="error" hidden>Het overzicht kon niet geladen worden. Controleer je verbinding en ververs de pagina.</p>
+
+    <footer class="foot" id="install">
+      <p>Op je iPhone: open in Safari, tik op Deel en kies <strong>Zet op beginscherm</strong>.</p>
+    </footer>
+  </div>
+  <noscript>
+    <p class="noscript">Zet JavaScript aan om de tegels te zien.</p>
+  </noscript>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

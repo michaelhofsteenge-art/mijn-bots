@@ -66,6 +66,11 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 - Eén codebase: `acties/index.html` en `onderzoek/index.html` zetten `APP_VARIANT` en laden `../app.js`; de indeling staat in `ACTIES_KEYS` in app.js.
 - Eigen manifest, iconen (`make_app_icons.py`) en service worker per app. **Na een wijziging aan app.js/style.css/md.js: verhoog VERSION in sw.js, onderzoek/sw.js en acties/sw.js, en `?v=` in de drie index.html.** Energieprijs heeft een eigen `sw.js` en eigen `?v=`.
 
+## App-overzicht
+Alle apps op één pagina: https://michaelhofsteenge-art.github.io/mijn-bots/apps/
+
+Een nieuwe map met `index.html` en een manifest wordt na een push vanzelf een tegel. Externe apps (Vercel e.d.) komen in `apps/extra-apps.json`. Afspraak voor andere bots: [APPS.md](APPS.md). De root-serviceworker laat `/apps/` met rust (eigen worker, scope alleen die map).
+
 ## Voorlezen (Onderzoek)
 In App Onderzoek heeft elk blok (samenvatting, conclusie en genummerd onderwerp) een speakerknop. Die leest de tekst voor in het Nederlands (`nl-NL`) op **1,1×** normale snelheid. App Acties heeft die knop niet. Op de iPhone moet de stille schakelaar uit staan en het volume aan; anders komt er geen geluid. De service workers laden `app.js` network-first; na een wijziging hoort de nieuwe `VERSION` (en `?v=`) in de drie apps te staan.
 

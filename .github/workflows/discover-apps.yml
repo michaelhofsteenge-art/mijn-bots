@@ -1,0 +1,40 @@
+# Werkt apps/apps.json bij zodra er een app-map of extra-apps.json wijzigt.
+# Een push die alleen apps.json aanpast start deze workflow niet opnieuw.
+name: App-overzicht
+
+on:
+  push:
+    paths-ignore:
+      - "apps/apps.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-overzicht-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ontdek apps
+        run: python3 scripts/discover_apps.py
+
+      - name: Commit apps.json als die veranderd is
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/apps.json
+          if git diff --cached --quiet; then
+            echo "Geen wijziging in apps.json"
+            exit 0
+          fi
+          git commit -m "Werk apps.json bij"
+          git push

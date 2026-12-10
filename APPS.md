@@ -1,0 +1,85 @@
+# App-overzicht
+
+Eén pagina met een tegel per app:
+
+https://michaelhofsteenge-art.github.io/mijn-bots/apps/
+
+De tegels komen uit `apps/apps.json`. Dat bestand wordt bij elke push opnieuw
+gebouwd door `.github/workflows/discover-apps.yml`. Zelf bijwerken:
+
+```bash
+python3 scripts/discover_apps.py
+```
+
+`python3 scripts/discover_apps.py --check` stopt met een fout als `apps.json`
+achterloopt.
+
+## Nieuwe app in deze repo
+
+Maak een **eigen map** in de root van de repo. Niet in `apps/` (dat is dit
+overzicht), `updates/` of `tests/`.
+
+In die map horen minstens:
+
+1. `index.html` — de app zelf
+2. een manifest: `manifest.webmanifest`, `manifest.json` of `site.webmanifest`
+
+Het manifest levert de tegel:
+
+| Veld | Gebruik |
+|---|---|
+| `name` | Naam op de tegel |
+| `description` | Korte Nederlandse tekst |
+| `theme_color` | Kleur van de tegel (`#RRGGBB`, niet bijna zwart of wit) |
+| `icons` | Bij voorkeur een 192×192-icoon, `purpose` `any` |
+
+De live URL wordt `https://michaelhofsteenge-art.github.io/mijn-bots/<map>/`.
+
+Optioneel: `launcher.json` in dezelfde map, voor wat het manifest niet heeft.
+
+```json
+{
+  "emoji": "📝",
+  "category": "Werk",
+  "color": "#7C3AED",
+  "description": "Korte tekst op de tegel"
+}
+```
+
+`name`, `icon`, `order` en `id` mogen ook. `"hidden": true` haalt de map van
+het overzicht. Bekende categorieën: **Werk**, **Onderzoek**, **Bots**,
+**Crypto**, **Persoonlijk**. Een andere naam mag; die krijgt een eigen filter.
+
+Zonder `launcher.json` kiest het script een categorie op de mapnaam en de
+beschrijving (bijvoorbeeld `onderzoek` → Onderzoek, `energie` → Persoonlijk).
+
+Na de push staat de tegel vanzelf op het overzicht. Een app die in de laatste
+14 dagen is toegevoegd krijgt een badge **Nieuw**.
+
+## App op een andere host (Vercel e.d.)
+
+Zet een object in `apps/extra-apps.json` en push. Verplicht zijn `name` en `url`.
+
+```json
+{
+  "apps": [
+    {
+      "id": "samenvat",
+      "name": "Samenvat",
+      "description": "Tekst kort samenvatten",
+      "url": "https://jouw-app.vercel.app/",
+      "emoji": "📝",
+      "category": "Werk",
+      "color": "#7C3AED"
+    }
+  ]
+}
+```
+
+`addedAt` (`YYYY-MM-DD`) is optioneel en bepaalt de badge Nieuw.
+`"hidden": true` verbergt de regel.
+
+Een homepage op `*.vercel.app` of `*.github.io` die in een README, pagina of
+script van deze repo staat (buiten een codeblok, en geen `/api/`-pad) wordt
+ook een tegel. Voorbeelden als `jouw-app.vercel.app` tellen niet mee.
+De API op `mijnbots-api.vercel.app` is geen app en komt er niet op.
