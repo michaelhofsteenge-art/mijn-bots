@@ -1,7 +1,7 @@
 // Service worker voor App-overzicht. Scope blijft /apps/, zodat Mijn Bots,
 // Akties, Onderzoek en Energieprijs hun eigen worker houden.
 // Verhoog VERSION na een wijziging aan HTML, CSS, JS of iconen.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = "appoverzicht-shell-" + VERSION;
 const SHELL = [
   "./",
@@ -9,7 +9,6 @@ const SHELL = [
   "app.css",
   "app.js",
   "manifest.webmanifest",
-  "apps.json",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -46,6 +45,19 @@ function networkFirst(request) {
   }).catch(() => caches.open(SHELL_CACHE).then((cache) => cache.match(request, { ignoreSearch: true })).then((hit) => hit || Response.error()));
 }
 
+// apps.json altijd eerst van het netwerk, ook als de browser een oude kopie
+// heeft. Alleen offline valt de laatst gelukte kopie terug.
+function appsJson(request) {
+  const cacheKey = new URL("apps.json", self.registration.scope).href;
+  return fetch(request, { cache: "no-store" }).then((response) => {
+    if (response && response.ok) {
+      const copy = response.clone();
+      caches.open(SHELL_CACHE).then((cache) => cache.put(cacheKey, copy));
+    }
+    return response;
+  }).catch(() => caches.open(SHELL_CACHE).then((cache) => cache.match(cacheKey).then((hit) => hit || Response.error())));
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -57,5 +69,9 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   const scopePath = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scopePath)) return;
+  if (url.pathname.endsWith("/apps.json")) {
+    event.respondWith(appsJson(request));
+    return;
+  }
   event.respondWith(networkFirst(request));
 });
