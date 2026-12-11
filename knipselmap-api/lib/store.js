@@ -62,13 +62,50 @@ function writeFileDb(items, etag) {
 }
 
 let fileChain = Promise.resolve();
+let blobOverride = null;
 
 function blobLib() {
+  if (blobOverride) return blobOverride;
   return require("@vercel/blob");
 }
 
+function setBlobLibForTests(lib) {
+  blobOverride = lib || null;
+}
+
+// get() vult blob.etag met de ruwe ETag-header van de download (vaak W/"…"
+// of een andere waarde dan de Blob-API bewaart). put({ ifMatch }) vergelijkt
+// met de etag uit head(), dezelfde die put() zelf teruggeeft.
+function normalizeHeaderEtag(value) {
+  if (!value) return null;
+  let etag = String(value).trim();
+  if (/^W\//i.test(etag)) etag = etag.slice(2).trim();
+  return etag || null;
+}
+
+function etagForIfMatch(headResult, getResult) {
+  if (headResult && headResult.etag) return String(headResult.etag);
+  const header = getResult && getResult.blob && getResult.blob.etag;
+  return normalizeHeaderEtag(header);
+}
+
+function isNotFound(err) {
+  if (!err) return false;
+  let BlobNotFoundError = null;
+  try { BlobNotFoundError = blobLib().BlobNotFoundError; } catch (e) { BlobNotFoundError = null; }
+  if (BlobNotFoundError && err instanceof BlobNotFoundError) return true;
+  if (err.name === "BlobNotFoundError") return true;
+  return /does not exist/i.test(String(err.message || ""));
+}
+
 async function readBlob() {
-  const { get } = blobLib();
+  const { get, head } = blobLib();
+  let meta = null;
+  try {
+    meta = await head(INDEX);
+  } catch (err) {
+    if (!isNotFound(err)) throw err;
+  }
   const result = await get(INDEX, { access: "private", useCache: false });
   if (!result || result.statusCode !== 200 || !result.stream) return { items: [], etag: null };
   const text = await readStream(result.stream);
@@ -79,7 +116,10 @@ async function readBlob() {
     err.status = 500;
     throw err;
   }
-  return { items: Array.isArray(parsed.items) ? parsed.items : [], etag: result.blob.etag || null };
+  return {
+    items: Array.isArray(parsed.items) ? parsed.items : [],
+    etag: etagForIfMatch(meta, result)
+  };
 }
 
 async function writeBlob(items, etag) {
@@ -97,7 +137,13 @@ async function writeBlob(items, etag) {
 
 function isConflict(err) {
   if (!err) return false;
-  return err.code === "CONFLICT" || err.name === "BlobPreconditionFailedError" || err.statusCode === 412;
+  let BlobPreconditionFailedError = null;
+  try { BlobPreconditionFailedError = blobLib().BlobPreconditionFailedError; } catch (e) { BlobPreconditionFailedError = null; }
+  if (BlobPreconditionFailedError && err instanceof BlobPreconditionFailedError) return true;
+  if (err.name === "BlobPreconditionFailedError") return true;
+  if (err.code === "CONFLICT" || err.statusCode === 412 || err.status === 412) return true;
+  const message = String(err.message || "");
+  return /precondition failed/i.test(message) && /etag/i.test(message);
 }
 
 async function readStream(stream) {
@@ -122,10 +168,15 @@ async function readDb() {
   return readFileDb();
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function update(mutator) {
   const run = async () => {
     const kind = driverName();
-    for (let attempt = 0; attempt < 8; attempt++) {
+    const attempts = kind === "blob" ? 5 : 8;
+    for (let attempt = 0; attempt < attempts; attempt++) {
       const snap = await readDb();
       const draft = JSON.parse(JSON.stringify(snap.items));
       const result = await mutator(draft);
@@ -134,7 +185,15 @@ async function update(mutator) {
         else writeFileDb(draft, snap.etag);
         return result;
       } catch (err) {
-        if (!isConflict(err)) throw err;
+        if (!isConflict(err) || attempt === attempts - 1) {
+          if (isConflict(err)) {
+            const conflict = new Error("Archief is tegelijk gewijzigd. Probeer het nog eens.");
+            conflict.status = 409;
+            throw conflict;
+          }
+          throw err;
+        }
+        if (kind === "blob") await sleep(40 * (attempt + 1));
       }
     }
     const err = new Error("Archief is tegelijk gewijzigd. Probeer het nog eens.");
@@ -219,5 +278,9 @@ module.exports = {
   putMedia: putMedia,
   getMedia: getMedia,
   deleteMedia: deleteMedia,
-  dataDir: dataDir
+  dataDir: dataDir,
+  etagForIfMatch: etagForIfMatch,
+  normalizeHeaderEtag: normalizeHeaderEtag,
+  isConflict: isConflict,
+  setBlobLibForTests: setBlobLibForTests
 };
