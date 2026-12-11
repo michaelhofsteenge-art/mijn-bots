@@ -145,7 +145,10 @@ async function main() {
         note: "bewaard",
         capturedAt: "2024-01-02T03:04:05",
         status: "ready",
-        favorite: true
+        favorite: true,
+        hasThumb: true,
+        thumbPath: "thumb",
+        hasImage: true
       }]
     }));
     await new Promise(function (resolve, reject) {
@@ -166,6 +169,8 @@ async function main() {
     assert.strictEqual(restored.json.item.capturedAt, "2024-01-02T03:04:05");
     assert.strictEqual(restored.json.item.status, "ready");
     assert.strictEqual(restored.json.item.favorite, true);
+    assert.strictEqual(restored.json.item.hasThumb, false);
+    assert.strictEqual(restored.json.item.hasImage, false);
     console.log("knipselmap server: ok");
   } finally {
     await new Promise(function (resolve) { server.close(resolve); });
