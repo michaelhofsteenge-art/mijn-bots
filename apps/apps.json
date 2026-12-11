@@ -109,6 +109,22 @@
       "order": 100
     },
     {
+      "id": "print",
+      "name": "Print",
+      "description": "Op afstand printen naar de HP-printer thuis",
+      "category": "Persoonlijk",
+      "emoji": "🖨️",
+      "icon": "",
+      "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8445/",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8445/",
+      "color": "#0369A1",
+      "colorEnd": "#014367",
+      "addedAt": "2026-12-11",
+      "source": "extra",
+      "order": 100,
+      "hint": "🔒 via Tailscale"
+    },
+    {
       "id": "stichtse-broederschap",
       "name": "Stichtse Broederschap – Reflectie",
       "description": "Reflectie-app van de loge (met inloggen)",

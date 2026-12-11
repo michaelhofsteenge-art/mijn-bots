@@ -21,6 +21,17 @@
       "hint": "🔒 via Tailscale"
     },
     {
+      "id": "print",
+      "name": "Print",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8445/",
+      "description": "Op afstand printen naar de HP-printer thuis",
+      "emoji": "🖨️",
+      "category": "Persoonlijk",
+      "color": "#0369A1",
+      "addedAt": "2026-12-11",
+      "hint": "🔒 via Tailscale"
+    },
+    {
       "id": "brozus",
       "name": "Brozus",
       "url": "https://brozus-website.vercel.app/",
