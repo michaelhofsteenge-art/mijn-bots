@@ -43,6 +43,12 @@ De hub (Mijn Bots, het keuzescherm) heeft een tegel **Knipselmap**.
 | Immigratie | Asiel, migratie, grenzen |
 | Humor | Grappen en memes |
 | Mind tricks | Visuele illusies |
+| Gezondheid & corona | Gezondheid, corona en vaccins |
+| Beleggen & crypto | Aandelen, crypto en de beurs |
+| AI & tech | Kunstmatige intelligentie en techniek |
+| Spiritualiteit & zingeving | Spiritualiteit, zingeving en meditatie |
+| Zelfontwikkeling | Mindset en persoonlijke groei |
+| Reizen | Reizen en vakanties |
 | Overig | Al het andere |
 
 Een voorstel is een voorstel. Jij kiest de map. Vrije labels komen erbij, bijvoorbeeld `pasta`.

@@ -63,6 +63,15 @@ function logicTests() {
   assert.strictEqual(logic.suggestCategory("hahaha dit is grappig").id, "humor");
   assert.strictEqual(logic.suggestCategory("een optische illusie").id, "mindtricks");
   assert.strictEqual(logic.suggestCategory("het weer vandaag"), null);
+  assert.strictEqual(logic.CATEGORIES.length, 14);
+  assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
+  assert.strictEqual(logic.categoryById("gezondheid").name, "Gezondheid & corona");
+  assert.strictEqual(logic.suggestCategory("een stuk over mrna en vaccinatie").id, "gezondheid");
+  assert.strictEqual(logic.suggestCategory("bitcoin en xrp voor beleggen").id, "beleggen");
+  assert.strictEqual(logic.suggestCategory("ChatGPT en grok").id, "ai-tech");
+  assert.strictEqual(logic.suggestCategory("meditatie en zingeving").id, "spiritualiteit");
+  assert.strictEqual(logic.suggestCategory("zelfontwikkeling en mindset").id, "zelfontwikkeling");
+  assert.strictEqual(logic.suggestCategory("vakantie en reizen").id, "reizen");
 
   var prompt = logic.buildFactcheckPrompt({
     title: "Netcongestie",
@@ -89,7 +98,7 @@ function logicTests() {
   assert.strictEqual(logic.validateSetup("https://knipselmap-api.vercel.app", "te-kort").error, "De sleutel moet minimaal 16 tekens zijn");
   assert.strictEqual(logic.validateSetup("http://127.0.0.1:8788", secret).ok, true);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v2"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v3"') > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 
