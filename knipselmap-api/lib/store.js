@@ -208,7 +208,15 @@ async function update(mutator) {
   return run();
 }
 
-function mediaPath(id, kind) {
+function mediaExt(contentType) {
+  return contentType === "image/png" ? "png" : "jpg";
+}
+
+function mediaType(ext) {
+  return ext === "png" ? "image/png" : "image/jpeg";
+}
+
+function mediaPath(id, kind, ext) {
   if (!/^[a-zA-Z0-9-]{8,80}$/.test(id)) {
     const err = new Error("Onbekend item.");
     err.status = 400;
@@ -219,41 +227,54 @@ function mediaPath(id, kind) {
     err.status = 400;
     throw err;
   }
-  const ext = "jpg";
-  return { pathname: "knipselmap/media/" + id + "/" + kind + "." + ext, id: id, kind: kind };
+  const suffix = ext === "png" ? "png" : "jpg";
+  return { pathname: "knipselmap/media/" + id + "/" + kind + "." + suffix, id: id, kind: kind, ext: suffix };
 }
 
 async function putMedia(id, kind, buffer, contentType) {
-  const loc = mediaPath(id, kind);
+  const ext = mediaExt(contentType);
+  const loc = mediaPath(id, kind, ext);
+  const other = mediaPath(id, kind, ext === "png" ? "jpg" : "png");
   if (driverName() === "blob") {
-    const { put } = blobLib();
+    const { put, del } = blobLib();
     await put(loc.pathname, buffer, {
       access: "private",
-      contentType: contentType || "image/jpeg",
+      contentType: contentType || mediaType(ext),
       addRandomSuffix: false,
       allowOverwrite: true,
       cacheControlMaxAge: 60
     });
+    try { await del(other.pathname); } catch (e) { /* het andere formaat hoeft er niet te zijn */ }
     return loc.pathname;
   }
-  const file = path.join(dataDir(), "media", id, kind + ".jpg");
+  const file = path.join(dataDir(), "media", id, kind + "." + ext);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, buffer);
+  const stale = path.join(dataDir(), "media", id, kind + "." + (ext === "png" ? "jpg" : "png"));
+  if (fs.existsSync(stale)) fs.unlinkSync(stale);
   return loc.pathname;
 }
 
+async function readBlobMedia(pathname) {
+  const { get } = blobLib();
+  const result = await get(pathname, { access: "private", useCache: false });
+  if (!result || result.statusCode !== 200 || !result.stream) return null;
+  const buf = await readStream(result.stream);
+  return { buffer: buf, contentType: (result.blob && result.blob.contentType) || "image/jpeg" };
+}
+
 async function getMedia(id, kind) {
-  const loc = mediaPath(id, kind);
+  mediaPath(id, kind, "jpg");
   if (driverName() === "blob") {
-    const { get } = blobLib();
-    const result = await get(loc.pathname, { access: "private", useCache: false });
-    if (!result || result.statusCode !== 200 || !result.stream) return null;
-    const buf = await readStream(result.stream);
-    return { buffer: buf, contentType: (result.blob && result.blob.contentType) || "image/jpeg" };
+    const jpg = await readBlobMedia(mediaPath(id, kind, "jpg").pathname);
+    if (jpg) return jpg;
+    return readBlobMedia(mediaPath(id, kind, "png").pathname);
   }
-  const file = path.join(dataDir(), "media", id, kind + ".jpg");
-  if (!fs.existsSync(file)) return null;
-  return { buffer: fs.readFileSync(file), contentType: "image/jpeg" };
+  for (const ext of ["jpg", "png"]) {
+    const file = path.join(dataDir(), "media", id, kind + "." + ext);
+    if (fs.existsSync(file)) return { buffer: fs.readFileSync(file), contentType: mediaType(ext) };
+  }
+  return null;
 }
 
 function deleteMediaFiles(id) {
@@ -267,7 +288,9 @@ async function deleteMedia(id) {
   if (driverName() !== "blob") return deleteMediaFiles(id);
   const { del } = blobLib();
   for (const kind of ["thumb", "image"]) {
-    try { await del(mediaPath(id, kind).pathname); } catch (e) { /* bestand hoeft er niet te zijn */ }
+    for (const ext of ["jpg", "png"]) {
+      try { await del(mediaPath(id, kind, ext).pathname); } catch (e) { /* bestand hoeft er niet te zijn */ }
+    }
   }
 }
 

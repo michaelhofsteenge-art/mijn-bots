@@ -98,7 +98,7 @@ function logicTests() {
   assert.strictEqual(logic.validateSetup("https://knipselmap-api.vercel.app", "te-kort").error, "De sleutel moet minimaal 16 tekens zijn");
   assert.strictEqual(logic.validateSetup("http://127.0.0.1:8788", secret).ok, true);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v3"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v4"') > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 

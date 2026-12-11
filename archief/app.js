@@ -170,6 +170,7 @@
 
   function rowHtml(it) {
     var title = it.title || it.url || "Zonder titel";
+    var snippet = it.previewDescription || it.summary || "";
     var bits = [L.platformLabel(it.platform), formatWhen(it)];
     if (it.category) {
       var cat = L.categoryById(it.category);
@@ -183,7 +184,9 @@
       : '<span class="mark" aria-hidden="true">' + esc(L.platformEmoji(it.platform)) + "</span>";
     return '<div class="row">' + icon +
       '<button type="button" class="row-text" data-act="open" data-id="' + esc(it.id) + '">' +
-      '<span class="row-title">' + esc(title) + '</span><span class="meta">' + esc(bits.join(" · ")) + "</span></button>" +
+      '<span class="row-title">' + esc(title) + "</span>" +
+      (snippet ? '<span class="row-snippet">' + esc(snippet) + "</span>" : "") +
+      '<span class="meta">' + esc(bits.join(" · ")) + "</span></button>" +
       '<button type="button" class="star" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
       (it.favorite ? "★" : "☆") + "</button>" +
       '<span class="chev" aria-hidden="true">›</span></div>';
@@ -311,7 +314,10 @@
         '<button type="button" class="btn-ghost" data-act="sharefact">Deel…</button>' +
         '<a class="btn-ghost" style="display:grid;place-items:center;text-decoration:none" href="../onderzoek/">Open Onderzoek</a></div></section>';
     }
-    return media + err + warn + sug + recipeHtml(item.recipe) +
+    var preview = item.previewDescription
+      ? '<section class="card"><p class="kicker">Beschrijving</p><div class="prose">' + esc(item.previewDescription) + "</div></section>"
+      : "";
+    return media + preview + err + warn + sug + recipeHtml(item.recipe) +
       '<section class="card stack"><p class="meta">' + esc([item.author, formatWhen(item)].filter(Boolean).join(" · ")) + "</p>" +
       (href ? '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Originele link</a>' : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
       '<div class="btn-row"><button type="button" class="btn-ghost" data-act="fav" data-id="' + esc(item.id) + '">' + (item.favorite ? "★ Favoriet" : "☆ Maak favoriet") + "</button>" +

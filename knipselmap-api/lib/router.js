@@ -30,38 +30,114 @@ async function intake(body) {
   });
 }
 
+function decodePreviewImage(row) {
+  if (!row || row.imageBase64 == null || String(row.imageBase64).trim() === "") return null;
+  const type = String(row.imageContentType || "");
+  if (type !== "image/jpeg" && type !== "image/png") {
+    return { error: "Alleen jpeg of png." };
+  }
+  const raw = String(row.imageBase64).replace(/^data:[^,]*,/, "");
+  if (raw.length > 400_000) return { error: "Afbeelding is te groot (maximaal ongeveer 200 KB)." };
+  let buffer;
+  try { buffer = Buffer.from(raw, "base64"); }
+  catch (e) { return { error: "Afbeelding is niet leesbaar." }; }
+  if (!buffer.length || buffer.length > 220_000) return { error: "Afbeelding is te groot (maximaal ongeveer 200 KB)." };
+  return { buffer: buffer, contentType: type };
+}
+
 async function importLinks(body) {
   const rows = Array.isArray(body && body.links) ? body.links : null;
   if (!rows) throw model.httpError(400, "Verwacht een lijst links.");
   if (rows.length > 80) throw model.httpError(400, "Stuur maximaal 80 links per keer.");
-  return store.update((items) => {
+  let imageChars = 0;
+  rows.forEach((row) => { imageChars += String(row && row.imageBase64 || "").length; });
+  if (imageChars > 3_200_000) {
+    throw model.httpError(413, "De import is te groot. Stuur hoogstens een paar links met foto's tegelijk.");
+  }
+  const pending = [];
+  const saved = await store.update((items) => {
     let created = 0;
     let duplicates = 0;
     let invalid = 0;
+    const results = [];
     rows.forEach((row) => {
       let fresh;
       try { fresh = model.createItem(Object.assign({ source: "whatsapp" }, row || {}, { source: "whatsapp" })); }
-      catch (e) { invalid++; return; }
-      const existing = items.find((item) => item.url === fresh.url);
-      if (existing) {
-        duplicates++;
-        if (fresh.note && String(existing.note || "").indexOf(fresh.note) < 0) {
-          existing.note = ((existing.note ? existing.note + "\n" : "") + fresh.note).slice(0, 4000);
-          existing.updatedAt = new Date().toISOString();
-          existing.rev = (existing.rev || 0) + 1;
-          existing.haystack = logic.haystack(existing);
-        }
-        if (fresh.capturedAt && (!existing.capturedAt || fresh.capturedAt < existing.capturedAt)) {
-          existing.capturedAt = fresh.capturedAt;
-        }
+      catch (e) {
+        invalid++;
+        results.push({ url: String(row && row.url || ""), id: null, created: false, invalid: true, error: e.message || "Geen geldige link" });
         return;
       }
-      model.assertRoom(items);
-      items.push(fresh);
-      created++;
+      const image = decodePreviewImage(row);
+      let target = items.find((item) => item.url === fresh.url);
+      let isNew = false;
+      if (!target) {
+        model.assertRoom(items);
+        items.push(fresh);
+        target = fresh;
+        isNew = true;
+        created++;
+      } else {
+        duplicates++;
+        if (fresh.note && String(target.note || "").indexOf(fresh.note) < 0) {
+          target.note = ((target.note ? target.note + "\n" : "") + fresh.note).slice(0, 4000);
+          target.updatedAt = new Date().toISOString();
+          target.rev = (target.rev || 0) + 1;
+          target.haystack = logic.haystack(target);
+        }
+        if (fresh.capturedAt && (!target.capturedAt || fresh.capturedAt < target.capturedAt)) {
+          target.capturedAt = fresh.capturedAt;
+        }
+      }
+      const preview = model.applyLinkPreview(target, row || {});
+      let imageSkipped = "";
+      if (image && image.error) imageSkipped = image.error;
+      else if (image && target.thumbPath) imageSkipped = "Er is al een thumbnail.";
+      else if (image) pending.push({ id: target.id, buffer: image.buffer, contentType: image.contentType });
+      results.push({
+        url: target.url,
+        id: target.id,
+        created: isNew,
+        duplicate: !isNew,
+        titleSet: preview.titleSet,
+        descriptionSet: preview.descriptionSet,
+        imageStored: false,
+        imageSkipped: imageSkipped
+      });
     });
-    return { created: created, duplicates: duplicates, invalid: invalid };
+    return { created: created, duplicates: duplicates, invalid: invalid, results: results };
   });
+  const stored = {};
+  for (let i = 0; i < pending.length; i++) {
+    const img = pending[i];
+    try {
+      await store.putMedia(img.id, "thumb", img.buffer, img.contentType);
+      await store.putMedia(img.id, "image", img.buffer, img.contentType);
+      stored[img.id] = true;
+    } catch (e) {
+      stored[img.id] = e.message || "Afbeelding opslaan mislukt.";
+    }
+  }
+  const ids = Object.keys(stored).filter((id) => stored[id] === true);
+  if (ids.length) {
+    await store.update((items) => {
+      ids.forEach((id) => {
+        const item = model.findItem(items, id);
+        if (!item || item.thumbPath) return;
+        item.thumbPath = "thumb";
+        item.imagePath = "image";
+        item.updatedAt = new Date().toISOString();
+        item.rev = (item.rev || 0) + 1;
+      });
+      return true;
+    });
+  }
+  saved.results.forEach((row) => {
+    if (!row.id || stored[row.id] == null) return;
+    if (stored[row.id] === true) row.imageStored = true;
+    else row.imageSkipped = stored[row.id];
+  });
+  return saved;
 }
 
 async function listItems() {
@@ -125,7 +201,7 @@ async function saveMedia(id, body) {
   const kind = body && body.kind;
   if (kind !== "thumb" && kind !== "image") throw model.httpError(400, "Soort moet thumb of image zijn.");
   const type = String((body && body.contentType) || "");
-  if (type !== "image/jpeg") throw model.httpError(400, "Stuur een jpeg-afbeelding.");
+  if (type !== "image/jpeg" && type !== "image/png") throw model.httpError(400, "Alleen jpeg of png.");
   const raw = String((body && body.dataBase64) || "").replace(/^data:[^,]*,/, "");
   if (!raw) throw model.httpError(400, "Geen afbeelding meegestuurd.");
   if (raw.length > 4_200_000) throw model.httpError(413, "Afbeelding is te groot voor de server (maximaal ongeveer 3 MB).");
@@ -138,7 +214,7 @@ async function saveMedia(id, body) {
     if (!item) throw model.httpError(404, "Knipsel niet gevonden.");
     return true;
   });
-  await store.putMedia(id, kind, buffer, "image/jpeg");
+  await store.putMedia(id, kind, buffer, type);
   return store.update((items) => {
     const item = model.findItem(items, id);
     if (!item) throw model.httpError(404, "Knipsel niet gevonden.");
