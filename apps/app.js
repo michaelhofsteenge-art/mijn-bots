@@ -126,18 +126,16 @@
     return "";
   }
 
-  // Andere origin (Vercel, Tailscale): echt <a href>, opent buiten deze
-  // service worker. Chrome laat een navigatie van github.io naar 100.64/10
-  // (Tailscale) vallen als de service worker er tussen zit, zonder foutpagina.
+  // Externe apps: gewoon <a href> in hetzelfde tabblad, zoals een bladwijzer.
+  // target=_blank liet Chrome eerst een local-network-check doen naar
+  // Tailscale (100.64/10). Die server antwoordt daar niet op, Chrome wacht
+  // tot die poging afloopt (~20s) en opent daarna pas.
   function placeLink(link, href) {
     link.href = href;
-    if (/^https?:\/\//i.test(href)) {
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    } else {
-      link.removeAttribute("target");
-      link.removeAttribute("rel");
-    }
+    link.removeAttribute("target");
+    link.removeAttribute("rel");
+    if (/^https?:\/\//i.test(href)) link.referrerPolicy = "no-referrer";
+    else link.referrerPolicy = "";
   }
 
   function safeColor(value, fallback) {
@@ -409,7 +407,7 @@
       return;
     }
 
-    var titleAll = list.length === apps.length ? "Alle apps" : (filter === "fav" ? "Favorieten" : (filter === "alle" ? "Gevonden" : filter));
+    var titleAll = list.length === apps.length ? ("Alle apps · " + apps.length) : (filter === "fav" ? "Favorieten" : (filter === "alle" ? "Gevonden" : filter));
     if (parts.pinned.length && parts.rest.length) {
       groupsEl.appendChild(section("Favorieten", parts.pinned, 0));
       groupsEl.appendChild(section(filter === "alle" && !query ? "Overige" : titleAll, parts.rest, parts.pinned.length));
@@ -477,14 +475,11 @@
       dragMoved = false;
       return;
     }
-    if ((editing || suppressClick) && link.target !== "_blank") {
+    if (editing || suppressClick) {
       event.preventDefault();
       return;
     }
     remember(link.dataset.id);
-    if (link.target === "_blank") {
-      setTimeout(function () { if (!drag && !editing) renderRecent(); }, 0);
-    }
   }
 
   input.addEventListener("input", function () {
@@ -711,7 +706,7 @@
     if (event.target.closest(".tile")) event.preventDefault();
   });
 
-  fetch("apps.json", { cache: "no-cache" })
+  fetch("apps.json?v=5", { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
@@ -738,8 +733,16 @@
   });
 
   if ("serviceWorker" in navigator) {
+    var swReload = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReload) return;
+      swReload = true;
+      location.reload();
+    });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(function () {});
+      navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).then(function (reg) {
+        reg.update();
+      }).catch(function () {});
     });
   }
 })();
