@@ -139,15 +139,21 @@ class RealRepoTests(unittest.TestCase):
         by_id = {app["id"]: app for app in data["apps"]}
         for app_id in (
             "mijn-bots", "acties", "onderzoek", "energieprijs", "archief",
-            "samenvat", "gespreksverslag", "brozus", "fidesofie", "stichtse-broederschap",
+            "samenvat", "gespreksverslag", "print", "brozus", "fidesofie", "stichtse-broederschap",
         ):
             self.assertIn(app_id, by_id)
-        self.assertEqual(len(by_id), 10)
+        self.assertEqual(len(by_id), 11)
         self.assertEqual(by_id["archief"]["name"], "Knipselmap")
         self.assertTrue(by_id["archief"]["url"].endswith("/archief/"))
         self.assertEqual(by_id["samenvat"]["hint"], "🔒 via Tailscale")
         self.assertEqual(by_id["gespreksverslag"]["hint"], "🔒 via Tailscale")
         self.assertTrue(by_id["gespreksverslag"]["url"].endswith(":8443/"))
+        self.assertEqual(by_id["print"]["name"], "Print")
+        self.assertEqual(by_id["print"]["url"], "https://mac-mini-van-michael.tail999b3a.ts.net:8445/")
+        self.assertEqual(by_id["print"]["hint"], "🔒 via Tailscale")
+        self.assertEqual(by_id["print"]["addedAt"], "2026-12-11")
+        self.assertEqual(by_id["print"]["category"], "Persoonlijk")
+        self.assertEqual(by_id["print"]["color"], "#0369A1")
         self.assertEqual(by_id["brozus"]["category"], "Websites")
         self.assertNotIn("apps", by_id)
         self.assertEqual(by_id["acties"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/acties/")
