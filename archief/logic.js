@@ -370,7 +370,7 @@
     var sug = item.suggestion && categoryById(item.suggestion.id);
     var recipe = item.recipe || {};
     var parts = [
-      item.title, item.author, item.summary, item.note, item.text, item.transcript,
+      item.title, item.author, item.previewDescription, item.summary, item.note, item.text, item.transcript,
       (item.tags || []).join(" "),
       (recipe.ingredients || []).join(" "),
       (recipe.steps || []).join(" "),

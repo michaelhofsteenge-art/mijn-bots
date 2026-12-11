@@ -64,6 +64,38 @@ function sanitizeFiles(value) {
   })).filter((file) => file.name);
 }
 
+const GENERIC_PREVIEW_TITLES = {
+  facebook: true,
+  "ga naar facebook om reels te ontdekken!": true,
+  instagram: true,
+  x: true
+};
+
+function usablePreviewTitle(value) {
+  const title = clip(value, 300).trim();
+  if (!title || GENERIC_PREVIEW_TITLES[title.toLowerCase()]) return "";
+  return title;
+}
+
+function applyLinkPreview(item, row) {
+  const result = { titleSet: false, descriptionSet: false };
+  const title = usablePreviewTitle(row && row.title);
+  if (title && !item.titleLocked && !String(item.title || "").trim()) {
+    item.title = title;
+    result.titleSet = true;
+  }
+  const description = clip(row && row.description, 2000).trim();
+  if (description && !String(item.previewDescription || "").trim()) {
+    item.previewDescription = description;
+    result.descriptionSet = true;
+  }
+  if (result.titleSet || result.descriptionSet) {
+    if (!item.suggestion) applyHeuristic(item);
+    touch(item);
+  }
+  return result;
+}
+
 function touch(item) {
   item.updatedAt = nowIso();
   item.rev = (item.rev || 0) + 1;
@@ -71,7 +103,7 @@ function touch(item) {
 }
 
 function applyHeuristic(item) {
-  const blob = [item.title, item.text, item.transcript, item.note, item.summary].join("\n");
+  const blob = [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
   item.suggestion = logic.suggestCategory(blob);
 }
 
@@ -100,6 +132,7 @@ function createItem(input) {
     text: "",
     transcript: "",
     summary: "",
+    previewDescription: "",
     category: "",
     suggestion: null,
     tags: [],
@@ -179,6 +212,7 @@ function summarize(item) {
     title: item.title || "",
     author: item.author || "",
     summary: item.summary || "",
+    previewDescription: item.previewDescription || "",
     category: item.category || "",
     suggestion: item.suggestion || null,
     tags: item.tags || [],
@@ -245,5 +279,7 @@ module.exports = {
   findItem: findItem,
   assertRoom: assertRoom,
   claimJobs: claimJobs,
-  sanitizeRecipe: sanitizeRecipe
+  sanitizeRecipe: sanitizeRecipe,
+  applyLinkPreview: applyLinkPreview,
+  usablePreviewTitle: usablePreviewTitle
 };

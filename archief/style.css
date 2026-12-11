@@ -194,6 +194,16 @@ html[data-theme="dark"] .chip[aria-pressed="true"] { color: #1E1B4B; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+.row-snippet {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .meta { color: var(--muted); font-size: 13px; font-weight: 550; }
 .chev { flex: none; color: var(--muted); font-size: 22px; }
 .star {
