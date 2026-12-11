@@ -1,9 +1,10 @@
 "use strict";
 
 const logic = require("./logic");
-const store = require("./store");
 const model = require("./model");
 const http = require("./http");
+
+function createRouter(store) {
 
 function limitOf(value, fallback, max) {
   const n = Number(value);
@@ -191,9 +192,39 @@ async function retryItem(id) {
 }
 
 async function claim(limit) {
+  const snap = await store.readDb();
+  const probe = model.claimJobs(JSON.parse(JSON.stringify(snap.items || [])), limit, Date.now());
+  if (!probe.length) return { items: [] };
   return store.update((items) => {
     const jobs = model.claimJobs(items, limit, Date.now());
     return { items: jobs.map(model.detail) };
+  });
+}
+
+async function bulkUpdate(body) {
+  const updates = Array.isArray(body && body.updates) ? body.updates : null;
+  if (!updates) throw model.httpError(400, "Verwacht een lijst updates.");
+  if (updates.length > 500) throw model.httpError(400, "Stuur maximaal 500 wijzigingen per keer.");
+  return store.update((items) => {
+    const results = [];
+    updates.forEach((row) => {
+      const id = row && row.id;
+      const item = model.findItem(items, id);
+      if (!item) {
+        results.push({ id: id || null, ok: false, error: "Knipsel niet gevonden." });
+        return;
+      }
+      const patch = Object.assign({}, row);
+      delete patch.id;
+      if (patch.category && !logic.categoryById(patch.category)) {
+        results.push({ id: item.id, ok: false, error: "Onbekende map." });
+        return;
+      }
+      if (row && row.fromWorker) model.mergeWorker(item, patch);
+      else model.mergeUser(item, patch);
+      results.push({ id: item.id, ok: true });
+    });
+    return { updated: results.filter((row) => row.ok).length, results: results };
   });
 }
 
@@ -252,6 +283,9 @@ async function dispatch(req) {
   if (parts.length === 1 && parts[0] === "items" && method === "GET") {
     return { status: 200, body: await listItems() };
   }
+  if (parts[0] === "items" && parts[1] === "bulk" && parts.length === 2 && method === "POST") {
+    return { status: 200, body: await bulkUpdate(http.readJson(req)) };
+  }
   if (parts[0] === "items" && parts[1] && parts.length === 2 && method === "GET") {
     return { status: 200, body: await getItem(parts[1]) };
   }
@@ -301,9 +335,14 @@ async function handle(req, res) {
   }
 }
 
-module.exports = {
-  handle: handle,
-  intake: intake,
-  importLinks: importLinks,
-  claimJobs: model.claimJobs
-};
+  return {
+    handle: handle,
+    intake: intake,
+    importLinks: importLinks,
+    claimJobs: model.claimJobs
+  };
+}
+
+const api = createRouter(require("./store"));
+api.createRouter = createRouter;
+module.exports = api;
