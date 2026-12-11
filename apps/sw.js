@@ -1,7 +1,7 @@
 // Service worker voor App-overzicht. Scope blijft /apps/, zodat Mijn Bots,
 // Akties, Onderzoek en Energieprijs hun eigen worker houden.
 // Verhoog VERSION na een wijziging aan HTML, CSS, JS of iconen.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = "appoverzicht-shell-" + VERSION;
 const SHELL = [
   "./",
@@ -49,7 +49,11 @@ function networkFirst(request) {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
-  const url = new URL(request.url);
+  var url;
+  try { url = new URL(request.url); } catch (e) { return; }
+  // Andere origins niet aanraken en vooral niet zelf fetchen. Tailscale
+  // (100.64/10) is voor Chrome een lokaal netwerk; een fetch vanuit deze
+  // worker wordt zonder prompt geweigerd en de klik lijkt niets te doen.
   if (url.origin !== self.location.origin) return;
   const scopePath = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scopePath)) return;
