@@ -16,6 +16,12 @@
     { id: "immigratie", name: "Immigratie", emoji: "🌍", blurb: "Migratie, asiel en grenzen" },
     { id: "humor", name: "Humor", emoji: "😄", blurb: "Grappen, memes en satire" },
     { id: "mindtricks", name: "Mind tricks", emoji: "🌀", blurb: "Visuele illusies en mind tricks" },
+    { id: "gezondheid", name: "Gezondheid & corona", emoji: "🩺", blurb: "Gezondheid, corona en vaccins" },
+    { id: "beleggen", name: "Beleggen & crypto", emoji: "📈", blurb: "Aandelen, crypto en de beurs" },
+    { id: "ai-tech", name: "AI & tech", emoji: "🤖", blurb: "Kunstmatige intelligentie en techniek" },
+    { id: "spiritualiteit", name: "Spiritualiteit & zingeving", emoji: "🕯️", blurb: "Spiritualiteit, zingeving en meditatie" },
+    { id: "zelfontwikkeling", name: "Zelfontwikkeling", emoji: "💪", blurb: "Mindset en persoonlijke groei" },
+    { id: "reizen", name: "Reizen", emoji: "✈️", blurb: "Reizen en vakanties" },
     { id: "overig", name: "Overig", emoji: "📎", blurb: "Al het andere dat je wilt bewaren" }
   ];
 
@@ -60,6 +66,12 @@
     { id: "immigratie", weight: 3, words: ["immigratie", "immigrant", "immigranten", "asielzoeker", "asielzoekers", "asielbeleid", "asielaanvraag", "vluchteling", "vluchtelingen", "azc", "grenscontrole", "migranten"] },
     { id: "klimaat", weight: 3, words: ["klimaat", "energietransitie", "warmtepomp", "kernenergie", "kerncentrale", "windmolen", "zonnepaneel", "netcongestie", "co2", "co₂", "uitstoot", "fossiel", "ipcc", "warmtenet", "aardgas"] },
     { id: "mindtricks", weight: 3, words: ["mind trick", "mindtrick", "optische illusie", "optical illusion", "visuele illusie", "trompe", "optische", "illusion"] },
+    { id: "gezondheid", weight: 3, words: ["gezondheid", "corona", "coronavirus", "covid", "vaccin", "vaccinatie", "vaccine", "mrna", "gezondheidszorg"] },
+    { id: "beleggen", weight: 3, words: ["beleggen", "belegging", "belegger", "aandelen", "crypto", "cryptocurrency", "bitcoin", "xrp", "beurs"] },
+    { id: "ai-tech", weight: 3, words: ["chatgpt", "grok", "kunstmatige intelligentie", "ai", "tech", "technologie", "technology"] },
+    { id: "spiritualiteit", weight: 3, words: ["spiritualiteit", "zingeving", "meditatie", "meditation", "mindfulness", "spiritueel"] },
+    { id: "zelfontwikkeling", weight: 3, words: ["zelfontwikkeling", "mindset", "persoonlijke groei", "self-improvement", "zelfhulp"] },
+    { id: "reizen", weight: 3, words: ["reizen", "reis", "vakantie", "travel", "backpacken"] },
     { id: "humor", weight: 2, loose: true, words: ["humor", "grappig", "hahaha", "haha", "meme", "satire", "moppen"] },
     { id: "politiek", weight: 1, words: ["verkiezing", "verkiezingen", "tweede kamer", "kabinet", "parlement", "regering", "politiek", "politieke", "stemhokje", "coalitie"] }
   ];

@@ -4,7 +4,7 @@ import json
 import os
 import urllib.request
 
-CATEGORIES = "recepten, klimaat, politiek, israel-gaza, immigratie, humor, mindtricks, overig"
+CATEGORIES = "recepten, klimaat, politiek, israel-gaza, immigratie, humor, mindtricks, gezondheid, beleggen, ai-tech, spiritualiteit, zelfontwikkeling, reizen, overig"
 
 
 def _post(url, key, payload, timeout):
