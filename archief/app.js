@@ -495,7 +495,7 @@
       var s = settings();
       var base = String(s.api || "").replace(/\/$/, "");
       fetch(base + "/api/media/" + encodeURIComponent(id) + "?kind=" + encodeURIComponent(kind) + "&v=" + encodeURIComponent(rev), {
-        headers: { "X-Knipselmap-Key": s.key || "" }, cache: "no-store"
+        headers: { "X-Knipselmap-Key": s.key || "" }
       }).then(function (r) {
         if (!r.ok) throw new Error("geen beeld");
         return r.blob();

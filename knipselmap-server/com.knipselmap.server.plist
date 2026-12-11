@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Voorbeeld. install.sh schrijft de echte plist naar ~/Library/LaunchAgents
+  met jouw paden. De sleutel blijft in ~/Knipselmap/.env.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.knipselmap.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>--disable-warning=ExperimentalWarning</string>
+    <string>/Users/JOUWNAAM/Knipselmap/app/knipselmap-server/server.js</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/JOUWNAAM/Knipselmap/app</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>KNIPSELMAP_ENV</key>
+    <string>/Users/JOUWNAAM/Knipselmap/.env</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/JOUWNAAM/Knipselmap/logs/server.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/JOUWNAAM/Knipselmap/logs/server.err</string>
+</dict>
+</plist>

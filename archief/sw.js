@@ -2,7 +2,7 @@
    Netwerk eerst, zodat een nieuwe versie meteen binnenkomt. Offline de eigen cache.
    Een koppel-link zit in het fragment (#/koppel?...). Dat fragment gaat niet mee
    in het netwerkverzoek en wordt hier nooit als cache-sleutel bewaard. */
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = "knipselmap-shell-" + VERSION;
 const SHELL = [
   "./", "index.html", "style.css", "logic.js", "config.js", "app.js", "manifest.webmanifest",
