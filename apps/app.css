@@ -384,6 +384,7 @@ h2 {
 
 .tile-hint {
   margin-top: auto;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   max-width: 100%;

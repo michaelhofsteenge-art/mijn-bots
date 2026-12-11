@@ -20,6 +20,7 @@
   var suppressClick = false;
   var press = null;
   var drag = null;
+  var dragMoved = false;
   var toastTimer = 0;
 
   var greetEl = document.getElementById("greet");
@@ -123,6 +124,20 @@
     if (value.indexOf("../") === 0 || value.indexOf("./") === 0) return value;
     if (/^https?:\/\//i.test(value)) return value;
     return "";
+  }
+
+  // Andere origin (Vercel, Tailscale): echt <a href>, opent buiten deze
+  // service worker. Chrome laat een navigatie van github.io naar 100.64/10
+  // (Tailscale) vallen als de service worker er tussen zit, zonder foutpagina.
+  function placeLink(link, href) {
+    link.href = href;
+    if (/^https?:\/\//i.test(href)) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    } else {
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+    }
   }
 
   function safeColor(value, fallback) {
@@ -239,7 +254,7 @@
 
     var link = document.createElement("a");
     link.className = "tile-open";
-    link.href = safeHttp(app.href) || safeHttp(app.url) || "#";
+    placeLink(link, safeHttp(app.href) || safeHttp(app.url) || "#");
     link.dataset.id = app.id;
     link.draggable = false;
     var label = "Open " + (app.name || "app");
@@ -337,7 +352,7 @@
     rows.forEach(function (app) {
       var link = document.createElement("a");
       link.className = "recent";
-      link.href = safeHttp(app.href) || safeHttp(app.url) || "#";
+      placeLink(link, safeHttp(app.href) || safeHttp(app.url) || "#");
       link.dataset.id = app.id;
       var src = safeHttp(app.icon);
       if (src) {
@@ -455,11 +470,21 @@
     }
     var link = event.target.closest("a[data-id]");
     if (!link) return;
-    if (editing || suppressClick) {
+    // Alleen een echte sleep mag de navigatie tegenhouden. Een gewone klik
+    // op een externe tegel moet altijd het adres openen.
+    if (dragMoved) {
+      event.preventDefault();
+      dragMoved = false;
+      return;
+    }
+    if ((editing || suppressClick) && link.target !== "_blank") {
       event.preventDefault();
       return;
     }
     remember(link.dataset.id);
+    if (link.target === "_blank") {
+      setTimeout(function () { if (!drag && !editing) renderRecent(); }, 0);
+    }
   }
 
   input.addEventListener("input", function () {
@@ -576,6 +601,7 @@
       dy: point.clientY - rect.top
     };
     document.body.classList.add("is-dragging");
+    dragMoved = true;
     moveDrag(point);
   }
 
@@ -626,6 +652,7 @@
     applySectionOrder(ids);
     armSuppress();
     render();
+    setTimeout(function () { dragMoved = false; }, 700);
   }
 
   function onPointerDown(event) {
