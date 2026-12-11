@@ -24,7 +24,15 @@ function loadEnv(file) {
   });
 }
 
-function itemFromSnapshot(raw) {
+function mediaOnDisk(dataDir, id, kind) {
+  if (!dataDir || !id) return false;
+  const safe = String(id);
+  if (!/^[a-zA-Z0-9-]{8,80}$/.test(safe)) return false;
+  if (kind !== "thumb" && kind !== "image") return false;
+  return ["jpg", "png"].some((ext) => fs.existsSync(path.join(dataDir, "media", safe, kind + "." + ext)));
+}
+
+function itemFromSnapshot(raw, dataDir) {
   if (!raw || !raw.id || !raw.url) {
     const err = new Error("Elk item heeft een id en een url nodig.");
     err.status = 400;
@@ -56,8 +64,9 @@ function itemFromSnapshot(raw) {
     recipe: raw.recipe || null,
     claims: Array.isArray(raw.claims) ? raw.claims : [],
     warnings: Array.isArray(raw.warnings) ? raw.warnings : [],
-    thumbPath: raw.thumbPath || (raw.hasThumb ? "thumb" : ""),
-    imagePath: raw.imagePath || (raw.hasImage ? "image" : ""),
+    thumbPath: mediaOnDisk(dataDir, raw.id, "thumb") ? "thumb" : "",
+    imagePath: mediaOnDisk(dataDir, raw.id, "image") ? "image" : "",
+    factcheck: raw.factcheck && raw.factcheck.status ? raw.factcheck : null,
     mediaFiles: Array.isArray(raw.mediaFiles) ? raw.mediaFiles : [],
     localDir: raw.localDir || "",
     error: raw.error || "",
@@ -83,7 +92,7 @@ async function main() {
   const store = openStore(dataDir);
   let n = 0;
   for (const raw of list) {
-    const item = itemFromSnapshot(raw);
+    const item = itemFromSnapshot(raw, dataDir);
     await store.upsertItem(item);
     n += 1;
   }

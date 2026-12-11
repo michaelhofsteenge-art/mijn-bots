@@ -567,7 +567,26 @@
         transcriptPreview: "In deze video zeg ik dat het stroomnet in 2026 vol zit",
         rev: 3,
         mediaFiles: [{ name: "demo.mp4", bytes: 12000000, kind: "video" }],
-        localDir: "~/Knipselmap/media/demo-klimaat"
+        localDir: "~/Knipselmap/media/demo-klimaat",
+        factcheck: {
+          status: "done",
+          score: 72,
+          totaal: "klopt",
+          onderwerp: "Netcongestie",
+          spreker: "energie.demo",
+          conclusie: "De stelling klopt grotendeels: het net zit op veel plekken vol.",
+          framing: "De video noemt geen uitzonderingen in dunbevolkte gebieden.",
+          claims: [{
+            tijd: "0:12",
+            bewering: "Nieuwe warmtepompen worden in wijken geweigerd.",
+            oordeel: "deels",
+            uitleg: "Dat gebeurt in een aantal congestiegebieden, niet overal.",
+            bronnen: [{ titel: "Netbeheer Nederland", url: "https://www.netbeheernederland.nl/" }]
+          }],
+          extra_bronnen: [{ titel: "ACM", url: "https://www.acm.nl/" }],
+          model: "voorbeeld",
+          checkedAt: "2026-12-10T09:00:00.000Z"
+        }
       },
       {
         id: "demo-humor",

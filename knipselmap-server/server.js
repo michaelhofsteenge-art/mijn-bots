@@ -10,8 +10,10 @@ const fs = require("fs");
 const http = require("http");
 const os = require("os");
 const path = require("path");
+const httpApi = require("../knipselmap-api/lib/http");
 const { createRouter } = require("../knipselmap-api/lib/router");
 const { openStore } = require("./db");
+const { installPresenters, queueFactcheck, startFactcheck } = require("./factcheck");
 
 function loadEnv(file) {
   if (!file || !fs.existsSync(file)) return;
@@ -47,9 +49,12 @@ function readBody(req) {
   });
 }
 
-function createServer(storeInstance) {
+function createServer(storeInstance, options) {
+  installPresenters();
+  const opt = options || {};
+  const factcheck = opt.factcheck ? startFactcheck(storeInstance, opt) : null;
   const api = createRouter(storeInstance);
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
   try {
     const raw = await readBody(req);
     let body = {};
@@ -61,6 +66,21 @@ function createServer(storeInstance) {
     const slug = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
     const query = { slug: slug };
     url.searchParams.forEach((value, key) => { query[key] = value; });
+    const method = String(req.method || "GET").toUpperCase();
+    if (method === "POST" && slug.length === 3 && slug[0] === "items" && slug[2] === "factcheck") {
+      httpApi.applyCors({ headers: req.headers }, res);
+      try {
+        if (!httpApi.authorized({ headers: req.headers })) {
+          httpApi.sendJson(res, 401, { error: "Onjuiste of ontbrekende sleutel." });
+          return;
+        }
+        const queued = await queueFactcheck(storeInstance, decodeURIComponent(slug[1]));
+        httpApi.sendJson(res, 200, queued);
+      } catch (err) {
+        httpApi.sendJson(res, err.status || 500, { error: err.message || "Fout" });
+      }
+      return;
+    }
     await api.handle({
       method: req.method,
       url: req.url,
@@ -76,11 +96,17 @@ function createServer(storeInstance) {
     res.end(JSON.stringify({ error: err.message || "Fout" }));
   }
   });
+  server.on("close", function () { if (factcheck) factcheck.stop(); });
+  return server;
 }
 
 if (require.main === module) {
   const store = openStore(dataDir);
-  createServer(store).listen(port, host, () => {
+  const server = createServer(store, {
+    factcheck: true,
+    samenvatUrl: process.env.SAMENVAT_URL || "http://127.0.0.1:8765"
+  });
+  server.listen(port, host, () => {
     console.log("Knipselmap-server op http://" + host + ":" + port + "  data " + dataDir);
   });
 }

@@ -256,6 +256,31 @@ html[data-theme="dark"] .chip[aria-pressed="true"] { color: #1E1B4B; }
   font-weight: 650;
 }
 .tag button { border: 0; background: transparent; min-width: 32px; min-height: 32px; color: var(--muted); font-size: 16px; }
+.score {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.score.klopt { color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--card)); }
+.score.deels { color: var(--warn); background: color-mix(in srgb, var(--warn) 18%, var(--card)); }
+.score.misleidend { color: var(--warn); background: color-mix(in srgb, var(--danger) 14%, var(--card)); }
+.score.onjuist { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--card)); }
+.score.onbekend, .score.bezig { color: var(--muted); }
+.fact-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0; }
+.fact-line .score { margin-top: 0; font-size: 15px; padding: 6px 10px; }
+.fact-line a { font-weight: 700; }
+.claim { display: grid; gap: 6px; }
+.verdict { font-weight: 800; }
+.verdict.klopt { color: var(--ok); }
+.verdict.deels, .verdict.misleidend { color: var(--warn); }
+.verdict.onjuist { color: var(--danger); }
+.verdict.onbekend { color: var(--muted); }
 .empty { color: var(--muted); text-align: center; padding: 28px 8px; }
 .section-title { font-size: 13px; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 6px 2px 0; }
 

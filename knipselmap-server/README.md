@@ -61,3 +61,7 @@ De server mag aan blijven.
 `GET /api/queue` schrijft niets als er geen knipsel klaarstaat. Alleen een item dat echt wordt opgepakt, wordt bijgewerkt.
 
 `POST /api/items/bulk` met `{ "updates": [ { "id": "…", "category": "recepten", "tags": ["pasta"] } ] }` wijzigt alleen die rijen.
+
+## Factcheck
+
+`POST /api/items/<id>/factcheck` zet het knipsel in een eigen wachtrij. De server praat met de samenvat-app op `SAMENVAT_URL` (standaard `http://127.0.0.1:8765`): `POST /api/check`, daarna pollen tot `klaar` of `fout`. Eén factcheck tegelijk. Bij weinig tekst en een video gaat de link mee, anders titel, beschrijving, notitie, tekst en transcript. Opnieuw tikken mag.

@@ -15,6 +15,7 @@
     loading: false,
     demo: false,
     factOpen: false,
+    onlyChecked: false,
     importText: "",
     importInfo: "",
     media: {}
@@ -63,7 +64,11 @@
     var raw = (location.hash || "#/inbox").replace(/^#\/?/, "");
     var path = raw.split("?")[0];
     var bits = path.split("/").filter(Boolean);
-    return { name: bits[0] || "inbox", id: bits[1] ? decodeURIComponent(bits[1]) : "" };
+    return {
+      name: bits[0] || "inbox",
+      id: bits[1] ? decodeURIComponent(bits[1]) : "",
+      rest: bits[2] || ""
+    };
   }
   function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
 
@@ -150,6 +155,7 @@
     return list.filter(function (it) {
       if (state.platform && it.platform !== state.platform) return false;
       if (state.onlyFav && !it.favorite) return false;
+      if (state.onlyChecked && !(it.factcheck && it.factcheck.status === "done")) return false;
       if (state.q) {
         var hay = String(it.haystack || "") + "\n" + [it.title, it.note, it.summary, it.text, it.transcript, (it.tags || []).join(" ")].join("\n");
         if (hay.toLowerCase().indexOf(state.q.toLowerCase()) < 0) return false;
@@ -165,7 +171,8 @@
       var on = state.platform === id;
       return '<button type="button" class="chip" data-act="platform" data-id="' + esc(id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(label) + "</button>";
     }).join("") +
-      '<button type="button" class="chip" data-act="favfilter" aria-pressed="' + (state.onlyFav ? "true" : "false") + '">Favorieten</button></div>';
+      '<button type="button" class="chip" data-act="favfilter" aria-pressed="' + (state.onlyFav ? "true" : "false") + '">Favorieten</button>' +
+      '<button type="button" class="chip" data-act="checkedfilter" aria-pressed="' + (state.onlyChecked ? "true" : "false") + '">Gefactcheckt</button></div>';
   }
 
   function rowHtml(it) {
@@ -186,7 +193,8 @@
       '<button type="button" class="row-text" data-act="open" data-id="' + esc(it.id) + '">' +
       '<span class="row-title">' + esc(title) + "</span>" +
       (snippet ? '<span class="row-snippet">' + esc(snippet) + "</span>" : "") +
-      '<span class="meta">' + esc(bits.join(" · ")) + "</span></button>" +
+      '<span class="meta">' + esc(bits.join(" · ")) + "</span>" +
+      scoreBadge(it.factcheck, true) + "</button>" +
       '<button type="button" class="star" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
       (it.favorite ? "★" : "☆") + "</button>" +
       '<span class="chev" aria-hidden="true">›</span></div>';
@@ -277,6 +285,80 @@
       "</article>";
   }
 
+  function factTone(totaal) {
+    var known = { klopt: 1, deels: 1, misleidend: 1, onjuist: 1, onbekend: 1 };
+    return known[totaal] ? totaal : "onbekend";
+  }
+  function factBusy(item) {
+    var st = item && item.factcheck && item.factcheck.status;
+    return st === "queued" || st === "running";
+  }
+  function scoreBadge(fc, compact) {
+    if (!fc || !fc.status) return "";
+    if (fc.status === "queued" || fc.status === "running") return '<span class="score bezig">Bezig</span>';
+    if (fc.status !== "done") return "";
+    var tone = factTone(fc.totaal);
+    if (fc.score == null) {
+      return '<span class="score onbekend">' + (compact ? "onbekend" : "Niet goed te controleren") + "</span>";
+    }
+    var label = compact ? (fc.score + "%") : (fc.score + "% " + (fc.totaal || tone));
+    return '<span class="score ' + tone + '">' + esc(label) + "</span>";
+  }
+  function factResultHtml(item) {
+    var fc = item.factcheck;
+    if (!fc) return "";
+    if (fc.status === "done") {
+      return '<p class="fact-line">' + scoreBadge(fc, false) +
+        ' <a href="#/item/' + encodeURIComponent(item.id) + '/factcheck">Bekijk details</a></p>';
+    }
+    if (fc.status === "error") return '<p class="banner bad">' + esc(fc.error || "Factcheck mislukt.") + "</p>";
+    return "";
+  }
+  function sourceLinks(list) {
+    return (Array.isArray(list) ? list : []).map(function (src) {
+      if (src == null) return "";
+      if (typeof src === "string") {
+        var plain = safeHref(src);
+        return plain ? '<a href="' + esc(plain) + '" target="_blank" rel="noopener noreferrer">' + esc(src) + "</a>" : esc(src);
+      }
+      var title = src.titel || src.title || src.url || "Bron";
+      var href = safeHref(src.url || "");
+      if (!href) return esc(title);
+      return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + "</a>";
+    }).filter(Boolean).join(" · ");
+  }
+  function verdictIcon(oordeel) {
+    var map = { klopt: "✓", deels: "◐", misleidend: "⚠", onjuist: "✕", onbekend: "?" };
+    return map[oordeel] || "?";
+  }
+  function paintFactcheck(item) {
+    $("title").textContent = item.title || "Factcheck";
+    $("sub").textContent = "Factcheck";
+    var fc = item.factcheck;
+    if (!fc) return '<p class="empty">Nog geen factcheck. Tik op Fact-check bij het knipsel.</p>';
+    if (factBusy(item)) return '<p class="empty">Bezig…</p>';
+    if (fc.status === "error") return '<p class="banner bad">' + esc(fc.error || "Factcheck mislukt.") + "</p>";
+    if (fc.status !== "done") return '<p class="empty">Nog geen factcheck.</p>';
+    var claims = (fc.claims || []).map(function (c) {
+      var tone = factTone(c && c.oordeel);
+      var links = sourceLinks(c && c.bronnen);
+      return '<article class="card claim">' +
+        '<p class="meta"><span class="verdict ' + tone + '" aria-hidden="true">' + verdictIcon(c && c.oordeel) + "</span> " +
+        esc((c && c.oordeel) || "onbekend") + (c && c.tijd ? " · " + esc(c.tijd) : "") + "</p>" +
+        '<p class="row-title">' + esc((c && c.bewering) || "") + "</p>" +
+        (c && c.uitleg ? '<p class="prose">' + esc(c.uitleg) + "</p>" : "") +
+        (links ? '<p class="meta">' + links + "</p>" : "") +
+        "</article>";
+    }).join("");
+    var extra = sourceLinks(fc.extra_bronnen);
+    return '<p class="fact-line">' + scoreBadge(fc, false) + "</p>" +
+      (fc.onderwerp || fc.spreker ? '<p class="meta">' + esc([fc.onderwerp, fc.spreker].filter(Boolean).join(" · ")) + "</p>" : "") +
+      (fc.conclusie ? '<section class="card"><p class="kicker">Conclusie</p><div class="prose">' + esc(fc.conclusie) + "</div></section>" : "") +
+      (fc.framing ? '<section class="card"><p class="kicker">Framing</p><div class="prose">' + esc(fc.framing) + "</div></section>" : "") +
+      claims +
+      (extra ? '<section class="card"><p class="kicker">Extra bronnen</p><p class="meta">' + extra + "</p></section>" : "");
+  }
+
   function paintDetail(item) {
     var title = item.title || "Zonder titel";
     $("title").textContent = title;
@@ -320,8 +402,10 @@
     return media + preview + err + warn + sug + recipeHtml(item.recipe) +
       '<section class="card stack"><p class="meta">' + esc([item.author, formatWhen(item)].filter(Boolean).join(" · ")) + "</p>" +
       (href ? '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Originele link</a>' : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
+      factResultHtml(item) +
+      '<div class="btn-row"><button type="button" class="btn" data-act="runfact">' + (factBusy(item) ? "Bezig…" : "Fact-check") + "</button>" +
+      '<button type="button" class="btn-ghost" data-act="fact">Prompt kopiëren</button></div>' +
       '<div class="btn-row"><button type="button" class="btn-ghost" data-act="fav" data-id="' + esc(item.id) + '">' + (item.favorite ? "★ Favoriet" : "☆ Maak favoriet") + "</button>" +
-      '<button type="button" class="btn-ghost" data-act="fact">Factcheck</button>' +
       (item.status === "failed" || item.status === "ready" ? '<button type="button" class="btn-ghost" data-act="retry">Opnieuw bewaren</button>' : "") +
       "</div></section>" +
       '<section class="card stack"><p class="kicker">Map</p>' + categoryPicker(item) + "</section>" +
@@ -428,7 +512,30 @@
     }
   }
 
+  var factTimer = null;
+  function stopFactPoll() {
+    if (factTimer) clearTimeout(factTimer);
+    factTimer = null;
+  }
+  function armFactPoll() {
+    stopFactPoll();
+    var r = route();
+    if (state.demo || r.name !== "item" || !r.id) return;
+    if (!factBusy(state.detail)) return;
+    var id = r.id;
+    var rest = r.rest;
+    factTimer = setTimeout(function () {
+      factTimer = null;
+      ensureDetail(id, true).then(function () {
+        var now = route();
+        if (now.name !== "item" || now.id !== id || now.rest !== rest) return;
+        render();
+      }, function () { armFactPoll(); });
+    }, 10000);
+  }
+
   function render() {
+    stopFactPoll();
     var r = route();
     state.demo = demoOn() && !configured() ? true : demoOn() && r.name === "instellingen" ? state.demo : demoOn();
     if (!configured() && !demoOn() && r.name !== "instellingen") {
@@ -449,13 +556,17 @@
     else if (r.name === "instellingen") html += paintSettings();
     else if (r.name === "meer") html += paintMore();
     else if (r.name === "item") {
-      html += '<p class="empty">Laden…</p>';
-      main.innerHTML = html;
+      var page = r.rest === "factcheck" ? "factcheck" : "detail";
+      if (!(state.detail && state.detail.id === r.id && state.detail._full)) {
+        main.innerHTML = '<p class="empty">Laden…</p>';
+      }
       ensureDetail(r.id).then(function (item) {
-        if (route().id !== r.id) return;
+        var now = route();
+        if (now.name !== "item" || now.id !== r.id || (now.rest === "factcheck") !== (page === "factcheck")) return;
         renderShell("item");
-        main.innerHTML = paintDetail(item);
+        main.innerHTML = page === "factcheck" ? paintFactcheck(item) : paintDetail(item);
         hydrateMedia();
+        armFactPoll();
       }, function (err) {
         main.innerHTML = '<p class="banner bad">' + esc(err.message || "Laden mislukt") + "</p>";
       });
@@ -467,14 +578,14 @@
     hydrateMedia();
   }
 
-  function ensureDetail(id) {
+  function ensureDetail(id, fresh) {
     if (state.demo) {
       var demo = findItem(id);
       if (!demo) return Promise.reject(new Error("Knipsel niet gevonden."));
       state.detail = demo;
       return Promise.resolve(demo);
     }
-    if (state.detail && state.detail.id === id && state.detail._full) return Promise.resolve(state.detail);
+    if (!fresh && state.detail && state.detail.id === id && state.detail._full) return Promise.resolve(state.detail);
     return api("GET", "/api/items/" + encodeURIComponent(id)).then(function (data) {
       data.item._full = true;
       state.detail = data.item;
@@ -713,6 +824,17 @@
     else if (act === "cat") setCategory(t.getAttribute("data-id"));
     else if (act === "deltag") removeTag(t.getAttribute("data-tag"));
     else if (act === "fact") { state.factOpen = !state.factOpen; render(); }
+    else if (act === "runfact") {
+      if (state.demo) { toast("Voorbeeld: er gaat niets naar de factcheck."); return; }
+      var factId = route().id;
+      api("POST", "/api/items/" + encodeURIComponent(factId) + "/factcheck").then(function (res) {
+        res.item._full = true;
+        upsert(res.item);
+        toast("Factcheck gestart");
+        render();
+      }, function (err) { toast(err.message || "Factcheck mislukt"); });
+    }
+    else if (act === "checkedfilter") { state.onlyChecked = !state.onlyChecked; render(); }
     else if (act === "copyfact") copyFact();
     else if (act === "sharefact") shareFact();
     else if (act === "retry") retry();
