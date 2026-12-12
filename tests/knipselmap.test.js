@@ -11,6 +11,7 @@ var { spawn } = require("child_process");
 
 var ROOT = path.join(__dirname, "..");
 var logic = require(path.join(ROOT, "archief/logic.js"));
+var model = require(path.join(ROOT, "knipselmap-api/lib/model"));
 var CHAT = [
   "[23-04-2024, 18:41:22] Mike: https://x.com/someone/status/123?s=20",
   "",
@@ -89,6 +90,27 @@ function logicTests() {
   var vast = { category: "oekraine", categoryLocked: true, title: "Het elektriciteitsverbruik is al 10 jaar hetzelfde", suggestion: { id: "oekraine" } };
   assert.strictEqual(logic.applyAutoCategory(vast), false);
   assert.strictEqual(vast.category, "oekraine");
+  var filed = {
+    id: "11111111-2222-3333-4444-555555555555",
+    url: "https://www.linkedin.com/posts/stroom",
+    status: "failed",
+    error: "Download mislukt",
+    category: "",
+    title: "Het elektriciteitsverbruik is al 10 jaar hetzelfde"
+  };
+  model.mergeUser(filed, { category: "klimaat" });
+  assert.strictEqual(filed.status, "ready");
+  assert.strictEqual(filed.categoryLocked, true);
+  assert.strictEqual(filed.error, "");
+  assert.strictEqual(filed.previousError, "Download mislukt");
+  assert.strictEqual(model.claimJobs([filed], 1, Date.now()).length, 0);
+  model.mergeWorker(filed, { fromWorker: true, status: "failed", error: "te laat" });
+  assert.strictEqual(filed.status, "ready", "een laat worker-antwoord zet een gekozen map niet terug op mislukt");
+  filed.status = "queued";
+  model.mergeWorker(filed, { fromWorker: true, status: "ready", title: "Stroom", text: "De tekst is nu binnen." });
+  assert.strictEqual(filed.status, "ready");
+  assert.strictEqual(filed.previousError, "");
+  assert.strictEqual(filed.text, "De tekst is nu binnen.");
   assert.strictEqual(logic.suggestCategory("Oekraïne en een verkiezing in de tweede kamer en het kabinet en de regering").id, "oekraine");
   assert.strictEqual(logic.suggestCategory("een verkiezing in de tweede kamer").id, "politiek");
   assert.strictEqual(logic.suggestCategory("een experiment bij NASA over natuurkunde").id, "wetenschap");
@@ -139,7 +161,7 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v9"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v10"') > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 

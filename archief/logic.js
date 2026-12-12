@@ -421,6 +421,17 @@
     return changed;
   }
 
+  /* Een mislukte download die Mike zelf in een map zet, telt niet meer als mislukt. */
+  function settleFiledFailure(item) {
+    if (!item || item.status !== "failed") return false;
+    if (!item.categoryLocked || !item.category) return false;
+    item.previousError = String(item.error || item.previousError || "").slice(0, 1000);
+    item.error = "";
+    item.status = "ready";
+    item.lockedAt = "";
+    return true;
+  }
+
   function orderCategories(savedIds) {
     var saved = Array.isArray(savedIds) ? savedIds : [];
     var byId = {};
@@ -792,6 +803,7 @@
     unzipChatText: unzipChatText,
     suggestCategory: suggestCategory,
     applyAutoCategory: applyAutoCategory,
+    settleFiledFailure: settleFiledFailure,
     orderCategories: orderCategories,
     normalizeTags: normalizeTags,
     haystack: haystack,
