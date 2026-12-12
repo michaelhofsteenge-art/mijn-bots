@@ -15,6 +15,7 @@
     loading: false,
     demo: false,
     factOpen: false,
+    menu: false,
     onlyChecked: false,
     importText: "",
     importInfo: "",
@@ -272,7 +273,7 @@
         '<span class="count">' + n + (n === 1 ? " knipsel" : " knipsels") + "</span></button>";
     }).join("");
     var loose = state.items.filter(function (it) { return !it.category; }).length;
-    return '<p class="folder-hint">Houd een tegel even vast en sleep hem om de volgorde te wijzigen.</p>' +
+    return '<p class="folder-hint">Houd vast en sleep om te ordenen.</p>' +
       '<div class="grid" id="folderGrid">' + tiles + "</div>" +
       (loose ? '<button type="button" class="btn-ghost" data-act="nav" data-go="#/inbox">' + loose + " nog te sorteren</button>" : "");
   }
@@ -301,14 +302,13 @@
   }
 
   function categoryPicker(item) {
-    return '<div class="grid">' + orderedCategories().map(function (cat) {
-      var suggest = item.suggestion && item.suggestion.id === cat.id && item.category !== cat.id;
-      var on = item.category === cat.id;
-      return '<button type="button" class="tile' + (suggest ? " suggest" : "") + '" data-act="cat" data-id="' + esc(cat.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-        '<span class="emoji" aria-hidden="true">' + cat.emoji + "</span>" +
-        '<span class="name">' + esc(cat.name) + (on ? " ✓" : "") + "</span>" +
-        '<span class="count">' + (suggest ? "Voorstel" : esc(cat.blurb)) + "</span></button>";
-    }).join("") + "</div>";
+    var current = item.category || "";
+    var options = '<option value="">Geen map</option>' + orderedCategories().map(function (cat) {
+      var suggest = item.suggestion && item.suggestion.id === cat.id && current !== cat.id;
+      return '<option value="' + esc(cat.id) + '"' + (current === cat.id ? " selected" : "") + ">" +
+        cat.emoji + " " + esc(cat.name) + (suggest ? " (voorstel)" : "") + "</option>";
+    }).join("");
+    return '<label class="field">Verplaats naar andere map<select id="moveFolder">' + options + "</select></label>";
   }
 
   function recipeHtml(recipe) {
@@ -441,12 +441,17 @@
       '<section class="card stack"><p class="meta">' + esc([item.author, formatWhen(item)].filter(Boolean).join(" · ")) + "</p>" +
       (href ? "" : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
       factResultHtml(item) +
-      '<div class="btn-row"><button type="button" class="btn" data-act="runfact">' + (factBusy(item) ? "Bezig…" : "Fact-check") + "</button>" +
-      '<button type="button" class="btn-ghost" data-act="fact">Prompt kopiëren</button></div>' +
-      '<div class="btn-row"><button type="button" class="btn-ghost" data-act="fav" data-id="' + esc(item.id) + '">' + (item.favorite ? "★ Favoriet" : "☆ Maak favoriet") + "</button>" +
-      (item.status === "failed" || item.status === "ready" ? '<button type="button" class="btn-ghost" data-act="retry">Opnieuw bewaren</button>' : "") +
-      "</div></section>" +
-      '<section class="card stack"><p class="kicker">Map</p>' + categoryPicker(item) + "</section>" +
+      '<div class="action-bar"><button type="button" class="btn" data-act="runfact">' + (factBusy(item) ? "Bezig…" : "Fact-check") + "</button>" +
+      '<button type="button" class="more-btn" data-act="menu" aria-expanded="' + (state.menu ? "true" : "false") + '" aria-label="Meer acties">⋯</button></div>' +
+      (state.menu ? '<div class="menu" id="itemMenu">' +
+        '<button type="button" data-act="fav" data-id="' + esc(item.id) + '">' + (item.favorite ? "★ Uit favorieten" : "☆ Favoriet") + "</button>" +
+        '<button type="button" data-act="fact">Prompt kopiëren</button>' +
+        '<button type="button" data-act="sharefact">Deel…</button>' +
+        (item.status === "failed" || item.status === "ready" ? '<button type="button" data-act="retry">Opnieuw bewaren</button>' : "") +
+        '<button type="button" data-act="del" class="danger">Verwijder</button>' +
+        "</div>" : "") +
+      categoryPicker(item) +
+      "</section>" +
       '<form class="card stack" id="editForm">' +
       '<label class="field">Titel<input type="text" name="title" maxlength="300" value="' + esc(item.title || "") + '"></label>' +
       '<label class="field">Samenvatting<textarea name="summary" maxlength="2000">' + esc(item.summary || "") + "</textarea></label>" +
@@ -456,8 +461,7 @@
       '<button class="btn" type="submit">Bewaar wijzigingen</button></form>' +
       (item.text ? '<section class="card"><p class="kicker">Tekst</p><div class="prose">' + esc(item.text) + "</div></section>" : "") +
       (item.transcript ? '<section class="card"><p class="kicker">Transcript</p><div class="prose">' + esc(item.transcript) + "</div></section>" : "") +
-      claims + fact +
-      '<button type="button" class="btn-danger" data-act="del">Verwijder van de server</button>';
+      claims + fact;
   }
 
   function videoSrc(item) {
@@ -701,13 +705,13 @@
     var r = route();
     if (state.demo) {
       if (state.detail) { state.detail.category = id; render(); }
-      toast("Map gekozen in het voorbeeld");
+      toast("Verplaatst naar " + (L.categoryById(id) ? L.categoryById(id).name : "geen map"));
       return;
     }
     api("PATCH", "/api/items/" + encodeURIComponent(r.id), { category: id }).then(function (res) {
       res.item._full = true;
       upsert(res.item);
-      toast("Staat in " + (L.categoryById(id) ? L.categoryById(id).name : "de map"));
+      toast("Verplaatst naar " + (L.categoryById(id) ? L.categoryById(id).name : "geen map"));
       render();
     }, function (err) { toast(err.message || "Opslaan mislukt"); });
   }
@@ -965,7 +969,7 @@
     if (!t || !main.contains(t)) return;
     var act = t.getAttribute("data-act");
     if (act === "open") go("#/item/" + encodeURIComponent(t.getAttribute("data-id")));
-    else if (act === "fav") { e.preventDefault(); toggleFav(t.getAttribute("data-id") || route().id); }
+    else if (act === "fav") { e.preventDefault(); state.menu = false; toggleFav(t.getAttribute("data-id") || route().id); }
     else if (act === "platform") { state.platform = t.getAttribute("data-id") || ""; render(); }
     else if (act === "favfilter") { state.onlyFav = !state.onlyFav; render(); }
     else if (act === "map") {
@@ -975,7 +979,8 @@
     else if (act === "nav") go(t.getAttribute("data-go"));
     else if (act === "cat") setCategory(t.getAttribute("data-id"));
     else if (act === "deltag") removeTag(t.getAttribute("data-tag"));
-    else if (act === "fact") { state.factOpen = !state.factOpen; render(); }
+    else if (act === "menu") { state.menu = !state.menu; render(); }
+    else if (act === "fact") { state.menu = false; state.factOpen = !state.factOpen; render(); }
     else if (act === "runfact") {
       if (state.demo) { toast("Voorbeeld: er gaat niets naar de factcheck."); return; }
       var factId = route().id;
@@ -988,9 +993,9 @@
     }
     else if (act === "checkedfilter") { state.onlyChecked = !state.onlyChecked; render(); }
     else if (act === "copyfact") copyFact();
-    else if (act === "sharefact") shareFact();
-    else if (act === "retry") retry();
-    else if (act === "del") removeItem();
+    else if (act === "sharefact") { state.menu = false; shareFact(); }
+    else if (act === "retry") { state.menu = false; retry(); }
+    else if (act === "del") { state.menu = false; removeItem(); }
     else if (act === "demo") {
       if (demoOn() && !configured()) { setDemo(false); render(); return; }
       if (demoOn()) { setDemo(false); refresh(); return; }
@@ -1022,6 +1027,7 @@
     }
   });
   main.addEventListener("change", function (e) {
+    if (e.target.id === "moveFolder") setCategory(e.target.value);
     if (e.target.id === "importFile") handleImportFile(e.target.files && e.target.files[0]);
     if (e.target.id === "importGo") return;
   });
@@ -1080,6 +1086,7 @@
 
   window.addEventListener("hashchange", function () {
     state.factOpen = false;
+    state.menu = false;
     var koppel = consumeKoppel();
     if (koppel === "ok") { startApp(); return; }
     render();
