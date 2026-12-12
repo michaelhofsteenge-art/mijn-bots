@@ -25,7 +25,9 @@
     folderAuto: { "israel-gaza": true },
     importText: "",
     importInfo: "",
-    media: {}
+    media: {},
+    loadError: "",
+    loaded: false
   };
   var toastTimer = null;
 
@@ -52,9 +54,19 @@
     var s = {};
     try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; }
     catch (e) { s = {}; }
-    var api = String(s.api || "").trim();
-    if (!api || /knipselmap-api\.vercel\.app/i.test(api)) api = String(CFG.API_URL || "").trim();
-    return { api: api.replace(/\/$/, ""), key: String(s.key || ""), mediaBase: s.mediaBase || "" };
+    var api = L.resolveApiUrl(CFG.API_URL);
+    var saved = String(s.api || "").trim().replace(/\/$/, "");
+    if (saved && saved !== api) {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          api: api,
+          key: String(s.key || ""),
+          mediaBase: s.mediaBase || ""
+        }));
+        localStorage.removeItem("knipselmap-cache");
+      } catch (e) {}
+    }
+    return { api: api, key: String(s.key || ""), mediaBase: s.mediaBase || "" };
   }
   function saveSettings(next) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
@@ -129,26 +141,40 @@
     if (state.demo) {
       state.items = L.demoItems();
       state.loading = false;
+      state.loadError = "";
+      state.loaded = true;
       return Promise.resolve(state.items);
     }
-    if (!configured()) return Promise.resolve([]);
+    if (!configured()) {
+      state.items = [];
+      state.loaded = false;
+      state.loadError = "Kan je Mac mini niet bereiken. Staat Tailscale aan?";
+      return Promise.reject(new Error(state.loadError));
+    }
     state.loading = true;
     return api("GET", "/api/items").then(function (data) {
       state.items = data.items || [];
       state.loading = false;
+      state.loadError = "";
+      state.loaded = true;
       noteFresh(state.items);
       try { localStorage.setItem("knipselmap-cache", JSON.stringify(state.items)); } catch (e) {}
       return state.items;
     }, function (err) {
       state.loading = false;
+      var message = (err && err.message) || "Kan je Mac mini niet bereiken. Staat Tailscale aan?";
       try {
         var cached = JSON.parse(localStorage.getItem("knipselmap-cache") || "[]");
         if (Array.isArray(cached) && cached.length) {
           state.items = cached;
-          toast("Offline — laatste archief op dit toestel");
+          state.loaded = true;
+          state.loadError = "Offline — laatste archief op dit toestel.";
           return state.items;
         }
       } catch (e) {}
+      state.items = [];
+      state.loaded = false;
+      state.loadError = message;
       throw err;
     });
   }
@@ -383,9 +409,16 @@
     var on = !!(state.folderAuto && state.folderAuto[id]);
     $("title").textContent = cat.name;
     $("sub").textContent = cat.blurb;
+    var body = items.length
+      ? '<div class="list">' + items.map(function (it) { return rowHtml(it); }).join("") + "</div>"
+      : (state.loadError ? "" : '<p class="empty">Nog niets in ' + esc(cat.name) + ".</p>");
     return '<label class="auto-fact"><input type="checkbox" id="autoFact" data-id="' + esc(id) + '"' + (on ? " checked" : "") + "> Automatisch fact-checken</label>" +
       '<p class="meta">Fact-checks: ' + prog.done + "/" + prog.total + " klaar</p>" +
-      chipRow() + (items.length ? '<div class="list">' + items.map(function (it) { return rowHtml(it); }).join("") + "</div>" : '<p class="empty">Nog niets in ' + esc(cat.name) + ".</p>");
+      chipRow() + body;
+  }
+  function loadBanner() {
+    if (!state.loadError) return "";
+    return '<p class="banner bad">' + esc(state.loadError) + "</p>";
   }
   function factProgress(id) {
     var rows = state.items.filter(function (it) { return it.category === id && it.status === "ready"; });
@@ -825,6 +858,7 @@
     } else {
       html += chipRow() + paintInbox();
     }
+    if (state.loadError) html = loadBanner() + html;
     main.innerHTML = html + rowMenuHtml() + confirmHtml();
     hydrateMedia();
     placeRowMenu();
@@ -1376,12 +1410,21 @@
     state.confirmId = null;
     var koppel = consumeKoppel();
     if (koppel === "ok") { startApp(); return; }
+    if (!state.demo && state.loadError) { startApp(); return; }
     render();
   });
 
   if ("serviceWorker" in navigator) {
+    var swReload = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReload) return;
+      swReload = true;
+      location.reload();
+    });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        if (reg && reg.update) reg.update();
+      }).catch(function () {});
     });
   }
 
