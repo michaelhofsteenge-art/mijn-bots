@@ -62,6 +62,16 @@ De server mag aan blijven.
 
 `POST /api/items/bulk` met `{ "updates": [ { "id": "…", "category": "recepten", "tags": ["pasta"] } ] }` wijzigt alleen die rijen.
 
+## Mappen Oekraïne en Wetenschap
+
+Nieuwe knipsels met die trefwoorden komen vanzelf in **Oorlog Oekraïne** of **Wetenschap**, als ze nog geen map hebben of in Politiek of Overig staan. Klimaat, Gezondheid en de andere specifieke mappen blijven staan.
+
+Bestaande knipsels eenmalig meenemen (de server mag aan blijven):
+
+```bash
+node knipselmap-server/scripts/recategorize.js
+```
+
 ## Factcheck
 
 `POST /api/items/<id>/factcheck` zet het knipsel in een eigen wachtrij. De server praat met de samenvat-app op `SAMENVAT_URL` (standaard `http://127.0.0.1:8765`): `POST /api/check`, daarna pollen tot `klaar` of `fout`. Eén factcheck tegelijk. Bij weinig tekst en een video gaat de link mee, anders titel, beschrijving, notitie, tekst en transcript. Opnieuw tikken mag.

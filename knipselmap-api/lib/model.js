@@ -105,6 +105,7 @@ function touch(item) {
 function applyHeuristic(item) {
   const blob = [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
   item.suggestion = logic.suggestCategory(blob);
+  logic.applyAutoCategory(item);
 }
 
 function createItem(input) {
@@ -175,6 +176,7 @@ function mergeWorker(item, body) {
     item.error = body.status === "failed" ? clip(body.error, 1000) : "";
     if (body.status !== "processing") item.lockedAt = "";
   }
+  logic.applyAutoCategory(item);
   touch(item);
 }
 

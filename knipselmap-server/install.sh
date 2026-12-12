@@ -26,7 +26,7 @@ fi
 echo "Installeren naar $APP (node: $NODE)"
 mkdir -p "$APP/knipselmap-server/scripts" "$APP/knipselmap-api/lib" "$DEST/data" "$DEST/logs"
 cp "$SRC/server.js" "$SRC/db.js" "$SRC/factcheck.js" "$APP/knipselmap-server/"
-cp "$SRC/scripts/restore-snapshot.js" "$APP/knipselmap-server/scripts/"
+cp "$SRC/scripts/restore-snapshot.js" "$SRC/scripts/recategorize.js" "$APP/knipselmap-server/scripts/"
 cp "$REPO/knipselmap-api/lib/"*.js "$APP/knipselmap-api/lib/"
 
 if [ ! -f "$DEST/.env" ]; then

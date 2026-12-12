@@ -22,6 +22,8 @@
     { id: "spiritualiteit", name: "Spiritualiteit & zingeving", emoji: "🕯️", blurb: "Spiritualiteit, zingeving en meditatie" },
     { id: "zelfontwikkeling", name: "Zelfontwikkeling", emoji: "💪", blurb: "Mindset en persoonlijke groei" },
     { id: "reizen", name: "Reizen", emoji: "✈️", blurb: "Reizen en vakanties" },
+    { id: "oekraine", name: "Oorlog Oekraïne", emoji: "🇺🇦", blurb: "De oorlog in Oekraïne" },
+    { id: "wetenschap", name: "Wetenschap", emoji: "🔬", blurb: "Wetenschap, onderzoek en publicaties" },
     { id: "overig", name: "Overig", emoji: "📎", blurb: "Al het andere dat je wilt bewaren" }
   ];
 
@@ -72,6 +74,8 @@
     { id: "spiritualiteit", weight: 3, words: ["spiritualiteit", "zingeving", "meditatie", "meditation", "mindfulness", "spiritueel"] },
     { id: "zelfontwikkeling", weight: 3, words: ["zelfontwikkeling", "mindset", "persoonlijke groei", "self-improvement", "zelfhulp"] },
     { id: "reizen", weight: 3, words: ["reizen", "reis", "vakantie", "travel", "backpacken"] },
+    { id: "oekraine", weight: 3, words: ["oekraïne", "oekraine", "ukraine", "oekraïens", "oekraiens", "ukrainian", "zelensky", "zelenskyy", "poetin", "putin", "kyiv", "kiev", "donbas", "donbass", "krim", "crimea", "rusland-oekraïne", "rusland-oekraine", "russia-ukraine", "mariupol", "marioepol", "bakhmut", "charkiv", "kharkiv", "cherson", "kherson"] },
+    { id: "wetenschap", weight: 3, words: ["wetenschap", "science", "onderzoek", "studie", "study", "peer review", "wetenschapper", "scientist", "universiteit", "university", "journal", "nature", "publicatie", "publication", "experiment", "natuurkunde", "biologie", "biology", "physics", "nasa", "ruimte"] },
     { id: "humor", weight: 2, loose: true, words: ["humor", "grappig", "hahaha", "haha", "meme", "satire", "moppen"] },
     { id: "politiek", weight: 1, words: ["verkiezing", "verkiezingen", "tweede kamer", "kabinet", "parlement", "regering", "politiek", "politieke", "stemhokje", "coalitie"] }
   ];
@@ -330,9 +334,17 @@
     return false;
   }
 
+  /* Specifieker dan Wetenschap en Politiek. Een treffer hier wint van die twee,
+     ook als Wetenschap meer trefwoorden heeft (klimaat, gezondheid, Oekraïne, …). */
+  var SPECIFIC = {
+    recepten: 1, klimaat: 1, "israel-gaza": 1, immigratie: 1, mindtricks: 1,
+    gezondheid: 1, beleggen: 1, "ai-tech": 1, spiritualiteit: 1,
+    zelfontwikkeling: 1, reizen: 1, oekraine: 1
+  };
+
   function suggestCategory(text) {
     var hay = String(text || "").toLowerCase();
-    var best = null;
+    var rows = [];
     RULES.forEach(function (rule) {
       var hits = 0;
       var found = [];
@@ -342,8 +354,20 @@
         hits++;
         if (found.length < 3) found.push(word);
       });
-      var score = hits * (rule.weight || 1);
-      if (hits && (!best || score > best.score)) best = { id: rule.id, hits: hits, score: score, found: found };
+      if (!hits) return;
+      rows.push({ id: rule.id, hits: hits, score: hits * (rule.weight || 1), found: found });
+    });
+    var specificHit = false;
+    var scienceHit = false;
+    rows.forEach(function (row) {
+      if (SPECIFIC[row.id]) specificHit = true;
+      if (row.id === "wetenschap") scienceHit = true;
+    });
+    var best = null;
+    rows.forEach(function (row) {
+      if (row.id === "wetenschap" && specificHit) return;
+      if (row.id === "politiek" && (specificHit || scienceHit)) return;
+      if (!best || row.score > best.score) best = row;
     });
     if (!best) return null;
     var confidence = Math.round(Math.min(0.92, 0.4 + best.hits * 0.18) * 100) / 100;
@@ -352,6 +376,51 @@
       confidence: confidence,
       reason: "Gevonden woorden: " + best.found.join(", ")
     };
+  }
+
+  function itemBlob(item) {
+    item = item || {};
+    return [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
+  }
+
+  /* Lege map, Politiek of Overig. Een specifiekere map die Mike zelf koos blijft. */
+  function applyAutoCategory(item) {
+    var sug = suggestCategory(itemBlob(item));
+    if (!sug || (sug.id !== "oekraine" && sug.id !== "wetenschap")) return false;
+    var changed = false;
+    var cur = item.suggestion && item.suggestion.id;
+    if (!cur || cur === "politiek" || cur === "overig" || cur === sug.id) {
+      if (cur !== sug.id) {
+        item.suggestion = sug;
+        changed = true;
+      }
+    }
+    var cat = item.category || "";
+    if (!cat || cat === "politiek" || cat === "overig") {
+      if (item.category !== sug.id) {
+        item.category = sug.id;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function orderCategories(savedIds) {
+    var saved = Array.isArray(savedIds) ? savedIds : [];
+    var byId = {};
+    CATEGORIES.forEach(function (cat) { byId[cat.id] = cat; });
+    var out = [];
+    var seen = {};
+    saved.forEach(function (id) {
+      if (byId[id] && !seen[id]) {
+        out.push(byId[id]);
+        seen[id] = true;
+      }
+    });
+    CATEGORIES.forEach(function (cat) {
+      if (!seen[cat.id]) out.push(cat);
+    });
+    return out;
   }
 
   function normalizeTags(tags) {
@@ -706,6 +775,8 @@
     isZip: isZip,
     unzipChatText: unzipChatText,
     suggestCategory: suggestCategory,
+    applyAutoCategory: applyAutoCategory,
+    orderCategories: orderCategories,
     normalizeTags: normalizeTags,
     haystack: haystack,
     buildFactcheckPrompt: buildFactcheckPrompt,

@@ -175,6 +175,21 @@
       '<button type="button" class="chip" data-act="checkedfilter" aria-pressed="' + (state.onlyChecked ? "true" : "false") + '">Gefactcheckt</button></div>';
   }
 
+  function originalHref(item) {
+    return safeHref(item && item.url);
+  }
+  function playLink(href, inner, label) {
+    if (!href) return inner;
+    return '<a class="media-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(label || "Open het origineel") + '">' +
+      inner + '<span class="play" aria-hidden="true"></span></a>';
+  }
+  function setHeading(text, href) {
+    var el = $("title");
+    if (href) {
+      el.innerHTML = '<a class="title-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + "</a>";
+    } else el.textContent = text;
+  }
+
   function rowHtml(it) {
     var title = it.title || it.url || "Zonder titel";
     var snippet = it.previewDescription || it.summary || "";
@@ -186,15 +201,20 @@
       bits.push("voorstel: " + L.categoryById(it.suggestion.id).name);
     }
     if (it.status && it.status !== "ready") bits.push(L.statusLabel(it.status));
+    var href = originalHref(it);
     var icon = it.hasThumb
-      ? '<img class="thumb" alt="" data-media="' + esc(it.id) + '" data-kind="thumb" data-rev="' + esc(it.rev || 1) + '">'
+      ? playLink(href, '<img class="thumb" alt="" data-media="' + esc(it.id) + '" data-kind="thumb" data-rev="' + esc(it.rev || 1) + '">', "Open het origineel")
       : '<span class="mark" aria-hidden="true">' + esc(L.platformEmoji(it.platform)) + "</span>";
+    var titleLink = (!it.hasThumb && href)
+      ? '<a class="row-title title-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + "</a>"
+      : "";
     return '<div class="row">' + icon +
+      '<div class="row-main">' + titleLink +
       '<button type="button" class="row-text" data-act="open" data-id="' + esc(it.id) + '">' +
-      '<span class="row-title">' + esc(title) + "</span>" +
+      (titleLink ? "" : '<span class="row-title">' + esc(title) + "</span>") +
       (snippet ? '<span class="row-snippet">' + esc(snippet) + "</span>" : "") +
       '<span class="meta">' + esc(bits.join(" · ")) + "</span>" +
-      scoreBadge(it.factcheck, true) + "</button>" +
+      scoreBadge(it.factcheck, true) + "</button></div>" +
       '<button type="button" class="star" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
       (it.favorite ? "★" : "☆") + "</button>" +
       '<span class="chev" aria-hidden="true">›</span></div>';
@@ -229,8 +249,22 @@
     return body;
   }
 
+  var FOLDER_ORDER_KEY = "knipselmap-folder-order";
+  function savedFolderIds() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(FOLDER_ORDER_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+  function saveFolderOrder(ids) {
+    try { localStorage.setItem(FOLDER_ORDER_KEY, JSON.stringify(ids)); } catch (e) {}
+  }
+  function orderedCategories() {
+    return L.orderCategories(savedFolderIds());
+  }
+
   function paintFolders() {
-    var tiles = L.CATEGORIES.map(function (cat) {
+    var tiles = orderedCategories().map(function (cat) {
       var n = state.items.filter(function (it) { return it.category === cat.id; }).length;
       return '<button type="button" class="tile" data-act="map" data-id="' + esc(cat.id) + '">' +
         '<span class="emoji" aria-hidden="true">' + cat.emoji + '</span>' +
@@ -238,7 +272,8 @@
         '<span class="count">' + n + (n === 1 ? " knipsel" : " knipsels") + "</span></button>";
     }).join("");
     var loose = state.items.filter(function (it) { return !it.category; }).length;
-    return '<div class="grid">' + tiles + "</div>" +
+    return '<p class="folder-hint">Houd een tegel even vast en sleep hem om de volgorde te wijzigen.</p>' +
+      '<div class="grid" id="folderGrid">' + tiles + "</div>" +
       (loose ? '<button type="button" class="btn-ghost" data-act="nav" data-go="#/inbox">' + loose + " nog te sorteren</button>" : "");
   }
 
@@ -266,7 +301,7 @@
   }
 
   function categoryPicker(item) {
-    return '<div class="grid">' + L.CATEGORIES.map(function (cat) {
+    return '<div class="grid">' + orderedCategories().map(function (cat) {
       var suggest = item.suggestion && item.suggestion.id === cat.id && item.category !== cat.id;
       var on = item.category === cat.id;
       return '<button type="button" class="tile' + (suggest ? " suggest" : "") + '" data-act="cat" data-id="' + esc(cat.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
@@ -361,12 +396,15 @@
 
   function paintDetail(item) {
     var title = item.title || "Zonder titel";
-    $("title").textContent = title;
+    var href = originalHref(item);
+    var hasPicture = !!(item.hasImage || item.hasThumb);
+    setHeading(title, hasPicture ? "" : href);
     $("sub").textContent = L.platformLabel(item.platform) + " · " + L.statusLabel(item.status);
     var media = "";
-    if (item.hasImage || item.hasThumb) {
+    if (hasPicture) {
       var kind = item.hasImage ? "image" : "thumb";
-      media = '<div class="hero-media"><img alt="" data-media="' + esc(item.id) + '" data-kind="' + kind + '" data-rev="' + esc(item.rev || 1) + '"></div>';
+      var img = '<img alt="" data-media="' + esc(item.id) + '" data-kind="' + kind + '" data-rev="' + esc(item.rev || 1) + '">';
+      media = '<div class="hero-media">' + playLink(href, img, "Open het origineel") + "</div>";
     }
     var video = videoSrc(item);
     if (video) media += '<div class="hero-media"><video controls playsinline preload="metadata" src="' + esc(video) + '"></video></div>';
@@ -401,7 +439,7 @@
       : "";
     return media + preview + err + warn + sug + recipeHtml(item.recipe) +
       '<section class="card stack"><p class="meta">' + esc([item.author, formatWhen(item)].filter(Boolean).join(" · ")) + "</p>" +
-      (href ? '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Originele link</a>' : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
+      (href ? "" : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
       factResultHtml(item) +
       '<div class="btn-row"><button type="button" class="btn" data-act="runfact">' + (factBusy(item) ? "Bezig…" : "Fact-check") + "</button>" +
       '<button type="button" class="btn-ghost" data-act="fact">Prompt kopiëren</button></div>' +
@@ -811,6 +849,117 @@
     step();
   }
 
+  var tileDrag = { timer: null, pointerId: null, lifted: false, suppress: false, tile: null, float: null, x: 0, y: 0, ox: 0, oy: 0 };
+  function clearDragTimer() {
+    if (tileDrag.timer) clearTimeout(tileDrag.timer);
+    tileDrag.timer = null;
+  }
+  function removeTileFloat() {
+    if (tileDrag.float && tileDrag.float.parentNode) tileDrag.float.parentNode.removeChild(tileDrag.float);
+    tileDrag.float = null;
+    if (tileDrag.tile) tileDrag.tile.classList.remove("is-placeholder");
+    document.documentElement.classList.remove("tile-drag");
+  }
+  function finishDrag(commit) {
+    clearDragTimer();
+    if (commit && tileDrag.lifted) {
+      var grid = document.getElementById("folderGrid");
+      if (grid) {
+        var ids = [];
+        var nodes = grid.querySelectorAll(".tile");
+        for (var i = 0; i < nodes.length; i++) ids.push(nodes[i].getAttribute("data-id"));
+        saveFolderOrder(ids);
+      }
+      tileDrag.suppress = true;
+    }
+    removeTileFloat();
+    tileDrag.lifted = false;
+    tileDrag.tile = null;
+    tileDrag.pointerId = null;
+  }
+  function liftTile(tile, event) {
+    if (tileDrag.pointerId == null || tileDrag.lifted) return;
+    var rect = tile.getBoundingClientRect();
+    tileDrag.lifted = true;
+    tileDrag.tile = tile;
+    tileDrag.ox = event.clientX - rect.left;
+    tileDrag.oy = event.clientY - rect.top;
+    tile.classList.add("is-placeholder");
+    var float = tile.cloneNode(true);
+    float.removeAttribute("data-act");
+    float.classList.add("tile-float");
+    float.style.width = rect.width + "px";
+    float.style.height = rect.height + "px";
+    float.style.left = rect.left + "px";
+    float.style.top = rect.top + "px";
+    document.body.appendChild(float);
+    tileDrag.float = float;
+    document.documentElement.classList.add("tile-drag");
+    try { tile.setPointerCapture(event.pointerId); } catch (err) {}
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (err2) {}
+  }
+  function shiftTile(clientX, clientY) {
+    var grid = document.getElementById("folderGrid");
+    if (!grid || !tileDrag.tile) return;
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll(".tile"));
+    var from = tiles.indexOf(tileDrag.tile);
+    var best = from;
+    var bestDist = Infinity;
+    for (var i = 0; i < tiles.length; i++) {
+      var r = tiles[i].getBoundingClientRect();
+      var cx = r.left + r.width / 2;
+      var cy = r.top + r.height / 2;
+      var d = (cx - clientX) * (cx - clientX) + (cy - clientY) * (cy - clientY);
+      if (d < bestDist) { bestDist = d; best = i; }
+    }
+    if (from < 0 || best === from) return;
+    var ref = tiles[best];
+    if (best > from) grid.insertBefore(tileDrag.tile, ref.nextSibling);
+    else grid.insertBefore(tileDrag.tile, ref);
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (e.button != null && e.button !== 0) return;
+    var tile = e.target.closest && e.target.closest("#folderGrid .tile");
+    if (!tile) return;
+    tileDrag.pointerId = e.pointerId;
+    tileDrag.x = e.clientX;
+    tileDrag.y = e.clientY;
+    tileDrag.tile = tile;
+    tileDrag.lifted = false;
+    clearDragTimer();
+    tileDrag.timer = setTimeout(function () { liftTile(tile, e); }, 500);
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== tileDrag.pointerId) return;
+    var dx = e.clientX - tileDrag.x;
+    var dy = e.clientY - tileDrag.y;
+    if (!tileDrag.lifted) {
+      if (dx * dx + dy * dy > 100) finishDrag(false);
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (tileDrag.float) {
+      tileDrag.float.style.left = (e.clientX - tileDrag.ox) + "px";
+      tileDrag.float.style.top = (e.clientY - tileDrag.oy) + "px";
+    }
+    shiftTile(e.clientX, e.clientY);
+  }, { passive: false });
+  function endTilePointer(e) {
+    if (e.pointerId !== tileDrag.pointerId) return;
+    finishDrag(tileDrag.lifted);
+  }
+  document.addEventListener("pointerup", endTilePointer);
+  document.addEventListener("pointercancel", endTilePointer);
+  document.addEventListener("contextmenu", function (e) {
+    if (tileDrag.lifted || tileDrag.timer) e.preventDefault();
+  });
+  document.addEventListener("touchmove", function (e) {
+    if (tileDrag.lifted) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("selectstart", function (e) {
+    if (tileDrag.lifted) e.preventDefault();
+  });
+
   main.addEventListener("click", function (e) {
     var t = e.target.closest("[data-act]");
     if (!t || !main.contains(t)) return;
@@ -819,7 +968,10 @@
     else if (act === "fav") { e.preventDefault(); toggleFav(t.getAttribute("data-id") || route().id); }
     else if (act === "platform") { state.platform = t.getAttribute("data-id") || ""; render(); }
     else if (act === "favfilter") { state.onlyFav = !state.onlyFav; render(); }
-    else if (act === "map") go("#/map/" + encodeURIComponent(t.getAttribute("data-id")));
+    else if (act === "map") {
+      if (tileDrag.suppress) { tileDrag.suppress = false; return; }
+      go("#/map/" + encodeURIComponent(t.getAttribute("data-id")));
+    }
     else if (act === "nav") go(t.getAttribute("data-go"));
     else if (act === "cat") setCategory(t.getAttribute("data-id"));
     else if (act === "deltag") removeTag(t.getAttribute("data-tag"));

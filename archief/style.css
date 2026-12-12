@@ -184,7 +184,8 @@ html[data-theme="dark"] .chip[aria-pressed="true"] { color: #1E1B4B; }
   object-fit: cover;
   background: color-mix(in srgb, var(--accent) 10%, var(--card));
 }
-.row-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.row-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.row-text { width: 100%; min-width: 0; display: grid; gap: 2px; text-align: left; border: 0; background: transparent; padding: 0; }
 .row-title {
   font-weight: 700;
   font-size: 16px;
@@ -231,6 +232,59 @@ html[data-theme="dark"] .chip[aria-pressed="true"] { color: #1E1B4B; }
 .tile .name { font-weight: 750; font-size: 15px; line-height: 1.2; }
 .tile .count { color: var(--muted); font-size: 13px; font-weight: 650; }
 .tile.suggest { outline: 2px solid var(--accent); }
+.tile {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+.folder-hint { margin: 0; color: var(--muted); font-size: 13px; }
+html.tile-drag, html.tile-drag body { overflow: hidden; touch-action: none; }
+html.tile-drag .tile { touch-action: none; }
+.tile.is-placeholder { opacity: 0.35; }
+.tile-float {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  transform: scale(1.05);
+  box-shadow: 0 16px 40px rgba(28, 25, 23, 0.28);
+  pointer-events: none;
+}
+a.media-link {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+.row > a.media-link { flex: none; width: 64px; height: 64px; }
+.play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.play::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent #fff;
+}
+.hero-media .play { width: 52px; height: 52px; }
+.hero-media .play::before { border-width: 10px 0 10px 16px; margin-left: 4px; }
+.title-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.topbar .title-link { color: inherit; }
 
 .hero-media, .hero-media img, .hero-media video {
   width: 100%;
