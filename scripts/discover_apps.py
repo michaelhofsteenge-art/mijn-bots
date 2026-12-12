@@ -4,6 +4,7 @@
 Een map telt als app als ze index.html heeft én een manifest
 (manifest.webmanifest, manifest.json of site.webmanifest).
 De map apps/ is het overzicht zelf en wordt overgeslagen.
+De repo-root (de lege startpagina) is geen tegel en komt niet terug.
 Mappen die op '.' beginnen, en updates/, tests/, node_modules/ ook.
 
 Draai vanuit de repo-root of waar dan ook:
@@ -388,6 +389,10 @@ def discover_repo_apps(root: Path, dates: dict[str, str]) -> list[dict]:
         if meta.get("hidden") is True or meta.get("launcher") is True:
             continue
         rel = directory.relative_to(root)
+        # De startpagina in de root is leeg. Niet opnieuw als tegel opnemen,
+        # ook al liggen daar nog index.html en een manifest.
+        if rel == Path("."):
+            continue
         manifest = load_manifest(directory)
         html = html_of(directory)
         name = clean_text(
@@ -621,13 +626,21 @@ def sort_apps(apps: list[dict]) -> list[dict]:
     return sorted(apps, key=key)
 
 
+def is_home_tile(app: dict) -> bool:
+    """De lege startpagina hoort niet in het overzicht, uit geen enkele bron."""
+    url = str(app.get("url") or "").rstrip("/")
+    href = str(app.get("href") or "")
+    return app.get("id") == "mijn-bots" or href == "../" or url == PAGES_BASE
+
+
 def build(root: Path | None = None) -> dict:
     root = root or repo_root()
     dates = previous_dates(root)
-    apps = discover_repo_apps(root, dates)
+    apps = [app for app in discover_repo_apps(root, dates) if not is_home_tile(app)]
     taken_ids = {app["id"] for app in apps}
     taken_urls = {app["url"] for app in apps}
     apps.extend(discover_external(root, dates, taken_ids, taken_urls))
+    apps = [app for app in apps if not is_home_tile(app)]
     return {"baseUrl": PAGES_BASE + "/", "apps": sort_apps(apps)}
 
 

@@ -185,12 +185,14 @@
     apps.forEach(function (app) { map[app.id] = app; });
     var out = [];
     var seen = {};
+    var kept = [];
     saved.forEach(function (id) {
-      if (map[id] && !seen[id]) {
-        out.push(map[id]);
-        seen[id] = true;
-      }
+      if (!map[id] || seen[id]) return;
+      out.push(map[id]);
+      seen[id] = true;
+      kept.push(id);
     });
+    if (apps.length && kept.length !== saved.length) writeJson(ORDER_KEY, kept);
     apps.forEach(function (app) {
       if (!seen[app.id]) out.push(app);
     });

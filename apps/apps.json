@@ -64,21 +64,6 @@
       "order": 100
     },
     {
-      "id": "mijn-bots",
-      "name": "Mijn Bots",
-      "description": "Keuzescherm voor Akties, Onderzoek en Energieprijs",
-      "category": "Bots",
-      "emoji": "🤖",
-      "icon": "../icons/icon-192.png",
-      "href": "../",
-      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/",
-      "color": "#4F46E5",
-      "colorEnd": "#322C92",
-      "addedAt": "2026-09-28",
-      "source": "repo",
-      "order": 100
-    },
-    {
       "id": "energieprijs",
       "name": "Energieprijs",
       "description": "Actuele dynamische stroomprijs in Nederland, in euro per kWh",

@@ -27,6 +27,7 @@ jobs:
       - name: Ontdek apps
         # Geen link-check. Regels in extra-apps.json blijven staan,
         # ook als het adres alleen via Tailscale bereikbaar is.
+        # De repo-root (lege startpagina) wordt niet als tegel toegevoegd.
         run: python3 scripts/discover_apps.py
 
       - name: Commit apps.json als die veranderd is

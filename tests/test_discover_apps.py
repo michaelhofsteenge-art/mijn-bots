@@ -59,6 +59,20 @@ class FixtureTests(unittest.TestCase):
         self.assertNotIn("los", ids)
         self.assertNotIn("verborgen", ids)
         self.assertNotIn("apps", ids)
+        self.manifest(".", "Mijn Bots", "Lege startpagina", "#4F46E5")
+        write(
+            self.root / "apps" / "extra-apps.json",
+            json.dumps({"apps": [{
+                "id": "mijn-bots",
+                "name": "Mijn Bots",
+                "url": "https://michaelhofsteenge-art.github.io/mijn-bots/",
+                "href": "../",
+            }]}),
+        )
+        home = discover.build(self.root)["apps"]
+        self.assertNotIn("mijn-bots", [app["id"] for app in home])
+        self.assertFalse(any(app["href"] == "../" for app in home))
+        self.assertIn("notities", [app["id"] for app in home])
         note = next(app for app in data["apps"] if app["id"] == "notities")
         self.assertEqual(note["name"], "Notities")
         self.assertEqual(note["href"], "../notities/")
@@ -138,11 +152,13 @@ class RealRepoTests(unittest.TestCase):
         data = discover.build(ROOT)
         by_id = {app["id"]: app for app in data["apps"]}
         for app_id in (
-            "mijn-bots", "acties", "onderzoek", "energieprijs", "archief",
+            "acties", "onderzoek", "energieprijs", "archief",
             "samenvat", "gespreksverslag", "print", "brozus", "fidesofie", "stichtse-broederschap",
         ):
             self.assertIn(app_id, by_id)
-        self.assertEqual(len(by_id), 11)
+        self.assertNotIn("mijn-bots", by_id)
+        self.assertFalse(any(app["href"] == "../" or app["url"].rstrip("/") == "https://michaelhofsteenge-art.github.io/mijn-bots" for app in data["apps"]))
+        self.assertEqual(len(by_id), 10)
         self.assertEqual(by_id["archief"]["name"], "Knipselmap")
         self.assertTrue(by_id["archief"]["url"].endswith("/archief/"))
         self.assertEqual(by_id["samenvat"]["hint"], "🔒 via Tailscale")
@@ -159,15 +175,12 @@ class RealRepoTests(unittest.TestCase):
         self.assertEqual(by_id["acties"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/acties/")
         self.assertEqual(by_id["onderzoek"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/onderzoek/")
         self.assertEqual(by_id["energieprijs"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/energieprijs/")
-        self.assertEqual(by_id["mijn-bots"]["url"], "https://michaelhofsteenge-art.github.io/mijn-bots/")
-        self.assertEqual(by_id["mijn-bots"]["href"], "../")
         self.assertEqual(by_id["acties"]["href"], "../acties/")
         self.assertTrue(by_id["acties"]["name"])
         self.assertTrue(by_id["onderzoek"]["description"])
         self.assertEqual(by_id["onderzoek"]["category"], "Onderzoek")
         self.assertEqual(by_id["acties"]["category"], "Werk")
         self.assertEqual(by_id["energieprijs"]["category"], "Persoonlijk")
-        self.assertEqual(by_id["mijn-bots"]["category"], "Bots")
         self.assertEqual(by_id["energieprijs"]["emoji"], "⚡")
         for app in data["apps"]:
             if app["source"] != "repo":
