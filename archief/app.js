@@ -150,7 +150,7 @@
 
   function inboxCount() {
     return state.items.filter(function (it) {
-      return !it.category || it.status === "queued" || it.status === "processing" || it.status === "failed";
+      return !it.category || it.status === "queued" || it.status === "processing" || (it.status === "failed" && !it.category);
     }).length;
   }
 
@@ -232,7 +232,7 @@
 
   function paintInbox() {
     var items = filtered(state.items);
-    var failed = items.filter(function (it) { return it.status === "failed"; });
+    var failed = items.filter(function (it) { return it.status === "failed" && !it.category; });
     var busy = items.filter(function (it) { return it.status === "queued" || it.status === "processing"; });
     var todo = items.filter(function (it) { return it.status === "ready" && !it.category; });
     var rest = items.filter(function (it) {
@@ -417,6 +417,8 @@
     }
     var warn = (item.warnings || []).map(function (w) { return '<p class="banner warn">' + esc(w) + "</p>"; }).join("");
     var err = item.error ? '<p class="banner bad">' + esc(item.error) + "</p>" : "";
+    var linkOnly = !item.error && item.previousError && item.status === "ready"
+      ? '<p class="meta">Alleen de link is bewaard</p>' : "";
     var href = safeHref(item.url);
     var tags = (item.tags || []).map(function (tag) {
       return '<span class="tag">' + esc(tag) + '<button type="button" data-act="deltag" data-tag="' + esc(tag) + '" aria-label="Label weghalen">×</button></span>';
@@ -435,7 +437,7 @@
     var preview = item.previewDescription
       ? '<section class="card"><p class="kicker">Beschrijving</p><div class="prose">' + esc(item.previewDescription) + "</div></section>"
       : "";
-    return media + preview + err + warn + sug + recipeHtml(item.recipe) +
+    return media + preview + err + linkOnly + warn + sug + recipeHtml(item.recipe) +
       '<section class="card stack"><p class="meta">' + esc([item.author, formatWhen(item)].filter(Boolean).join(" · ")) + "</p>" +
       (href ? "" : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
       factResultHtml(item) +
@@ -499,7 +501,7 @@
 
   function paintMore() {
     var fav = state.items.filter(function (it) { return it.favorite; }).length;
-    var bad = state.items.filter(function (it) { return it.status === "failed"; }).length;
+    var bad = state.items.filter(function (it) { return it.status === "failed" && !it.category; }).length;
     return '<div class="list">' +
       '<button type="button" class="row" data-act="nav" data-go="#/favorieten"><span class="mark">★</span><span class="row-text"><span class="row-title">Favorieten</span><span class="meta">' + fav + "</span></span><span class=\"chev\">›</span></button>" +
       '<button type="button" class="row" data-act="nav" data-go="#/importeren"><span class="mark">💬</span><span class="row-text"><span class="row-title">WhatsApp importeren</span><span class="meta">Eenmalig, uit een chat-export</span></span><span class="chev">›</span></button>' +
@@ -747,8 +749,16 @@
     state.rowMenu = null;
     if (state.demo) {
       var demo = findItem(target);
-      if (demo) demo.category = id;
-      if (state.detail && state.detail.id === target) state.detail.category = id;
+      if (demo) {
+        demo.category = id;
+        demo.categoryLocked = true;
+        if (id) L.settleFiledFailure(demo);
+      }
+      if (state.detail && state.detail.id === target) {
+        state.detail.category = id;
+        state.detail.categoryLocked = true;
+        if (id) L.settleFiledFailure(state.detail);
+      }
       toast("Verplaatst naar " + name);
       render();
       return;

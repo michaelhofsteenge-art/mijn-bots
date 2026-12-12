@@ -27,17 +27,21 @@ function loadEnv(file) {
 
 async function recategorize(store) {
   let moved = 0;
+  let settled = 0;
   await store.update((items) => {
     items.forEach((item) => {
-      if (!logic.applyAutoCategory(item)) return;
+      const categorized = logic.applyAutoCategory(item);
+      const filed = logic.settleFiledFailure(item);
+      if (!categorized && !filed) return;
       item.updatedAt = new Date().toISOString();
       item.rev = (item.rev || 0) + 1;
       item.haystack = logic.haystack(item);
       moved += 1;
+      if (filed) settled += 1;
     });
-    return moved;
+    return { moved: moved, settled: settled };
   });
-  return moved;
+  return { moved: moved, settled: settled };
 }
 
 async function main() {
@@ -46,8 +50,8 @@ async function main() {
     ? path.resolve(process.env.KNIPSELMAP_DATA.replace(/^\$HOME/, os.homedir()))
     : path.join(os.homedir(), "Knipselmap", "data");
   const store = openStore(dataDir);
-  const n = await recategorize(store);
-  console.log(n + " knipsels bijgewerkt in " + dataDir);
+  const result = await recategorize(store);
+  console.log(result.moved + " knipsels bijgewerkt, waarvan " + result.settled + " mislukte links als bewaard gezet, in " + dataDir);
 }
 
 if (require.main === module) {

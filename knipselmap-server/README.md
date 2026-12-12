@@ -66,7 +66,7 @@ De server mag aan blijven.
 
 Nieuwe knipsels met die trefwoorden komen vanzelf in **Oorlog Oekraïne** of **Wetenschap**, als ze nog geen map hebben of in Politiek of Overig staan. Klimaat, Gezondheid en de andere specifieke mappen blijven staan.
 
-Bestaande knipsels eenmalig meenemen (de server mag aan blijven). Een map die je zelf kiest blijft staan (`categoryLocked`). Verkeerde automatische mappen Oekraïne of Wetenschap worden leeggemaakt als de tekst niet meer matcht.
+Bestaande knipsels eenmalig meenemen (de server mag aan blijven). Een map die je zelf kiest blijft staan (`categoryLocked`). Verkeerde automatische mappen Oekraïne of Wetenschap worden leeggemaakt als de tekst niet meer matcht. Een mislukte download die al in een zelf gekozen map staat, telt daarna als bewaard: alleen de link, niet meer onder Mislukt.
 
 ```bash
 bash knipselmap-server/install.sh

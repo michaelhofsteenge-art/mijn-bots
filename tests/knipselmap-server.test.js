@@ -74,13 +74,26 @@ async function main() {
     status: "ready",
     text: "netcongestie en de energietransitie"
   });
+  await catStore.upsertItem({
+    id: "11111111-2222-3333-4444-777777777777",
+    url: "https://www.linkedin.com/posts/stroom",
+    title: "Het elektriciteitsverbruik is al 10 jaar hetzelfde",
+    category: "klimaat",
+    categoryLocked: true,
+    status: "failed",
+    error: "Download mislukt"
+  });
   var moved = await recategorize(catStore);
-  assert.strictEqual(moved, 1);
+  assert.strictEqual(moved.moved, 2);
+  assert.strictEqual(moved.settled, 1);
   var after = await catStore.readDb();
   var byId = {};
   after.items.forEach(function (item) { byId[item.id] = item; });
   assert.strictEqual(byId["11111111-2222-3333-4444-555555555555"].category, "oekraine");
   assert.strictEqual(byId["11111111-2222-3333-4444-666666666666"].category, "klimaat");
+  assert.strictEqual(byId["11111111-2222-3333-4444-777777777777"].status, "ready");
+  assert.strictEqual(byId["11111111-2222-3333-4444-777777777777"].previousError, "Download mislukt");
+  assert.strictEqual(byId["11111111-2222-3333-4444-777777777777"].error, "");
 
   var dir = fs.mkdtempSync(path.join(os.tmpdir(), "knipselmap-server-"));
   var store = openStore(dir);

@@ -172,9 +172,17 @@ function mergeWorker(item, body) {
   if (body.note && !item.note) item.note = clip(body.note, 4000).trim();
   if (body.tags && !(item.tags || []).length) item.tags = logic.normalizeTags(body.tags);
   if (body.status === "ready" || body.status === "failed" || body.status === "queued") {
-    item.status = body.status;
-    item.error = body.status === "failed" ? clip(body.error, 1000) : "";
-    if (body.status !== "processing") item.lockedAt = "";
+    if (body.status === "failed" && item.categoryLocked && item.category) {
+      item.previousError = clip(body.error || item.error || item.previousError, 1000);
+      item.error = "";
+      item.status = "ready";
+      item.lockedAt = "";
+    } else {
+      item.status = body.status;
+      item.error = body.status === "failed" ? clip(body.error, 1000) : "";
+      if (body.status === "ready") item.previousError = "";
+      if (body.status !== "processing") item.lockedAt = "";
+    }
   }
   logic.applyAutoCategory(item);
   touch(item);
@@ -193,6 +201,7 @@ function mergeUser(item, body) {
     if (id && !logic.categoryById(id)) throw httpError(400, "Onbekende map.");
     item.category = id;
     item.categoryLocked = true;
+    if (id) logic.settleFiledFailure(item);
   }
   if (Object.prototype.hasOwnProperty.call(body, "favorite")) item.favorite = !!body.favorite;
   touch(item);
@@ -225,6 +234,7 @@ function summarize(item) {
     hasThumb: !!item.thumbPath,
     hasImage: !!item.imagePath,
     error: item.error || "",
+    previousError: item.previousError || "",
     warnings: item.warnings || [],
     textPreview: text.slice(0, 400),
     transcriptPreview: transcript.slice(0, 280),
