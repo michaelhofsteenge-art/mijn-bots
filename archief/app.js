@@ -468,11 +468,11 @@
     if (fc.status === "running") return '<span class="score bezig">bezig</span>';
     if (fc.status === "error") return '<span class="score onjuist">fout</span>';
     if (fc.status !== "done") return "";
-    var tone = factTone(fc.totaal);
+    var tone = factTone(L.dutchVerdict(fc.totaal));
     if (fc.score == null) {
       return '<span class="score onbekend">' + (compact ? "onbekend" : "Niet goed te controleren") + "</span>";
     }
-    var label = compact ? (fc.score + "%") : (fc.score + "% " + (fc.totaal || tone));
+    var label = compact ? (fc.score + "%") : (fc.score + "% " + L.dutchVerdict(fc.totaal));
     return '<span class="score ' + tone + '">' + esc(label) + "</span>";
   }
   function factResultHtml(item) {
@@ -511,11 +511,11 @@
     if (fc.status === "error") return '<p class="banner bad">' + esc(fc.error || "Factcheck mislukt.") + "</p>";
     if (fc.status !== "done") return '<p class="empty">Nog geen factcheck.</p>';
     var claims = (fc.claims || []).map(function (c) {
-      var tone = factTone(c && c.oordeel);
+      var tone = factTone(L.dutchVerdict(c && c.oordeel));
       var links = sourceLinks(c && c.bronnen);
       return '<article class="card claim">' +
         '<p class="meta"><span class="verdict ' + tone + '" aria-hidden="true">' + verdictIcon(c && c.oordeel) + "</span> " +
-        esc((c && c.oordeel) || "onbekend") + (c && c.tijd ? " · " + esc(c.tijd) : "") + "</p>" +
+        esc(L.dutchVerdict(c && c.oordeel)) + (c && c.tijd ? " · " + esc(c.tijd) : "") + "</p>" +
         '<p class="row-title">' + esc((c && c.bewering) || "") + "</p>" +
         (c && c.uitleg ? '<p class="prose">' + esc(c.uitleg) + "</p>" : "") +
         (links ? '<p class="meta">' + links + "</p>" : "") +
@@ -525,7 +525,7 @@
     return '<p class="fact-line">' + scoreBadge(fc, false) + "</p>" +
       (fc.onderwerp || fc.spreker ? '<p class="meta">' + esc([fc.onderwerp, fc.spreker].filter(Boolean).join(" · ")) + "</p>" : "") +
       (fc.conclusie ? '<section class="card"><p class="kicker">Conclusie</p><div class="prose">' + esc(fc.conclusie) + "</div></section>" : "") +
-      (fc.framing ? '<section class="card"><p class="kicker">Framing</p><div class="prose">' + esc(fc.framing) + "</div></section>" : "") +
+      (fc.framing ? '<section class="card"><p class="kicker">Kadering</p><div class="prose">' + esc(fc.framing) + "</div></section>" : "") +
       claims +
       (extra ? '<section class="card"><p class="kicker">Extra bronnen</p><p class="meta">' + extra + "</p></section>" : "");
   }
@@ -579,7 +579,7 @@
       '<section class="card stack"><p class="meta">' + esc([item.author, formatWhen(item)].filter(Boolean).join(" · ")) + "</p>" +
       (href ? "" : '<p class="banner bad">Geen bruikbare link bewaard.</p>') +
       factResultHtml(item) +
-      '<div class="action-bar"><button type="button" class="btn" data-act="runfact">' + (factBusy(item) ? "Bezig…" : "Fact-check") + "</button>" +
+      '<div class="action-bar"><button type="button" class="btn" data-act="runfact">' + (factBusy(item) ? "Bezig…" : "Factcheck") + "</button>" +
       '<button type="button" class="more-btn" data-act="menu" aria-expanded="' + (state.menu ? "true" : "false") + '" aria-label="Meer acties">⋯</button></div>' +
       (state.menu ? '<div class="menu" id="itemMenu">' +
         '<button type="button" data-act="fav" data-id="' + esc(item.id) + '">' + (item.favorite ? "★ Uit favorieten" : "☆ Favoriet") + "</button>" +

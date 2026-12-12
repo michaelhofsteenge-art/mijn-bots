@@ -92,3 +92,10 @@ Geen extra launchd-taak. `bash knipselmap-server/install.sh` zet de nieuwe serve
 ## Factcheck
 
 `POST /api/items/<id>/factcheck` zet het knipsel in een eigen wachtrij. De server praat met de samenvat-app op `SAMENVAT_URL` (standaard `http://127.0.0.1:8765`): `POST /api/check`, daarna pollen tot `klaar` of `fout`. Eén factcheck tegelijk. Bij weinig tekst en een video gaat de link mee, anders titel, beschrijving, notitie, tekst en transcript. Opnieuw tikken mag.
+
+Het oordeel wordt in het Nederlands gevraagd, ook als het bericht zelf Engels is. Oordelen worden opgeslagen als `klopt`, `deels`, `misleidend`, `onjuist` of `onbekend`. Bestaande checks in een andere taal opnieuw in de wachtrij:
+
+```bash
+node knipselmap-server/scripts/recheck-nondutch.js --dry-run
+node knipselmap-server/scripts/recheck-nondutch.js
+```

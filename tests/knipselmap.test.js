@@ -143,6 +143,27 @@ function logicTests() {
   assert.ok(prompt.indexOf("[P]") >= 0);
   assert.ok(prompt.indexOf("Het net zit vol.") >= 0);
   assert.ok(prompt.indexOf("geen invoerveld") >= 0);
+  assert.ok(prompt.indexOf("Nederlands") >= 0);
+  assert.strictEqual(logic.dutchVerdict("mostly true"), "klopt");
+  assert.strictEqual(logic.dutchVerdict("false"), "onjuist");
+  assert.strictEqual(logic.dutchVerdict("misleading"), "misleidend");
+  assert.strictEqual(logic.dutchVerdict("deels"), "deels");
+  assert.strictEqual(logic.dutchVerdict(""), "onbekend");
+  var factcheck = require(path.join(ROOT, "knipselmap-server/factcheck.js"));
+  assert.strictEqual(factcheck.needsDutchRedo({
+    status: "done",
+    totaal: "klopt",
+    conclusie: "Het klopt grotendeels, want het net zit niet overal vol.",
+    claims: [{ bewering: "Het net zit vol.", oordeel: "deels", uitleg: "Niet in elke wijk." }]
+  }), false);
+  assert.strictEqual(factcheck.needsDutchRedo({
+    status: "done",
+    totaal: "mostly true",
+    conclusie: "The claim is mostly false because the network is not full in every region and this is not true.",
+    claims: [{ bewering: "The grid is full.", oordeel: "false", uitleg: "It is not full everywhere." }]
+  }), true);
+  var ai = fs.readFileSync(path.join(ROOT, "knipselmap-worker/ai.py"), "utf8");
+  assert.ok(ai.indexOf("ALTIJD in het Nederlands") > 0);
 
   assert.strictEqual(logic.parseKoppelHash("#/inbox"), null);
   assert.strictEqual(logic.parseKoppelHash(""), null);
@@ -166,11 +187,11 @@ function logicTests() {
   assert.strictEqual(logic.resolveApiUrl("https://mac-mini-van-michael.tail999b3a.ts.net:8443"), "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   assert.strictEqual(logic.resolveApiUrl(logic.MAC_MINI_API + "/"), logic.MAC_MINI_API);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v15"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v16"') > 0);
   assert.ok(sw.indexOf('endsWith("/sw.js")') > 0);
   assert.ok(sw.indexOf("scopePath") > 0);
   var launcherSw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-  assert.ok(launcherSw.indexOf('VERSION = "v6"') > 0);
+  assert.ok(launcherSw.indexOf('VERSION = "v7"') > 0);
   assert.ok(launcherSw.indexOf('"/archief/"') > 0);
   var archiefPos = launcherSw.indexOf('"/archief/"');
   var respondPos = launcherSw.indexOf("event.respondWith");
