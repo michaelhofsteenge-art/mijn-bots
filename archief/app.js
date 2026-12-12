@@ -48,15 +48,24 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, 2800);
   }
   function settings() {
-    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; }
-    catch (e) { return {}; }
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; }
+    catch (e) { s = {}; }
+    var api = String(s.api || "").trim();
+    if (!api || /knipselmap-api\.vercel\.app/i.test(api)) api = String(CFG.API_URL || "").trim();
+    return { api: api.replace(/\/$/, ""), key: String(s.key || ""), mediaBase: s.mediaBase || "" };
   }
   function saveSettings(next) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
   }
   function configured() {
+    return !!settings().api;
+  }
+  function apiHeaders() {
     var s = settings();
-    return !!(s.api && s.key && String(s.key).length >= 16);
+    var headers = {};
+    if (s.key) headers["X-Knipselmap-Key"] = s.key;
+    return headers;
   }
   function demoOn() {
     try { return localStorage.getItem(DEMO_KEY) === "1"; } catch (e) { return false; }
@@ -94,18 +103,24 @@
   }
 
   function api(method, path, body) {
-    var s = settings();
-    var base = String(s.api || "").replace(/\/$/, "");
-    var opt = { method: method, headers: { "X-Knipselmap-Key": s.key || "" }, cache: "no-store" };
+    var base = settings().api;
+    var opt = { method: method, headers: apiHeaders(), cache: "no-store" };
     if (body != null) {
       opt.headers["Content-Type"] = "application/json";
       opt.body = JSON.stringify(body);
     }
     return fetch(base + path, opt).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
-        if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+        if (!r.ok) {
+          var httpErr = new Error(data.error || ("HTTP " + r.status));
+          httpErr.http = true;
+          throw httpErr;
+        }
         return data;
       });
+    }).catch(function (err) {
+      if (err && err.http) throw err;
+      throw new Error("Kan je Mac mini niet bereiken. Staat Tailscale aan?");
     });
   }
 
@@ -573,7 +588,7 @@
       '<button class="btn" type="submit">Bewaar en verbind</button></form>' +
       '<button type="button" class="btn-ghost" data-act="demo">' + (state.demo ? "Voorbeeld sluiten" : "Bekijk een voorbeeld") + "</button>" +
       '<button type="button" class="btn-danger" data-act="forget">Vergeet de sleutel op dit toestel</button>' +
-      '<p class="banner">De sleutel staat alleen op dit toestel. De site zelf is een pagina; de knipsels komen van de API en zijn zonder sleutel niet te lezen. Thumbnails staan in een afgesloten Blob-store. Grote video’s blijven op de Mac Mini.</p>';
+      '<p class="banner">Op het tailnet opent Knipselmap vanzelf als Tailscale aanstaat. Een bewaarde sleutel blijft meegaan. Grote video’s blijven op de Mac Mini.</p>';
   }
 
   function paintMore() {
@@ -798,10 +813,9 @@
       var rev = img.getAttribute("data-rev") || "1";
       var key = id + ":" + kind + ":" + rev;
       if (state.media[key]) { img.src = state.media[key]; return; }
-      var s = settings();
-      var base = String(s.api || "").replace(/\/$/, "");
+      var base = settings().api;
       fetch(base + "/api/media/" + encodeURIComponent(id) + "?kind=" + encodeURIComponent(kind) + "&v=" + encodeURIComponent(rev), {
-        headers: { "X-Knipselmap-Key": s.key || "" }
+        headers: apiHeaders()
       }).then(function (r) {
         if (!r.ok) throw new Error("geen beeld");
         return r.blob();
