@@ -109,6 +109,16 @@ async function main() {
     assert.strictEqual(pre.headers["access-control-allow-origin"], "https://michaelhofsteenge-art.github.io");
     assert.strictEqual(pre.headers["access-control-allow-private-network"], "true");
 
+    var statusWrites = store.stats().writes;
+    var posted = await request(port, "POST", "/api/status", { newLinks: 0 });
+    assert.strictEqual(posted.status, 200, JSON.stringify(posted.json));
+    assert.strictEqual(posted.json.newLinks, 0);
+    assert.ok(posted.json.lastSyncAt);
+    assert.strictEqual(store.stats().writes, statusWrites, "hartslag schrijft geen knipsels");
+    var status = await request(port, "GET", "/api/status");
+    assert.strictEqual(status.json.newLinks, 0);
+    assert.strictEqual(status.json.lastSyncAt, posted.json.lastSyncAt);
+
     var before = store.stats().writes;
     var empty = await request(port, "GET", "/api/queue");
     assert.strictEqual(empty.status, 200);

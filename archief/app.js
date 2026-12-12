@@ -19,6 +19,9 @@
     rowMenu: null,
     confirmId: null,
     onlyChecked: false,
+    statusInfo: null,
+    fresh: {},
+    sawReady: null,
     importText: "",
     importInfo: "",
     media: {}
@@ -117,6 +120,7 @@
     return api("GET", "/api/items").then(function (data) {
       state.items = data.items || [];
       state.loading = false;
+      noteFresh(state.items);
       try { localStorage.setItem("knipselmap-cache", JSON.stringify(state.items)); } catch (e) {}
       return state.items;
     }, function (err) {
@@ -193,7 +197,7 @@
     } else el.textContent = text;
   }
 
-  function rowHtml(it) {
+  function rowHtml(it, queueIndex) {
     var title = it.title || it.url || "Zonder titel";
     var snippet = it.previewDescription || it.summary || "";
     var bits = [L.platformLabel(it.platform), formatWhen(it)];
@@ -203,7 +207,10 @@
     } else if (it.suggestion && L.categoryById(it.suggestion.id)) {
       bits.push("voorstel: " + L.categoryById(it.suggestion.id).name);
     }
-    if (it.status && it.status !== "ready") bits.push(L.statusLabel(it.status));
+    var pill = "";
+    if (typeof queueIndex === "number") pill = queuePill(it, queueIndex);
+    else if (it.status && it.status !== "ready") bits.push(L.statusLabel(it.status));
+    if (state.fresh && state.fresh[it.id] && it.status === "ready" && !it.category) pill += '<span class="pill nieuw">Nieuw</span>';
     var href = originalHref(it);
     var icon = it.hasThumb
       ? playLink(href, '<img class="thumb" alt="" data-media="' + esc(it.id) + '" data-kind="thumb" data-rev="' + esc(it.rev || 1) + '">', "Open het origineel")
@@ -216,7 +223,7 @@
       '<button type="button" class="row-text" data-act="open" data-id="' + esc(it.id) + '">' +
       (titleLink ? "" : '<span class="row-title">' + esc(title) + "</span>") +
       (snippet ? '<span class="row-snippet">' + esc(snippet) + "</span>" : "") +
-      '<span class="meta">' + esc(bits.join(" · ")) + "</span>" +
+      '<span class="meta">' + esc(bits.join(" · ")) + (pill ? " " + pill : "") + "</span>" +
       scoreBadge(it.factcheck, true) + "</button></div>" +
       '<button type="button" class="star" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
       (it.favorite ? "★" : "☆") + "</button>" +
@@ -227,29 +234,99 @@
   function group(title, items) {
     if (!items.length) return "";
     return '<h2 class="section-title">' + esc(title) + " (" + items.length + ")</h2>" +
-      '<div class="list">' + items.map(rowHtml).join("") + "</div>";
+      '<div class="list">' + items.map(function (it) { return rowHtml(it); }).join("") + "</div>";
+  }
+
+  function queueItems() {
+    return state.items.filter(function (it) {
+      return it.status === "queued" || it.status === "processing";
+    }).sort(function (a, b) {
+      var ap = a.status === "processing" ? 0 : 1;
+      var bp = b.status === "processing" ? 0 : 1;
+      if (ap !== bp) return ap - bp;
+      return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+    });
+  }
+  function queuePill(it, index) {
+    if (it.status === "processing") return '<span class="pill work"><span class="spin" aria-hidden="true"></span>Wordt verwerkt</span>';
+    return '<span class="pill wait">Wacht #' + (index + 1) + "</span>";
+  }
+  function clock(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("nl-NL", {
+      timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit"
+    }).format(d);
+  }
+  function syncLine() {
+    var info = state.statusInfo || {};
+    var sync = clock(info.lastSyncAt) || "nog niet";
+    var line = '<p class="meta sync-line">Laatst opgehaald uit WhatsApp: ' + esc(sync) + "</p>";
+    var worker = clock(info.workerAt);
+    if (worker) line += '<p class="meta sync-line">Worker het laatst actief: ' + esc(worker) + "</p>";
+    return line;
+  }
+  function readFresh() {
+    try {
+      var ids = JSON.parse(localStorage.getItem("knipselmap-fresh") || "[]");
+      var map = {};
+      if (Array.isArray(ids)) ids.forEach(function (id) { map[id] = 1; });
+      return map;
+    } catch (e) { return {}; }
+  }
+  function writeFresh(map) {
+    try { localStorage.setItem("knipselmap-fresh", JSON.stringify(Object.keys(map))); } catch (e) {}
+  }
+  function noteFresh(items) {
+    if (!state.freshReady) {
+      state.fresh = readFresh();
+      state.freshReady = true;
+    }
+    var fresh = state.fresh;
+    if (state.sawReady) {
+      items.forEach(function (it) {
+        if (it.status === "ready" && !it.category && !state.sawReady[it.id]) fresh[it.id] = 1;
+      });
+    }
+    var saw = {};
+    items.forEach(function (it) {
+      if (it.status === "ready" && !it.category) saw[it.id] = 1;
+    });
+    Object.keys(fresh).forEach(function (id) { if (!saw[id]) delete fresh[id]; });
+    state.sawReady = saw;
+    state.fresh = fresh;
+    writeFresh(fresh);
+  }
+  function markOpened(id) {
+    if (!state.fresh || !state.fresh[id]) return;
+    delete state.fresh[id];
+    writeFresh(state.fresh);
   }
 
   function paintInbox() {
     var items = filtered(state.items);
+    var queue = queueItems();
     var failed = items.filter(function (it) { return it.status === "failed" && !it.category; });
-    var busy = items.filter(function (it) { return it.status === "queued" || it.status === "processing"; });
     var todo = items.filter(function (it) { return it.status === "ready" && !it.category; });
     var rest = items.filter(function (it) {
       return it.status !== "failed" && it.status !== "queued" && it.status !== "processing" && it.category;
     });
-    var body = '<form class="card paste" id="pasteForm">' +
+    var queueBlock = queue.length
+      ? '<h2 class="section-title">Wachtrij (' + queue.length + ")</h2>" +
+        '<div class="list">' + queue.map(function (it, i) { return rowHtml(it, i); }).join("") + "</div>"
+      : '<p class="queue-empty">Wachtrij is leeg</p>';
+    var body = queueBlock + syncLine() +
+      group("Mislukt", failed) + group("Te sorteren", todo);
+    if (!state.platform && !state.onlyFav && rest.length) {
+      body += '<p class="banner">De rest staat in de mappen. Hier blijven alleen knipsels zonder map, plus wat nog binnenkomt.</p>';
+    } else body += group("In deze filter", rest);
+    body += '<form class="card paste" id="pasteForm">' +
       '<label class="field">Link plakken<input type="url" name="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…" required></label>' +
       '<label class="field">Notitie, optioneel<input type="text" name="note" maxlength="500" placeholder="Korte eigen notitie"></label>' +
       '<button class="btn" type="submit">Bewaar link</button></form>' +
       '<p class="banner">Of deel een bericht via de Opdracht <strong>Knipselmap</strong> in het deelmenu. De Mac Mini bewaart daarna de inhoud.</p>';
-    if (!items.length) body += '<p class="empty">Nog niets te sorteren. Plak een link, of deel er een vanuit X, Instagram of een andere app.</p>';
-    else {
-      body += group("Mislukt", failed) + group("Bezig", busy) + group("Te sorteren", todo);
-      if (!state.platform && !state.onlyFav && rest.length) {
-        body += '<p class="banner">De rest staat in de mappen. Hier blijven alleen knipsels zonder map, plus wat nog binnenkomt.</p>';
-      } else body += group("In deze filter", rest);
-    }
+    if (!items.length && !queue.length) body += '<p class="empty">Nog niets te sorteren. Plak een link, of deel er een vanuit X, Instagram of een andere app.</p>';
     return body;
   }
 
@@ -617,8 +694,39 @@
     }, 10000);
   }
 
+  var queueTimer = null;
+  function stopQueuePoll() {
+    if (queueTimer) clearTimeout(queueTimer);
+    queueTimer = null;
+  }
+  function armQueuePoll() {
+    stopQueuePoll();
+    var name = route().name;
+    if (name && name !== "inbox") return;
+    if (state.demo || !configured() || document.visibilityState === "hidden") return;
+    if (!queueItems().length) return;
+    queueTimer = setTimeout(function () {
+      queueTimer = null;
+      if (state.rowMenu || state.confirmId || state.menu) { armQueuePoll(); return; }
+      loadItems().then(function () { return loadStatus(); }).then(function () {
+        if (route().name && route().name !== "inbox") return;
+        render();
+      }, function () { armQueuePoll(); });
+    }, 15000);
+  }
+  function loadStatus() {
+    if (state.demo || !configured()) {
+      state.statusInfo = null;
+      return Promise.resolve();
+    }
+    return api("GET", "/api/status").then(function (data) {
+      state.statusInfo = data || {};
+    }, function () {});
+  }
+
   function render() {
     stopFactPoll();
+    stopQueuePoll();
     var r = route();
     state.demo = demoOn() && !configured() ? true : demoOn() && r.name === "instellingen" ? state.demo : demoOn();
     if (!configured() && !demoOn() && r.name !== "instellingen") {
@@ -660,15 +768,18 @@
     main.innerHTML = html + rowMenuHtml() + confirmHtml();
     hydrateMedia();
     placeRowMenu();
+    armQueuePoll();
   }
 
   function ensureDetail(id, fresh) {
     if (state.demo) {
       var demo = findItem(id);
       if (!demo) return Promise.reject(new Error("Knipsel niet gevonden."));
+      markOpened(id);
       state.detail = demo;
       return Promise.resolve(demo);
     }
+    markOpened(id);
     if (!fresh && state.detail && state.detail.id === id && state.detail._full) return Promise.resolve(state.detail);
     return api("GET", "/api/items/" + encodeURIComponent(id)).then(function (data) {
       data.item._full = true;
@@ -705,7 +816,7 @@
   function refresh() {
     var btn = $("refreshBtn");
     btn.classList.add("spin");
-    loadItems().then(function () { render(); }, function (err) { toast(err.message || "Vernieuwen mislukt"); }).then(function () {
+    loadItems().then(function () { return loadStatus(); }).then(function () { render(); }, function (err) { toast(err.message || "Vernieuwen mislukt"); }).then(function () {
       btn.classList.remove("spin");
     });
   }
@@ -1170,7 +1281,7 @@
   function startApp() {
     state.demo = demoOn();
     if (configured() || state.demo) {
-      loadItems().then(function () { render(); }, function (err) {
+      loadItems().then(function () { return loadStatus(); }).then(function () { render(); }, function (err) {
         render();
         toast(err.message || "Laden mislukt");
       });
@@ -1205,6 +1316,10 @@
     state.rowMenu = null;
     state.confirmId = null;
     render();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") armQueuePoll();
   });
 
   if (consumeKoppel() === "bad") render();

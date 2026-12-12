@@ -73,6 +73,16 @@ bash knipselmap-server/install.sh
 node knipselmap-server/scripts/recategorize.js
 ```
 
+## WhatsApp-hartslag
+
+`GET /api/status` en `POST /api/status` (`{ "newLinks": 0 }`) houden bij wanneer de MacBook voor het laatst keek. Het script staat in de repo als `knipselmap-worker/whatsapp-sync.py`. Kopieer dat naar de MacBook:
+
+```bash
+cp knipselmap-worker/whatsapp-sync.py ~/Knipselmap/whatsapp-sync.py
+```
+
+Elke run stuurt een hartslag, ook bij nul nieuwe links.
+
 ## Factcheck
 
 `POST /api/items/<id>/factcheck` zet het knipsel in een eigen wachtrij. De server praat met de samenvat-app op `SAMENVAT_URL` (standaard `http://127.0.0.1:8765`): `POST /api/check`, daarna pollen tot `klaar` of `fout`. Eén factcheck tegelijk. Bij weinig tekst en een video gaat de link mee, anders titel, beschrijving, notitie, tekst en transcript. Opnieuw tikken mag.

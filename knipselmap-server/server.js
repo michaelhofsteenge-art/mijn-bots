@@ -14,6 +14,7 @@ const httpApi = require("../knipselmap-api/lib/http");
 const { createRouter } = require("../knipselmap-api/lib/router");
 const { openStore } = require("./db");
 const { installPresenters, queueFactcheck, startFactcheck } = require("./factcheck");
+const { readStatus, writeStatus, workerAt } = require("./status");
 
 function loadEnv(file) {
   if (!file || !fs.existsSync(file)) return;
@@ -67,6 +68,33 @@ function createServer(storeInstance, options) {
     const query = { slug: slug };
     url.searchParams.forEach((value, key) => { query[key] = value; });
     const method = String(req.method || "GET").toUpperCase();
+    if (slug.length === 1 && slug[0] === "status" && (method === "GET" || method === "POST")) {
+      httpApi.applyCors({ headers: req.headers }, res);
+      try {
+        if (!httpApi.authorized({ headers: req.headers })) {
+          httpApi.sendJson(res, 401, { error: "Onjuiste of ontbrekende sleutel." });
+          return;
+        }
+        if (method === "POST") {
+          const saved = writeStatus(storeInstance.dataDir, {
+            lastSyncAt: body.lastSyncAt,
+            newLinks: body.newLinks
+          });
+          httpApi.sendJson(res, 200, saved);
+          return;
+        }
+        const meta = readStatus(storeInstance.dataDir);
+        const snap = await storeInstance.readDb();
+        httpApi.sendJson(res, 200, {
+          lastSyncAt: meta.lastSyncAt || "",
+          newLinks: meta.newLinks || 0,
+          workerAt: workerAt(snap.items)
+        });
+      } catch (err) {
+        httpApi.sendJson(res, err.status || 500, { error: err.message || "Fout" });
+      }
+      return;
+    }
     if (method === "POST" && slug.length === 3 && slug[0] === "items" && slug[2] === "factcheck") {
       httpApi.applyCors({ headers: req.headers }, res);
       try {
