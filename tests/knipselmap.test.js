@@ -126,7 +126,7 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v7"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v8"') > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 
@@ -371,8 +371,11 @@ async function uiTests() {
         document.body.innerText.indexOf("72% klopt") >= 0 &&
         document.body.innerText.indexOf("warmtepompen") >= 0 &&
         document.body.innerText.indexOf("Originele link") < 0 &&
-        link && link.target === "_blank" && link.getAttribute("href").indexOf("x.com/demo/status/1001") >= 0;
+        link && link.target === "_blank" && link.getAttribute("href").indexOf("x.com/demo/status/1001") >= 0 &&
+        document.querySelector("#moveFolder") &&
+        document.body.innerText.indexOf("Verplaats naar andere map") >= 0;
     });
+    await tap("[data-act=menu]");
     await tap("[data-act=fact]");
     await page.waitForFunction(function () { return (document.getElementById("factText") || {}).value && document.getElementById("factText").value.indexOf("A sterk") >= 0; });
     await tap('a[href="#/item/demo-klimaat/factcheck"]');
@@ -380,6 +383,12 @@ async function uiTests() {
     await tap("[data-tab=inbox]");
     await tap("[data-act=open][data-id=demo-klimaat]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("Fact-check") >= 0; });
+    await page.select("#moveFolder", "klimaat");
+    await page.waitForFunction(function () {
+      var toast = document.getElementById("toast");
+      var sel = document.getElementById("moveFolder");
+      return toast && !toast.hidden && toast.textContent.indexOf("Verplaatst naar Klimaat") >= 0 && sel && sel.value === "klimaat";
+    });
     await tap("[data-tab=mappen]");
     await page.waitForFunction(function () {
       return document.body.innerText.indexOf("Klimaat & energie") >= 0 &&
