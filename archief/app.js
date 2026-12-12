@@ -227,6 +227,7 @@
     else if (it.status && it.status !== "ready") bits.push(L.statusLabel(it.status));
     if (state.fresh && state.fresh[it.id] && it.status === "ready" && !it.category) pill += '<span class="pill nieuw">Nieuw</span>';
     var href = originalHref(it);
+    var badge = scoreBadge(it.factcheck, true);
     var icon = it.hasThumb
       ? playLink(href, '<img class="thumb" alt="" data-media="' + esc(it.id) + '" data-kind="thumb" data-rev="' + esc(it.rev || 1) + '">', "Open het origineel")
       : '<span class="mark" aria-hidden="true">' + esc(L.platformEmoji(it.platform)) + "</span>";
@@ -239,9 +240,9 @@
       (titleLink ? "" : '<span class="row-title">' + esc(title) + "</span>") +
       (snippet ? '<span class="row-snippet">' + esc(snippet) + "</span>" : "") +
       '<span class="meta">' + esc(bits.join(" · ")) + (pill ? " " + pill : "") + "</span>" +
-      scoreBadge(it.factcheck, true) + "</button></div>" +
-      '<button type="button" class="star" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
-      (it.favorite ? "★" : "☆") + "</button>" +
+      "</button></div>" +
+      '<button type="button" class="star' + (badge ? " has-score" : "") + '" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
+      (it.favorite ? "★" : "☆") + badge + "</button>" +
       '<button type="button" class="row-more" data-act="rowmenu" data-id="' + esc(it.id) + '" aria-expanded="' + (state.rowMenu === it.id ? "true" : "false") + '" aria-label="Acties">⋯</button>' +
       '<span class="chev" aria-hidden="true">›</span></div>';
   }

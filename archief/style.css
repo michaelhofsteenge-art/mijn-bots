@@ -247,6 +247,20 @@ html[data-theme="dark"] .chip[aria-pressed="true"] { color: #1E1B4B; }
   background: transparent;
   font-size: 22px;
 }
+.star { position: relative; line-height: 1; padding: 0; overflow: hidden; }
+.star.has-score { font-size: 16px; padding-top: 11px; }
+.star .score {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .row-more { color: var(--muted); font-size: 20px; line-height: 1; padding: 0; }
 .row-popover {
   position: fixed;
