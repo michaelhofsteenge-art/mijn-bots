@@ -28,21 +28,15 @@ Opnieuw: `bash knipselmap-server/install.sh`
 De server blijft op localhost. Tailscale maakt er https van:
 
 ```bash
-tailscale serve --bg --https=8443 http://127.0.0.1:8790
+tailscale serve --bg --https=10000 http://127.0.0.1:8790
 tailscale serve status
 ```
 
-Je krijgt een adres als `https://mac-mini-van-michael.tail999b3a.ts.net:8443`.
+Het adres is `https://mac-mini-van-michael.tail999b3a.ts.net:10000`. `tailscale serve` zet de header `Tailscale-User-Login`. Daarmee is een verzoek van het tailnet geautoriseerd, zonder sleutel in de app. De worker en scripts blijven de sleutel `X-Knipselmap-Key` gebruiken. Zet `TRUST_TAILSCALE=0` in `~/Knipselmap/.env` als alleen die sleutel mag.
 
-## App koppelen
+## App
 
-Op de iPhone, één keer (sleutel URL-gecodeerd, niets na het `#` gaat naar GitHub):
-
-```
-https://michaelhofsteenge-art.github.io/mijn-bots/archief/#/koppel?api=https%3A%2F%2Fmac-mini-van-michael.tail999b3a.ts.net%3A8443&key=JOUW_SLEUTEL
-```
-
-De app accepteert dat https-adres, inclusief de poort. Daarna haalt ze het fragment uit de adresbalk.
+De pagina op GitHub Pages gebruikt dat adres vanzelf. Op het tailnet is geen koppel-sleutel nodig. Een oude koppeling naar `knipselmap-api.vercel.app` wordt genegeerd. Een bewaarde sleutel blijft meegaan.
 
 ## Snapshot terugzetten
 

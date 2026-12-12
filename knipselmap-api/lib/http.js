@@ -32,18 +32,37 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function authorized(req) {
+function trustTailscale() {
+  const raw = process.env.TRUST_TAILSCALE;
+  if (raw == null || String(raw).trim() === "") return true;
+  return !/^(0|false|no|off)$/i.test(String(raw).trim());
+}
+
+function tailscaleLogin(req) {
+  const login = String((req.headers && req.headers["tailscale-user-login"]) || "").replace(/[\r\n]/g, "").trim();
+  if (!login || login.length > 200) return "";
+  return login;
+}
+
+function keyMatches(req) {
   const token = process.env.KNIPSELMAP_TOKEN || "";
-  if (token.length < 16) {
-    const err = new Error("De server mist KNIPSELMAP_TOKEN (minimaal 16 tekens).");
-    err.status = 500;
-    throw err;
-  }
-  const got = String(req.headers["x-knipselmap-key"] || "");
+  if (token.length < 16) return null;
+  const got = String((req.headers && req.headers["x-knipselmap-key"]) || "");
   const a = Buffer.from(got);
   const b = Buffer.from(token);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
   return true;
+}
+
+function authorized(req) {
+  if (trustTailscale() && tailscaleLogin(req)) return true;
+  const matched = keyMatches(req);
+  if (matched == null) {
+    const err = new Error("De server mist KNIPSELMAP_TOKEN (minimaal 16 tekens).");
+    err.status = 500;
+    throw err;
+  }
+  return matched;
 }
 
 function readJson(req) {

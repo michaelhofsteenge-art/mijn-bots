@@ -26,15 +26,17 @@ function listen(server) {
 function request(port, method, urlPath, body, headers) {
   return new Promise(function (resolve, reject) {
     var data = body ? JSON.stringify(body) : null;
+    var hdrs = Object.assign({
+      "x-knipselmap-key": process.env.KNIPSELMAP_TOKEN,
+      origin: "https://michaelhofsteenge-art.github.io"
+    }, headers || {}, data ? { "content-type": "application/json", "content-length": Buffer.byteLength(data) } : {});
+    Object.keys(hdrs).forEach(function (key) { if (hdrs[key] == null) delete hdrs[key]; });
     var req = http.request({
       host: "127.0.0.1",
       port: port,
       method: method,
       path: urlPath,
-      headers: Object.assign({
-        "x-knipselmap-key": process.env.KNIPSELMAP_TOKEN,
-        origin: "https://michaelhofsteenge-art.github.io"
-      }, headers || {}, data ? { "content-type": "application/json", "content-length": Buffer.byteLength(data) } : {})
+      headers: hdrs
     }, function (res) {
       var chunks = [];
       res.on("data", function (c) { chunks.push(c); });
@@ -108,6 +110,40 @@ async function main() {
     assert.strictEqual(pre.status, 204);
     assert.strictEqual(pre.headers["access-control-allow-origin"], "https://michaelhofsteenge-art.github.io");
     assert.strictEqual(pre.headers["access-control-allow-private-network"], "true");
+    assert.ok(String(pre.headers["access-control-allow-headers"]).indexOf("X-Knipselmap-Key") >= 0);
+
+    var openPre = await request(port, "OPTIONS", "/api/items", null, { "x-knipselmap-key": undefined });
+    assert.strictEqual(openPre.status, 204, "preflight vraagt geen sleutel");
+
+    var noKey = await request(port, "GET", "/api/items", null, { "x-knipselmap-key": "" });
+    assert.strictEqual(noKey.status, 401);
+
+    var viaTail = await request(port, "GET", "/api/items", null, {
+      "x-knipselmap-key": "",
+      "tailscale-user-login": "mike@example.com"
+    });
+    assert.strictEqual(viaTail.status, 200, JSON.stringify(viaTail.json));
+    assert.ok(Array.isArray(viaTail.json.items));
+
+    var blankLogin = await request(port, "GET", "/api/items", null, {
+      "x-knipselmap-key": "",
+      "tailscale-user-login": "  "
+    });
+    assert.strictEqual(blankLogin.status, 401);
+
+    var previousTrust = process.env.TRUST_TAILSCALE;
+    process.env.TRUST_TAILSCALE = "0";
+    var trustedOff = await request(port, "GET", "/api/items", null, {
+      "x-knipselmap-key": "",
+      "tailscale-user-login": "mike@example.com"
+    });
+    assert.strictEqual(trustedOff.status, 401);
+    var stillKey = await request(port, "GET", "/api/items", null, {
+      "tailscale-user-login": ""
+    });
+    assert.strictEqual(stillKey.status, 200);
+    if (previousTrust == null) delete process.env.TRUST_TAILSCALE;
+    else process.env.TRUST_TAILSCALE = previousTrust;
 
     var statusWrites = store.stats().writes;
     var posted = await request(port, "POST", "/api/status", { newLinks: 0 });

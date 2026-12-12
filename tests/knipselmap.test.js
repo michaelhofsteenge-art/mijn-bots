@@ -161,7 +161,10 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v11"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v12"') > 0);
+  var cfg = fs.readFileSync(path.join(ROOT, "archief/config.js"), "utf8");
+  assert.ok(cfg.indexOf("https://mac-mini-van-michael.tail999b3a.ts.net:10000") > 0);
+  assert.ok(cfg.indexOf("knipselmap-api.vercel.app") < 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 
