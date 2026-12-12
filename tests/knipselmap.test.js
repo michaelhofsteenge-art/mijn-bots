@@ -161,10 +161,16 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v12"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v13"') > 0);
   var cfg = fs.readFileSync(path.join(ROOT, "archief/config.js"), "utf8");
   assert.ok(cfg.indexOf("https://mac-mini-van-michael.tail999b3a.ts.net:10000") > 0);
   assert.ok(cfg.indexOf("knipselmap-api.vercel.app") < 0);
+  var ui = fs.readFileSync(path.join(ROOT, "archief/app.js"), "utf8");
+  assert.ok(ui.indexOf('class="star\' + (badge ? " has-score" : "")') > 0, "factcheck-badge hoort in de sterknop");
+  assert.ok(ui.indexOf("(it.favorite ? \"★\" : \"☆\") + badge + \"</button>\"") > 0);
+  var css = fs.readFileSync(path.join(ROOT, "archief/style.css"), "utf8");
+  assert.ok(css.indexOf(".star .score") > 0);
+  assert.ok(css.indexOf(".star.has-score") > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 
