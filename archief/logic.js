@@ -550,6 +550,14 @@
     return { ok: true, api: apiUrl, key: key, error: "" };
   }
 
+  var MAC_MINI_API = "https://mac-mini-van-michael.tail999b3a.ts.net:10000";
+
+  function resolveApiUrl(configApi) {
+    var cfg = String(configApi || "").trim().replace(/\/$/, "");
+    if (!cfg || /knipselmap-api\.vercel\.app/i.test(cfg)) return MAC_MINI_API;
+    return cfg;
+  }
+
   function formatStamp(s) {
     var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
     if (!m) return "";
@@ -810,6 +818,8 @@
     buildFactcheckPrompt: buildFactcheckPrompt,
     parseKoppelHash: parseKoppelHash,
     validateSetup: validateSetup,
+    MAC_MINI_API: MAC_MINI_API,
+    resolveApiUrl: resolveApiUrl,
     formatStamp: formatStamp,
     demoItems: demoItems
   };

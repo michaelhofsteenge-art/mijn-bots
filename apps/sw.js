@@ -1,7 +1,7 @@
 // Service worker voor App-overzicht. Scope blijft /apps/, zodat Mijn Bots,
 // Akties, Onderzoek en Energieprijs hun eigen worker houden.
 // Verhoog VERSION na een wijziging aan HTML, CSS, JS of iconen.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL_CACHE = "appoverzicht-shell-" + VERSION;
 const SHELL = [
   "./",
@@ -67,6 +67,9 @@ self.addEventListener("fetch", (event) => {
   // (100.64/10) is voor Chrome een lokaal netwerk; een fetch vanuit deze
   // worker wordt zonder prompt geweigerd en de klik lijkt niets te doen.
   if (url.origin !== self.location.origin) return;
+  // Knipselmap heeft een eigen worker. Dit overzicht mag die bestanden
+  // nooit cachen of zelf serveren, ook niet als de scope later ruimer wordt.
+  if (url.pathname.indexOf("/archief/") !== -1) return;
   const scopePath = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scopePath)) return;
   if (url.pathname.endsWith("/apps.json")) {
