@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T21:30:14+01:00",
+  "generated_at": "2026-12-12T08:07:45+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-12T08:10+01:00",
+          "markdown": "**Actie nodig**\n\nVandaag\n- Belastingdienst (Outlook): bericht lezen in MijnOverheid Berichtenbox (nieuw) [id:belastingdienst-berichtenbox]\n\nDeze week\n- Quinten/YOEP (Gmail Quinten): intake ma 14 dec 09:30 Woerden, ID meenemen [id:yoep-intake-quinten]\n- Autismecoach Annika (Outlook): factuur 0021-2026 betalen [id:autismecoach-factuur-0021]\n- Datumprikker (Outlook): Winter St-Jan 22 dec in agenda [id:datumprikker-winter-stjan-22dec]\n\nWanneer het uitkomt\n- Feenstra (Outlook): cv-onderhoud 14 jan 07:30-10:00 [id:feenstra-cv-onderhoud-14jan]"
+        },
+        {
           "date": "2026-12-11T18:05+01:00",
           "markdown": "**Actie nodig**\n\n- PostNL (Outlook): pakket van Suitable ophalen in pakketautomaat, t/m zo 13 dec [id:postnl-suitable-pakket]\n- Vercel (Outlook): Blob free-tier limiet 100%, store-toegang 30 dagen gepauzeerd; upgraden of gebruik beperken [id:vercel-blob-limiet]"
         },
         {
           "date": "2026-12-11T14:05+01:00",
           "markdown": "**Actie nodig**\n\n**Deze week**\n- PostNL (Outlook): je pakket van Suitable ligt klaar in de pakketautomaat bij de Intratuin, Mostperenlaan 6, Vleuten. Het wordt bewaard tot en met zondag 13 december. De pincode staat in de mail. [id:postnl-suitable-pakketautomaat]\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026 voor het laatste begeleidingsgesprek, €78, gericht aan Michael en Quinten. Betalen vóór 18 december. [id:factuur-autismecoach]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n\n**Voor Quinten**\n- YOEP via Uyên (Gmail Quinten): intakegesprek maandag 14 december om 09:30, YOEP Woerden, Houttuinlaan 4. Geldig legitimatiebewijs meenemen. [id:yoep-quinten-intake-14dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]\n- Vercel (Outlook): het account michael-ccdd heeft 100% van de gratis Blob Advanced Requests gebruikt. Vercel schrijft dat de toegang tot de store 30 dagen wordt gepauzeerd. [id:vercel-blob-limiet]"
-        },
-        {
-          "date": "2026-12-11T08:12+01:00",
-          "markdown": "**Actie nodig**\n\n## Deze week\n- Datumprikker (Outlook): datum geprikt 'Winter St-Jan 22 december' – in agenda zetten [id:datumprikker-winter-stjan] (nieuw)\n- Autismecoach Annika (Outlook): laatste factuur 0021-2026 betalen [id:factuur-autismecoach]"
         }
       ]
     },
