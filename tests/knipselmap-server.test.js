@@ -12,6 +12,7 @@ var ROOT = path.join(__dirname, "..");
 var logic = require(path.join(ROOT, "knipselmap-api/lib/logic"));
 var { openStore } = require(path.join(ROOT, "knipselmap-server/db"));
 var { createServer } = require(path.join(ROOT, "knipselmap-server/server"));
+var { recategorize } = require(path.join(ROOT, "knipselmap-server/scripts/recategorize"));
 
 process.env.KNIPSELMAP_TOKEN = "test-token-1234567890";
 process.env.KNIPSELMAP_ORIGINS = "https://michaelhofsteenge-art.github.io";
@@ -54,6 +55,32 @@ async function main() {
   var setup = logic.validateSetup("https://mac-mini-van-michael.tail999b3a.ts.net:8443/", "test-token-1234567890");
   assert.strictEqual(setup.ok, true);
   assert.strictEqual(setup.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
+
+  var catDir = fs.mkdtempSync(path.join(os.tmpdir(), "knipselmap-cat-"));
+  var catStore = openStore(catDir);
+  await catStore.upsertItem({
+    id: "11111111-2222-3333-4444-555555555555",
+    url: "https://example.com/oekraine-artikel",
+    title: "Poetin en Zelensky",
+    category: "politiek",
+    status: "ready",
+    text: "De oorlog in Oekraïne"
+  });
+  await catStore.upsertItem({
+    id: "11111111-2222-3333-4444-666666666666",
+    url: "https://example.com/warmtepomp",
+    title: "onderzoek naar de warmtepomp",
+    category: "klimaat",
+    status: "ready",
+    text: "netcongestie en de energietransitie"
+  });
+  var moved = await recategorize(catStore);
+  assert.strictEqual(moved, 1);
+  var after = await catStore.readDb();
+  var byId = {};
+  after.items.forEach(function (item) { byId[item.id] = item; });
+  assert.strictEqual(byId["11111111-2222-3333-4444-555555555555"].category, "oekraine");
+  assert.strictEqual(byId["11111111-2222-3333-4444-666666666666"].category, "klimaat");
 
   var dir = fs.mkdtempSync(path.join(os.tmpdir(), "knipselmap-server-"));
   var store = openStore(dir);

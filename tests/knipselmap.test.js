@@ -63,7 +63,6 @@ function logicTests() {
   assert.strictEqual(logic.suggestCategory("hahaha dit is grappig").id, "humor");
   assert.strictEqual(logic.suggestCategory("een optische illusie").id, "mindtricks");
   assert.strictEqual(logic.suggestCategory("het weer vandaag"), null);
-  assert.strictEqual(logic.CATEGORIES.length, 14);
   assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
   assert.strictEqual(logic.categoryById("gezondheid").name, "Gezondheid & corona");
   assert.strictEqual(logic.suggestCategory("een stuk over mrna en vaccinatie").id, "gezondheid");
@@ -72,6 +71,32 @@ function logicTests() {
   assert.strictEqual(logic.suggestCategory("meditatie en zingeving").id, "spiritualiteit");
   assert.strictEqual(logic.suggestCategory("zelfontwikkeling en mindset").id, "zelfontwikkeling");
   assert.strictEqual(logic.suggestCategory("vakantie en reizen").id, "reizen");
+  assert.strictEqual(logic.CATEGORIES.length, 16);
+  assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
+  assert.strictEqual(logic.categoryById("oekraine").name, "Oorlog Oekraïne");
+  assert.strictEqual(logic.categoryById("wetenschap").name, "Wetenschap");
+  assert.strictEqual(logic.suggestCategory("Poetin en Zelensky in Kyiv").id, "oekraine");
+  assert.strictEqual(logic.suggestCategory("Oekraïne en een verkiezing in de tweede kamer en het kabinet en de regering").id, "oekraine");
+  assert.strictEqual(logic.suggestCategory("een verkiezing in de tweede kamer").id, "politiek");
+  assert.strictEqual(logic.suggestCategory("een experiment bij NASA over natuurkunde").id, "wetenschap");
+  assert.strictEqual(logic.suggestCategory("peer review van een vaccin en mrna").id, "gezondheid");
+  assert.strictEqual(logic.suggestCategory("onderzoek naar de warmtepomp en netcongestie").id, "klimaat");
+  var politiek = { category: "politiek", title: "Poetin spreekt over Oekraïne", suggestion: { id: "politiek" } };
+  assert.strictEqual(logic.applyAutoCategory(politiek), true);
+  assert.strictEqual(politiek.category, "oekraine");
+  var klimaat = { category: "klimaat", title: "onderzoek naar de warmtepomp", suggestion: { id: "klimaat" } };
+  assert.strictEqual(logic.applyAutoCategory(klimaat), false);
+  assert.strictEqual(klimaat.category, "klimaat");
+  var leeg = { category: "", title: "NASA en een experiment", suggestion: null };
+  assert.strictEqual(logic.applyAutoCategory(leeg), true);
+  assert.strictEqual(leeg.category, "wetenschap");
+  var gezond = { category: "gezondheid", title: "peer review van een vaccin", suggestion: { id: "gezondheid" } };
+  assert.strictEqual(logic.applyAutoCategory(gezond), false);
+  assert.strictEqual(gezond.category, "gezondheid");
+  var saved = logic.CATEGORIES.map(function (c) { return c.id; }).filter(function (id) { return id !== "oekraine" && id !== "wetenschap"; });
+  var ordered = logic.orderCategories(saved).map(function (c) { return c.id; });
+  assert.strictEqual(ordered[ordered.length - 2], "oekraine");
+  assert.strictEqual(ordered[ordered.length - 1], "wetenschap");
 
   var prompt = logic.buildFactcheckPrompt({
     title: "Netcongestie",
@@ -101,7 +126,7 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v6"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v7"') > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 
@@ -340,7 +365,14 @@ async function uiTests() {
     await tap("[data-act=demo]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("Netcongestie") >= 0; });
     await tap("[data-act=open][data-id=demo-klimaat]");
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Fact-check") >= 0 && document.body.innerText.indexOf("72% klopt") >= 0 && document.body.innerText.indexOf("warmtepompen") >= 0; });
+    await page.waitForFunction(function () {
+      var link = document.querySelector("#title a");
+      return document.body.innerText.indexOf("Fact-check") >= 0 &&
+        document.body.innerText.indexOf("72% klopt") >= 0 &&
+        document.body.innerText.indexOf("warmtepompen") >= 0 &&
+        document.body.innerText.indexOf("Originele link") < 0 &&
+        link && link.target === "_blank" && link.getAttribute("href").indexOf("x.com/demo/status/1001") >= 0;
+    });
     await tap("[data-act=fact]");
     await page.waitForFunction(function () { return (document.getElementById("factText") || {}).value && document.getElementById("factText").value.indexOf("A sterk") >= 0; });
     await tap('a[href="#/item/demo-klimaat/factcheck"]');
@@ -349,7 +381,39 @@ async function uiTests() {
     await tap("[data-act=open][data-id=demo-klimaat]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("Fact-check") >= 0; });
     await tap("[data-tab=mappen]");
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Klimaat & energie") >= 0; });
+    await page.waitForFunction(function () {
+      return document.body.innerText.indexOf("Klimaat & energie") >= 0 &&
+        document.body.innerText.indexOf("Oorlog Oekraïne") >= 0 &&
+        document.body.innerText.indexOf("Wetenschap") >= 0;
+    });
+    var firstBox = await page.$eval("#folderGrid .tile", function (el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    });
+    var dragged = await page.evaluate(function (box) {
+      var tile = document.querySelector("#folderGrid .tile");
+      tile.dispatchEvent(new PointerEvent("pointerdown", {
+        bubbles: true, cancelable: true, clientX: box.x + 20, clientY: box.y + 30,
+        pointerId: 1, pointerType: "mouse", button: 0, buttons: 1
+      }));
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          document.dispatchEvent(new PointerEvent("pointermove", {
+            bubbles: true, cancelable: true, clientX: box.x + box.width + 40, clientY: box.y + 30,
+            pointerId: 1, pointerType: "mouse", button: 0, buttons: 1
+          }));
+          document.dispatchEvent(new PointerEvent("pointerup", {
+            bubbles: true, cancelable: true, clientX: box.x + box.width + 40, clientY: box.y + 30,
+            pointerId: 1, pointerType: "mouse", button: 0, buttons: 0
+          }));
+          resolve(JSON.parse(localStorage.getItem("knipselmap-folder-order") || "[]"));
+        }, 600);
+      });
+    }, firstBox);
+    assert.ok(dragged.length > 2 && dragged[0] !== "recepten", "volgorde na slepen " + dragged.join(","));
+    await page.evaluate(function () {
+      document.querySelector("[data-act=map][data-id=recepten]").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
     await tap("[data-act=map][data-id=recepten]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("Citroenpasta") >= 0; });
     await tap("[data-act=open][data-id=demo-recept]");
