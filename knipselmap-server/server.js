@@ -13,8 +13,10 @@ const path = require("path");
 const httpApi = require("../knipselmap-api/lib/http");
 const { createRouter } = require("../knipselmap-api/lib/router");
 const { openStore } = require("./db");
-const { installPresenters, queueFactcheck, startFactcheck } = require("./factcheck");
+const { installPresenters, queueFactcheck, startFactcheck, backfill } = require("./factcheck");
 const { readStatus, writeStatus, workerAt } = require("./status");
+const folders = require("./folders");
+const logic = require("../knipselmap-api/lib/logic");
 
 function loadEnv(file) {
   if (!file || !fs.existsSync(file)) return;
@@ -53,7 +55,11 @@ function readBody(req) {
 function createServer(storeInstance, options) {
   installPresenters();
   const opt = options || {};
-  const factcheck = opt.factcheck ? startFactcheck(storeInstance, opt) : null;
+  const factOpts = Object.assign({}, opt);
+  if (opt.factcheck && !factOpts.readAuto) {
+    factOpts.readAuto = function () { return folders.autoMap(storeInstance.dataDir); };
+  }
+  const factcheck = opt.factcheck ? startFactcheck(storeInstance, factOpts) : null;
   const api = createRouter(storeInstance);
   const server = http.createServer(async (req, res) => {
   try {
@@ -68,6 +74,38 @@ function createServer(storeInstance, options) {
     const query = { slug: slug };
     url.searchParams.forEach((value, key) => { query[key] = value; });
     const method = String(req.method || "GET").toUpperCase();
+    if ((slug[0] === "folders") && (method === "GET" || method === "PUT")) {
+      httpApi.applyCors({ headers: req.headers }, res);
+      try {
+        if (!httpApi.authorized({ headers: req.headers })) {
+          httpApi.sendJson(res, 401, { error: "Onjuiste of ontbrekende sleutel." });
+          return;
+        }
+        if (method === "PUT" && slug.length === 2) {
+          const id = decodeURIComponent(slug[1]);
+          if (!logic.categoryById(id)) {
+            httpApi.sendJson(res, 400, { error: "Onbekende map." });
+            return;
+          }
+          const on = !!(body && body.autoFactcheck);
+          folders.setAuto(storeInstance.dataDir, id, on);
+          if (on) await backfill(storeInstance, { [id]: true });
+        } else if (method === "PUT") {
+          httpApi.sendJson(res, 404, { error: "Onbekend pad." });
+          return;
+        }
+        const snap = await storeInstance.readDb();
+        const map = folders.autoMap(storeInstance.dataDir);
+        const list = logic.CATEGORIES.map((cat) => {
+          const counts = folders.progressFor(snap.items, cat.id);
+          return Object.assign({ id: cat.id, name: cat.name, autoFactcheck: !!map[cat.id] }, counts);
+        });
+        httpApi.sendJson(res, 200, { folders: list });
+      } catch (err) {
+        httpApi.sendJson(res, err.status || 500, { error: err.message || "Fout" });
+      }
+      return;
+    }
     if (slug.length === 1 && slug[0] === "status" && (method === "GET" || method === "POST")) {
       httpApi.applyCors({ headers: req.headers }, res);
       try {

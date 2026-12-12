@@ -161,7 +161,7 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v13"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v14"') > 0);
   var cfg = fs.readFileSync(path.join(ROOT, "archief/config.js"), "utf8");
   assert.ok(cfg.indexOf("https://mac-mini-van-michael.tail999b3a.ts.net:10000") > 0);
   assert.ok(cfg.indexOf("knipselmap-api.vercel.app") < 0);
@@ -404,9 +404,15 @@ async function uiTests() {
       }, sel);
     }
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    await page.setRequestInterception(true);
+    page.on("request", function (req) {
+      if (req.url().indexOf("tail999b3a.ts.net") >= 0) req.abort();
+      else req.continue();
+    });
+    await page.evaluateOnNewDocument(function () {
+      try { localStorage.setItem("knipselmap-demo", "1"); } catch (e) {}
+    });
     await page.goto("http://127.0.0.1:" + staticPort + "/archief/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Koppel je archief") >= 0; });
-    await tap("[data-act=demo]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("Netcongestie") >= 0; });
     await tap("[data-act=open][data-id=demo-klimaat]");
     await page.waitForFunction(function () {
@@ -468,7 +474,13 @@ async function uiTests() {
       document.querySelector("[data-act=map][data-id=recepten]").dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     await tap("[data-act=map][data-id=recepten]");
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Citroenpasta") >= 0; });
+    await page.waitForFunction(function () {
+      return document.body.innerText.indexOf("Citroenpasta") >= 0 &&
+        document.body.innerText.indexOf("Automatisch fact-checken") >= 0 &&
+        /Fact-checks: \d+\/\d+ klaar/.test(document.body.innerText);
+    });
+    var mapOverflow = await page.evaluate(function () { return document.documentElement.scrollWidth - document.documentElement.clientWidth; });
+    assert.ok(mapOverflow < 2, "overflow map " + mapOverflow);
     await tap("[data-act=open][data-id=demo-recept]");
     await page.waitForFunction(function () { return document.body.innerText.indexOf("Ingrediënten") >= 0 && document.body.innerText.indexOf("sardines") >= 0; });
     await tap("[data-tab=zoeken]");
@@ -487,6 +499,9 @@ async function uiTests() {
     overflow = await page.evaluate(function () { return document.documentElement.scrollWidth - document.documentElement.clientWidth; });
     assert.ok(overflow < 2, "overflow breed " + overflow);
 
+    await page.evaluateOnNewDocument(function () {
+      try { localStorage.removeItem("knipselmap-demo"); } catch (e) {}
+    });
     await page.evaluate(function () { localStorage.removeItem("knipselmap-demo"); });
     await page.goto("http://127.0.0.1:" + staticPort + "/archief/#/instellingen", { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#settingsForm");

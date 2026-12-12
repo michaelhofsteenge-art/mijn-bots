@@ -520,6 +520,8 @@ a.media-link {
   animation: spin 0.8s linear infinite;
 }
 .queue-empty, .sync-line { margin: 0 2px; }
+.auto-fact { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 650; }
+.auto-fact input { width: 18px; height: 18px; margin: 0; }
 @media (min-width: 800px) {
   .grid { grid-template-columns: repeat(4, 1fr); }
   .hero-media img, .hero-media video { max-height: 360px; }

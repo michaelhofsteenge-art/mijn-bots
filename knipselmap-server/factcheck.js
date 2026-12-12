@@ -1,7 +1,7 @@
 "use strict";
 
 /* Factcheck via de samenvat-app op dezelfde Mac (POST /api/check, daarna pollen).
-   Eén knipsel tegelijk. Een lege wachtrij schrijft niets. */
+   Eén knipsel tegelijk. Handmatig gaat voor automatisch. Een lege wachtrij schrijft niets. */
 
 const model = require("../knipselmap-api/lib/model");
 
@@ -79,7 +79,7 @@ function queueFactcheck(store, id) {
       err.status = 404;
       throw err;
     }
-    item.factcheck = { status: "queued", requestedAt: new Date().toISOString() };
+    item.factcheck = { status: "queued", source: "manual", attempts: 0, requestedAt: new Date().toISOString() };
     return { item: model.detail(item) };
   });
 }
@@ -95,7 +95,7 @@ function normalizeScore(value) {
   return n;
 }
 
-function doneRecord(check, jobId, requestedAt) {
+function doneRecord(check, jobId, requestedAt, extra) {
   const src = check || {};
   const totaal = TOTAAL.indexOf(src.totaal) >= 0 ? src.totaal : (src.totaal || "onbekend");
   return {
@@ -111,8 +111,74 @@ function doneRecord(check, jobId, requestedAt) {
     model: src.model || "",
     checkedAt: new Date().toISOString(),
     samenvatJobId: jobId,
-    requestedAt: requestedAt
+    requestedAt: requestedAt,
+    source: (extra && extra.source) || "manual",
+    attempts: (extra && extra.attempts) || 0
   };
+}
+
+function failureRecord(snapshot, message, jobId, permanent) {
+  const source = (snapshot && snapshot.source) || "manual";
+  const attempts = ((snapshot && snapshot.attempts) || 0) + 1;
+  const base = {
+    source: source,
+    attempts: attempts,
+    score: null,
+    totaal: null,
+    error: message,
+    samenvatJobId: jobId || "",
+    requestedAt: snapshot && snapshot.requestedAt,
+    checkedAt: new Date().toISOString()
+  };
+  if (!permanent && source === "auto" && attempts < 2) {
+    return Object.assign(base, {
+      status: "queued",
+      retryAfter: new Date(Date.now() + retryDelayMs).toISOString()
+    });
+  }
+  return Object.assign(base, { status: "error", retryAfter: "" });
+}
+
+let retryDelayMs = 10 * 60 * 1000;
+
+async function backfill(store, autoIds) {
+  const snap = await store.readDb();
+  const nowIso = new Date().toISOString();
+  const ids = planEnqueue(snap.items, autoIds || {}, nowIso);
+  if (!ids.length) return 0;
+  const wanted = {};
+  ids.forEach((id) => { wanted[id] = true; });
+  await store.update((items) => {
+    items.forEach((item) => {
+      if (!wanted[item.id]) return;
+      const fc = item.factcheck;
+      if (fc && fc.source === "auto" && fc.status === "error" && (fc.attempts || 0) === 1) {
+        item.factcheck = Object.assign({}, fc, { status: "queued", retryAfter: "" });
+        return;
+      }
+      if (!fc || !fc.status) {
+        item.factcheck = { status: "queued", source: "auto", attempts: 0, requestedAt: nowIso };
+      }
+    });
+    return ids.length;
+  });
+  return ids.length;
+}
+
+function planEnqueue(items, autoIds, nowIso) {
+  const planned = [];
+  (items || []).forEach((item) => {
+    if (item.status !== "ready" || !item.category || !autoIds[item.category]) return;
+    const fc = item.factcheck;
+    if (!fc || !fc.status) {
+      planned.push(item.id);
+      return;
+    }
+    if (fc.source === "auto" && fc.status === "error" && (fc.attempts || 0) === 1 && fc.retryAfter && fc.retryAfter <= nowIso) {
+      planned.push(item.id);
+    }
+  });
+  return planned;
 }
 
 function startFactcheck(store, options) {
@@ -123,13 +189,19 @@ function startFactcheck(store, options) {
   const pollMs = opt.pollMs || 4000;
   const tickMs = opt.tickMs || 2000;
   const maxMs = opt.maxMs || 15 * 60 * 1000;
+  const paceMs = opt.paceMs != null ? opt.paceMs : 20000;
+  const readAuto = opt.readAuto || function () { return {}; };
+  retryDelayMs = opt.retryMs != null ? opt.retryMs : 10 * 60 * 1000;
   let stopped = false;
   let busy = false;
-  let timer = null;
+  let resumed = false;
+  let holdAutoUntil = 0;
+  const timers = new Set();
 
   function sleep(ms) {
     return new Promise((resolve) => {
-      timer = setTimeout(() => { timer = null; resolve(); }, ms);
+      const timer = setTimeout(() => { timers.delete(timer); resolve(); }, ms);
+      timers.add(timer);
     });
   }
 
@@ -191,64 +263,87 @@ function startFactcheck(store, options) {
         note: item.note || "",
         text: item.text || "",
         transcript: item.transcript || "",
-        mediaFiles: item.mediaFiles || []
+        mediaFiles: item.mediaFiles || [],
+        source: item.factcheck.source || "manual",
+        attempts: item.factcheck.attempts || 0,
+        requestedAt: requestedAt
       };
     });
     if (!snapshot || stopped) return;
     const input = buildInput(snapshot);
     if (input.error) {
-      await save(id, requestedAt, {
-        status: "error",
-        score: null,
-        totaal: null,
-        error: input.error,
-        requestedAt: requestedAt,
-        checkedAt: new Date().toISOString()
-      });
+      await save(id, requestedAt, failureRecord(snapshot, input.error, "", true));
       return;
     }
     const jobId = await postCheck(input);
     const job = await pollJob(jobId);
     if (!job || stopped) return;
     if (job.status === "fout") {
-      await save(id, requestedAt, {
-        status: "error",
-        score: null,
-        totaal: null,
-        error: job.error || job.message || "Factcheck mislukt.",
-        samenvatJobId: jobId,
-        requestedAt: requestedAt,
-        checkedAt: new Date().toISOString()
-      });
+      await save(id, requestedAt, failureRecord(snapshot, job.error || job.message || "Factcheck mislukt.", jobId));
       return;
     }
-    await save(id, requestedAt, doneRecord(job.check, jobId, requestedAt));
+    await save(id, requestedAt, doneRecord(job.check, jobId, requestedAt, snapshot));
+  }
+
+  function pick(items) {
+    const nowIso = new Date().toISOString();
+    const list = (items || []).filter((item) => {
+      const fc = item.factcheck;
+      if (!fc || fc.status !== "queued") return false;
+      if (fc.retryAfter && fc.retryAfter > nowIso) return false;
+      return true;
+    });
+    list.sort((a, b) => {
+      const am = a.factcheck.source === "auto" ? 1 : 0;
+      const bm = b.factcheck.source === "auto" ? 1 : 0;
+      if (am !== bm) return am - bm;
+      return String(a.factcheck.requestedAt).localeCompare(String(b.factcheck.requestedAt));
+    });
+    if (!list.length) return null;
+    if (list[0].factcheck.source === "auto" && Date.now() < holdAutoUntil) return null;
+    return list[0];
+  }
+
+  async function resumeRunning() {
+    if (resumed) return;
+    resumed = true;
+    const snap = await store.readDb();
+    const stuck = (snap.items || []).some((item) => item.factcheck && item.factcheck.status === "running");
+    if (!stuck) return;
+    await store.update((items) => {
+      items.forEach((item) => {
+        if (item.factcheck && item.factcheck.status === "running") item.factcheck.status = "queued";
+      });
+      return true;
+    });
+  }
+
+  async function enqueueAutos(autoIds) {
+    await backfill(store, autoIds);
   }
 
   async function tick() {
-    if (busy || stopped) return;
+    if (stopped) return;
+    await resumeRunning();
+    let auto = {};
+    try { auto = readAuto() || {}; } catch (e) { auto = {}; }
+    await enqueueAutos(auto);
+    if (busy) return;
     const snap = await store.readDb();
-    const next = (snap.items || [])
-      .filter((item) => item.factcheck && item.factcheck.status === "queued")
-      .sort((a, b) => String(a.factcheck.requestedAt).localeCompare(String(b.factcheck.requestedAt)))[0];
+    const next = pick(snap.items);
     if (!next) return;
+    const wasAuto = next.factcheck.source === "auto";
     busy = true;
-    try {
-      await runOne(next.id, next.factcheck.requestedAt);
-    } catch (err) {
-      try {
-        await save(next.id, next.factcheck.requestedAt, {
-          status: "error",
-          score: null,
-          totaal: null,
-          error: err.message || "Factcheck mislukt.",
-          requestedAt: next.factcheck.requestedAt,
-          checkedAt: new Date().toISOString()
-        });
-      } catch (e) { /* volgende ronde probeert het niet opnieuw zolang de status fout is */ }
-    } finally {
+    runOne(next.id, next.factcheck.requestedAt).then(function () {}, function (err) {
+      return save(next.id, next.factcheck.requestedAt, failureRecord({
+        source: next.factcheck.source,
+        attempts: next.factcheck.attempts || 0,
+        requestedAt: next.factcheck.requestedAt
+      }, err.message || "Factcheck mislukt.", "")).catch(function () {});
+    }).then(function () {
       busy = false;
-    }
+      if (wasAuto && paceMs) holdAutoUntil = Date.now() + paceMs;
+    });
   }
 
   (async function loop() {
@@ -263,7 +358,8 @@ function startFactcheck(store, options) {
   return {
     stop: function () {
       stopped = true;
-      if (timer) clearTimeout(timer);
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
     }
   };
 }
@@ -276,5 +372,7 @@ module.exports = {
   summarizeFactcheck: summarizeFactcheck,
   installPresenters: installPresenters,
   queueFactcheck: queueFactcheck,
-  startFactcheck: startFactcheck
+  startFactcheck: startFactcheck,
+  planEnqueue: planEnqueue,
+  backfill: backfill
 };
