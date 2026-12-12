@@ -77,6 +77,18 @@ cp knipselmap-worker/whatsapp-sync.py ~/Knipselmap/whatsapp-sync.py
 
 Elke run stuurt een hartslag, ook bij nul nieuwe links.
 
+## Automatisch fact-checken
+
+Per map aan of uit. Standaard aan voor Israël & Gaza, uit voor de rest. `GET /api/folders` en `PUT /api/folders/<id>` met `{ "autoFactcheck": true }`. De server pakt klaargekomen knipsels in zo'n map één voor één op, na de handmatige factchecks. Een mislukte automatische check krijgt één herkansing, daarna blijft de fout staan.
+
+Voortgang op de Mac Mini:
+
+```bash
+node knipselmap-server/scripts/factcheck-progress.js
+```
+
+Geen extra launchd-taak. `bash knipselmap-server/install.sh` zet de nieuwe server neer; de factcheck-lus zit daarin.
+
 ## Factcheck
 
 `POST /api/items/<id>/factcheck` zet het knipsel in een eigen wachtrij. De server praat met de samenvat-app op `SAMENVAT_URL` (standaard `http://127.0.0.1:8765`): `POST /api/check`, daarna pollen tot `klaar` of `fout`. Eén factcheck tegelijk. Bij weinig tekst en een video gaat de link mee, anders titel, beschrijving, notitie, tekst en transcript. Opnieuw tikken mag.

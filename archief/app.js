@@ -22,6 +22,7 @@
     statusInfo: null,
     fresh: {},
     sawReady: null,
+    folderAuto: { "israel-gaza": true },
     importText: "",
     importInfo: "",
     media: {}
@@ -378,9 +379,18 @@
     var cat = L.categoryById(id);
     if (!cat) return '<p class="empty">Deze map bestaat niet.</p>';
     var items = filtered(state.items.filter(function (it) { return it.category === id; }));
+    var prog = factProgress(id);
+    var on = !!(state.folderAuto && state.folderAuto[id]);
     $("title").textContent = cat.name;
     $("sub").textContent = cat.blurb;
-    return chipRow() + (items.length ? '<div class="list">' + items.map(rowHtml).join("") + "</div>" : '<p class="empty">Nog niets in ' + esc(cat.name) + ".</p>");
+    return '<label class="auto-fact"><input type="checkbox" id="autoFact" data-id="' + esc(id) + '"' + (on ? " checked" : "") + "> Automatisch fact-checken</label>" +
+      '<p class="meta">Fact-checks: ' + prog.done + "/" + prog.total + " klaar</p>" +
+      chipRow() + (items.length ? '<div class="list">' + items.map(function (it) { return rowHtml(it); }).join("") + "</div>" : '<p class="empty">Nog niets in ' + esc(cat.name) + ".</p>");
+  }
+  function factProgress(id) {
+    var rows = state.items.filter(function (it) { return it.category === id && it.status === "ready"; });
+    var done = rows.filter(function (it) { return it.factcheck && it.factcheck.status === "done"; }).length;
+    return { done: done, total: rows.length };
   }
 
   function paintSearch() {
@@ -421,7 +431,9 @@
   }
   function scoreBadge(fc, compact) {
     if (!fc || !fc.status) return "";
-    if (fc.status === "queued" || fc.status === "running") return '<span class="score bezig">Bezig</span>';
+    if (fc.status === "queued") return '<span class="score bezig">wacht</span>';
+    if (fc.status === "running") return '<span class="score bezig">bezig</span>';
+    if (fc.status === "error") return '<span class="score onjuist">fout</span>';
     if (fc.status !== "done") return "";
     var tone = factTone(fc.totaal);
     if (fc.score == null) {
@@ -730,6 +742,37 @@
       }, function () { armQueuePoll(); });
     }, 15000);
   }
+  function loadFolders() {
+    if (state.demo || !configured()) return Promise.resolve();
+    return api("GET", "/api/folders").then(function (data) {
+      var map = { "israel-gaza": true };
+      (data.folders || []).forEach(function (row) { map[row.id] = !!row.autoFactcheck; });
+      state.folderAuto = map;
+    }, function () {});
+  }
+  var folderTimer = null;
+  function stopFolderPoll() {
+    if (folderTimer) clearTimeout(folderTimer);
+    folderTimer = null;
+  }
+  function armFolderPoll() {
+    stopFolderPoll();
+    if (route().name !== "map" || state.demo || !configured() || document.visibilityState === "hidden") return;
+    var id = route().id;
+    var pending = state.items.some(function (it) {
+      return it.category === id && it.factcheck && (it.factcheck.status === "queued" || it.factcheck.status === "running");
+    });
+    if (!pending) return;
+    folderTimer = setTimeout(function () {
+      folderTimer = null;
+      if (state.rowMenu || state.confirmId || state.menu) { armFolderPoll(); return; }
+      loadItems().then(function () {
+        if (route().name !== "map" || route().id !== id) return;
+        render();
+      }, function () { armFolderPoll(); });
+    }, 15000);
+  }
+
   function loadStatus() {
     if (state.demo || !configured()) {
       state.statusInfo = null;
@@ -743,6 +786,7 @@
   function render() {
     stopFactPoll();
     stopQueuePoll();
+    stopFolderPoll();
     var r = route();
     state.demo = demoOn() && !configured() ? true : demoOn() && r.name === "instellingen" ? state.demo : demoOn();
     if (!configured() && !demoOn() && r.name !== "instellingen") {
@@ -785,6 +829,7 @@
     hydrateMedia();
     placeRowMenu();
     armQueuePoll();
+    armFolderPoll();
   }
 
   function ensureDetail(id, fresh) {
@@ -831,7 +876,7 @@
   function refresh() {
     var btn = $("refreshBtn");
     btn.classList.add("spin");
-    loadItems().then(function () { return loadStatus(); }).then(function () { render(); }, function (err) { toast(err.message || "Vernieuwen mislukt"); }).then(function () {
+    loadItems().then(function () { return loadStatus(); }).then(function () { return loadFolders(); }).then(function () { render(); }, function (err) { toast(err.message || "Vernieuwen mislukt"); }).then(function () {
       btn.classList.remove("spin");
     });
   }
@@ -1241,6 +1286,27 @@
     }
   });
   main.addEventListener("change", function (e) {
+    if (e.target.id === "autoFact") {
+      var folderId = e.target.getAttribute("data-id");
+      var enabled = !!e.target.checked;
+      if (!state.folderAuto) state.folderAuto = {};
+      state.folderAuto[folderId] = enabled;
+      if (state.demo) {
+        toast(enabled ? "Automatisch fact-checken aan" : "Automatisch fact-checken uit");
+        render();
+        return;
+      }
+      api("PUT", "/api/folders/" + encodeURIComponent(folderId), { autoFactcheck: enabled }).then(function () {
+        return loadItems();
+      }).then(function () {
+        toast(enabled ? "Automatisch fact-checken aan" : "Automatisch fact-checken uit");
+        render();
+      }, function (err) {
+        state.folderAuto[folderId] = !enabled;
+        toast(err.message || "Opslaan mislukt");
+        render();
+      });
+    }
     if (e.target.id === "moveFolder") setCategory(e.target.value);
     if (e.target.id === "rowMove") {
       var moveId = state.rowMenu;
@@ -1296,7 +1362,7 @@
   function startApp() {
     state.demo = demoOn();
     if (configured() || state.demo) {
-      loadItems().then(function () { return loadStatus(); }).then(function () { render(); }, function (err) {
+      loadItems().then(function () { return loadStatus(); }).then(function () { return loadFolders(); }).then(function () { render(); }, function (err) {
         render();
         toast(err.message || "Laden mislukt");
       });
