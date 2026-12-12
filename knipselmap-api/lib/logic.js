@@ -494,6 +494,7 @@
     var cat = categoryById(item.category);
     var lines = [];
     lines.push("Je bent de factcheck-assistent van Mike. Werk zoals in zijn apps Onderzoek en Samenvat & Gespreksverslag.");
+    lines.push("Schrijf het hele antwoord in het Nederlands, ook als de bron Engels of een andere taal is. Vertaal beweringen en uitleg. Laat namen, cijfers en URL's staan.");
     lines.push("");
     lines.push("Beoordeel de beweringen hieronder. Voor elke bewering:");
     lines.push("- Formuleer de claim in één zin.");
@@ -548,6 +549,41 @@
     }
     if (key.length < 16) return { ok: false, error: "De sleutel moet minimaal 16 tekens zijn" };
     return { ok: true, api: apiUrl, key: key, error: "" };
+  }
+
+  var VERDICT_NL = {
+    klopt: "klopt",
+    "houdt stand": "klopt",
+    true: "klopt",
+    correct: "klopt",
+    accurate: "klopt",
+    "mostly true": "klopt",
+    "largely true": "klopt",
+    deels: "deels",
+    gedeeltelijk: "deels",
+    partial: "deels",
+    partly: "deels",
+    mixed: "deels",
+    "partially true": "deels",
+    "partly true": "deels",
+    misleidend: "misleidend",
+    misleading: "misleidend",
+    onjuist: "onjuist",
+    "houdt geen stand": "onjuist",
+    false: "onjuist",
+    incorrect: "onjuist",
+    "mostly false": "onjuist",
+    onbekend: "onbekend",
+    open: "onbekend",
+    unknown: "onbekend",
+    unverifiable: "onbekend",
+    unverified: "onbekend"
+  };
+
+  function dutchVerdict(raw) {
+    var key = String(raw || "").trim().toLowerCase();
+    if (!key) return "onbekend";
+    return VERDICT_NL[key] || "onbekend";
   }
 
   var MAC_MINI_API = "https://mac-mini-van-michael.tail999b3a.ts.net:10000";
@@ -820,6 +856,7 @@
     validateSetup: validateSetup,
     MAC_MINI_API: MAC_MINI_API,
     resolveApiUrl: resolveApiUrl,
+    dutchVerdict: dutchVerdict,
     formatStamp: formatStamp,
     demoItems: demoItems
   };

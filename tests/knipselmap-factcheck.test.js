@@ -223,6 +223,8 @@ async function main() {
     assert.strictEqual(whileBusy.json.item.factcheck.status, "queued");
     assert.strictEqual(posted.length, 1, "tweede factcheck mag nog niet naar samenvat");
     assert.ok(posted[0].text.indexOf("TITEL: Warmtepompen") >= 0);
+    assert.ok(posted[0].text.indexOf("Nederlands") >= 0);
+    assert.strictEqual(posted[0].taal, "nl");
     assert.ok(!posted[0].url);
 
     releaseFirst();
@@ -237,6 +239,8 @@ async function main() {
     assert.strictEqual(posted.length, 2);
     assert.strictEqual(posted[1].url, clip.url);
     assert.ok(!posted[1].text);
+    assert.strictEqual(posted[1].taal, "nl");
+    assert.ok(posted[1].instructie.indexOf("Nederlands") >= 0);
 
     var list = await request(port, "GET", "/api/items");
     var listed = list.json.items.filter(function (it) { return it.id === article.id; })[0];

@@ -4,8 +4,12 @@
    Eén knipsel tegelijk. Handmatig gaat voor automatisch. Een lege wachtrij schrijft niets. */
 
 const model = require("../knipselmap-api/lib/model");
+const logic = require("../knipselmap-api/lib/logic");
 
 const TOTAAL = ["klopt", "deels", "misleidend", "onjuist", "onbekend"];
+const DUTCH_INSTRUCTION = "Schrijf het hele oordeel in het Nederlands, ook als de bron Engels of een andere taal is. Vertaal onderwerp, conclusie, framing, elke bewering, elke uitleg en de brontitels. Laat namen, cijfers en URL's staan. Gebruik voor totaal en voor elk oordeel alleen: klopt, deels, misleidend, onjuist of onbekend.";
+const NL_WORDS = ["de", "het", "een", "van", "en", "dat", "niet", "voor", "met", "zijn", "wordt", "ook", "maar", "als", "op", "te", "aan", "bij", "naar", "of", "dan", "wel", "geen", "deze", "dit", "die", "er", "om", "uit", "over", "nog", "tot", "door", "wat", "hoe", "omdat", "tegen"];
+const EN_WORDS = ["the", "and", "of", "to", "a", "in", "is", "that", "for", "with", "as", "was", "on", "are", "this", "be", "it", "by", "from", "or", "an", "which", "but", "not", "have", "has", "were", "their", "they", "its", "at", "than", "about", "would", "there", "been"];
 
 function contentWords(item) {
   return [item && item.title, item && item.previewDescription, item && item.note, item && item.text, item && item.transcript]
@@ -95,18 +99,60 @@ function normalizeScore(value) {
   return n;
 }
 
+function dutchClaims(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map((claim) => {
+    if (!claim || typeof claim !== "object") return claim;
+    return Object.assign({}, claim, { oordeel: logic.dutchVerdict(claim.oordeel) });
+  });
+}
+
+function factcheckProse(fc) {
+  const bits = [fc && fc.conclusie, fc && fc.framing, fc && fc.onderwerp];
+  (fc && fc.claims || []).forEach((claim) => {
+    if (!claim || typeof claim !== "object") return;
+    bits.push(claim.bewering, claim.uitleg);
+  });
+  return bits.filter(Boolean).join(" ");
+}
+
+function languageScores(text) {
+  const words = String(text || "").toLowerCase().match(/[a-zàáâäèéêëìíîïòóôöùúûü]+/g) || [];
+  let nl = 0;
+  let en = 0;
+  words.forEach((word) => {
+    if (NL_WORDS.indexOf(word) >= 0) nl += 1;
+    if (EN_WORDS.indexOf(word) >= 0) en += 1;
+  });
+  return { nl: nl, en: en, words: words.length };
+}
+
+function foreignVerdict(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  if (!raw || TOTAAL.indexOf(raw) >= 0) return false;
+  return logic.dutchVerdict(raw) !== raw;
+}
+
+function needsDutchRedo(fc) {
+  if (!fc || fc.status !== "done") return false;
+  if (foreignVerdict(fc.totaal)) return true;
+  if ((fc.claims || []).some((claim) => claim && foreignVerdict(claim.oordeel))) return true;
+  const scores = languageScores(factcheckProse(fc));
+  return scores.en >= 4 && scores.en > scores.nl;
+}
+
 function doneRecord(check, jobId, requestedAt, extra) {
   const src = check || {};
-  const totaal = TOTAAL.indexOf(src.totaal) >= 0 ? src.totaal : (src.totaal || "onbekend");
+  const totaal = logic.dutchVerdict(src.totaal);
   return {
     status: "done",
     score: normalizeScore(src.score),
-    totaal: totaal,
+    totaal: TOTAAL.indexOf(totaal) >= 0 ? totaal : "onbekend",
     onderwerp: src.onderwerp || "",
     spreker: src.spreker || "",
     conclusie: src.conclusie || "",
     framing: src.framing || "",
-    claims: Array.isArray(src.claims) ? src.claims : [],
+    claims: dutchClaims(src.claims),
     extra_bronnen: Array.isArray(src.extra_bronnen) ? src.extra_bronnen : [],
     model: src.model || "",
     checkedAt: new Date().toISOString(),
@@ -216,7 +262,9 @@ function startFactcheck(store, options) {
   }
 
   async function postCheck(input) {
-    const body = input.url ? { url: input.url } : { text: input.text };
+    const body = { taal: "nl", instructie: DUTCH_INSTRUCTION };
+    if (input.url) body.url = input.url;
+    else body.text = DUTCH_INSTRUCTION + "\n\n" + input.text;
     const res = await fetchImpl(base + "/api/check", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -369,6 +417,9 @@ module.exports = {
   isVideo: isVideo,
   factcheckDocument: factcheckDocument,
   buildInput: buildInput,
+  DUTCH_INSTRUCTION: DUTCH_INSTRUCTION,
+  needsDutchRedo: needsDutchRedo,
+  languageScores: languageScores,
   summarizeFactcheck: summarizeFactcheck,
   installPresenters: installPresenters,
   queueFactcheck: queueFactcheck,

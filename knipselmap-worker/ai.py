@@ -40,11 +40,14 @@ def suggest(bundle):
     body = (bundle or "")[:12000]
     prompt = (
         "Je ordent een privé-knipsel voor Mike. Antwoord alleen met JSON, zonder markdown.\n"
+        "Schrijf reason, summary, tags, claims en receptteksten ALTIJD in het Nederlands, "
+        "ook als het knipsel Engels of een andere taal is. Vertaal beweringen. "
+        "Laat namen, cijfers en URL's onvertaald.\n"
         "Sleutels: category (een van: " + CATEGORIES + "), confidence (0 tot 1), "
         "reason (korte Nederlandse zin), summary (max 400 tekens, Nederlands), "
         "tags (lijst van max 5 korte Nederlandse woorden), "
-        "recipe (null, of {title, servings, ingredients: [], steps: []} — alleen bij een echt recept), "
-        "claims (lijst van controleerbare beweringen, leeg bij humor, recepten en mind tricks).\n\n"
+        "recipe (null, of {title, servings, ingredients: [], steps: []} — alleen bij een echt recept, teksten in het Nederlands), "
+        "claims (lijst van controleerbare beweringen in het Nederlands, leeg bij humor, recepten en mind tricks).\n\n"
         "Knipsel:\n" + body
     )
     try:
@@ -52,7 +55,7 @@ def suggest(bundle):
             "model": model,
             "temperature": 0.2,
             "messages": [
-                {"role": "system", "content": "Je antwoordt uitsluitend met één JSON-object."},
+                {"role": "system", "content": "Je antwoordt uitsluitend in het Nederlands, met één JSON-object."},
                 {"role": "user", "content": prompt},
             ],
         }, 45)
