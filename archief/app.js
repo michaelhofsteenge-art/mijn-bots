@@ -16,6 +16,8 @@
     demo: false,
     factOpen: false,
     menu: false,
+    rowMenu: null,
+    confirmId: null,
     onlyChecked: false,
     importText: "",
     importInfo: "",
@@ -218,6 +220,7 @@
       scoreBadge(it.factcheck, true) + "</button></div>" +
       '<button type="button" class="star" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
       (it.favorite ? "★" : "☆") + "</button>" +
+      '<button type="button" class="row-more" data-act="rowmenu" data-id="' + esc(it.id) + '" aria-expanded="' + (state.rowMenu === it.id ? "true" : "false") + '" aria-label="Acties">⋯</button>' +
       '<span class="chev" aria-hidden="true">›</span></div>';
   }
 
@@ -302,13 +305,8 @@
   }
 
   function categoryPicker(item) {
-    var current = item.category || "";
-    var options = '<option value="">Geen map</option>' + orderedCategories().map(function (cat) {
-      var suggest = item.suggestion && item.suggestion.id === cat.id && current !== cat.id;
-      return '<option value="' + esc(cat.id) + '"' + (current === cat.id ? " selected" : "") + ">" +
-        cat.emoji + " " + esc(cat.name) + (suggest ? " (voorstel)" : "") + "</option>";
-    }).join("");
-    return '<label class="field">Verplaats naar andere map<select id="moveFolder">' + options + "</select></label>";
+    return '<label class="field">Verplaats naar andere map<select id="moveFolder">' +
+      folderOptions(item.category || "", item.suggestion && item.suggestion.id) + "</select></label>";
   }
 
   function recipeHtml(recipe) {
@@ -527,6 +525,47 @@
       '<button type="button" class="btn-ghost" data-act="demo">Bekijk een voorbeeld zonder server</button></section>';
   }
 
+  function folderOptions(current, suggestionId) {
+    return '<option value="">Geen map</option>' + orderedCategories().map(function (cat) {
+      var suggest = suggestionId && suggestionId === cat.id && current !== cat.id;
+      return '<option value="' + esc(cat.id) + '"' + (current === cat.id ? " selected" : "") + ">" +
+        cat.emoji + " " + esc(cat.name) + (suggest ? " (voorstel)" : "") + "</option>";
+    }).join("");
+  }
+  function rowMenuHtml() {
+    if (!state.rowMenu) return "";
+    var item = findItem(state.rowMenu);
+    if (!item) return "";
+    return '<div class="row-popover" id="rowPopover" role="dialog" aria-label="Acties">' +
+      '<label class="field">Verplaats naar map<select id="rowMove">' +
+      folderOptions(item.category || "", item.suggestion && item.suggestion.id) + "</select></label>" +
+      '<button type="button" class="menu-del" data-act="rowdel" data-id="' + esc(item.id) + '">Verwijderen</button></div>';
+  }
+  function confirmHtml() {
+    if (!state.confirmId) return "";
+    return '<div class="confirm-back">' +
+      '<div class="confirm" role="dialog" aria-modal="true" aria-labelledby="confirmText">' +
+      '<p id="confirmText">Dit knipsel verwijderen? Dit kan niet ongedaan worden gemaakt.</p>' +
+      '<div class="confirm-actions">' +
+      '<button type="button" data-act="confirm-no">Annuleren</button>' +
+      '<button type="button" class="danger" data-act="confirm-yes">Verwijderen</button>' +
+      "</div></div></div>";
+  }
+  function placeRowMenu() {
+    var pop = $("rowPopover");
+    if (!pop || !state.rowMenu) return;
+    var btn = document.querySelector('[data-act="rowmenu"][data-id="' + String(state.rowMenu).replace(/"/g, "") + '"]');
+    if (!btn) return;
+    var rect = btn.getBoundingClientRect();
+    var width = pop.offsetWidth || 260;
+    var height = pop.offsetHeight || 120;
+    var left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width));
+    var top = rect.bottom + 6;
+    if (top + height > window.innerHeight - 8) top = Math.max(8, rect.top - height - 6);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
   function showChrome(on) {
     $("tabs").hidden = !on;
     $("refreshBtn").hidden = !on;
@@ -606,7 +645,7 @@
         var now = route();
         if (now.name !== "item" || now.id !== r.id || (now.rest === "factcheck") !== (page === "factcheck")) return;
         renderShell("item");
-        main.innerHTML = page === "factcheck" ? paintFactcheck(item) : paintDetail(item);
+        main.innerHTML = (page === "factcheck" ? paintFactcheck(item) : paintDetail(item)) + confirmHtml();
         hydrateMedia();
         armFactPoll();
       }, function (err) {
@@ -616,8 +655,9 @@
     } else {
       html += chipRow() + paintInbox();
     }
-    main.innerHTML = html;
+    main.innerHTML = html + rowMenuHtml() + confirmHtml();
     hydrateMedia();
+    placeRowMenu();
   }
 
   function ensureDetail(id, fresh) {
@@ -701,17 +741,22 @@
     }, function (err) { toast(err.message || "Opslaan mislukt"); });
   }
 
-  function setCategory(id) {
-    var r = route();
+  function setCategory(id, itemId) {
+    var target = itemId || route().id;
+    var name = id && L.categoryById(id) ? L.categoryById(id).name : "geen map";
+    state.rowMenu = null;
     if (state.demo) {
-      if (state.detail) { state.detail.category = id; render(); }
-      toast("Verplaatst naar " + (L.categoryById(id) ? L.categoryById(id).name : "geen map"));
+      var demo = findItem(target);
+      if (demo) demo.category = id;
+      if (state.detail && state.detail.id === target) state.detail.category = id;
+      toast("Verplaatst naar " + name);
+      render();
       return;
     }
-    api("PATCH", "/api/items/" + encodeURIComponent(r.id), { category: id }).then(function (res) {
+    api("PATCH", "/api/items/" + encodeURIComponent(target), { category: id }).then(function (res) {
       res.item._full = true;
       upsert(res.item);
-      toast("Verplaatst naar " + (L.categoryById(id) ? L.categoryById(id).name : "geen map"));
+      toast("Verplaatst naar " + name);
       render();
     }, function (err) { toast(err.message || "Opslaan mislukt"); });
   }
@@ -773,19 +818,22 @@
     }).then(function () { go("#/inbox"); }, function (err) { toast(err.message || "Mislukt"); });
   }
 
-  function removeItem() {
-    var id = route().id;
-    if (!window.confirm("Dit haalt het knipsel van de server. Bestanden op de Mac Mini blijven staan tot je die map zelf weggooit.")) return;
+  function removeItem(id) {
+    id = id || route().id;
     if (state.demo) {
       state.items = state.items.filter(function (it) { return it.id !== id; });
-      go("#/inbox");
+      if (state.detail && state.detail.id === id) state.detail = null;
+      toast("Verwijderd");
+      if (route().name === "item" && route().id === id) go("#/inbox");
+      else render();
       return;
     }
     api("DELETE", "/api/items/" + encodeURIComponent(id)).then(function () {
       state.items = state.items.filter(function (it) { return it.id !== id; });
-      state.detail = null;
-      toast("Verwijderd van de server");
-      go("#/inbox");
+      if (state.detail && state.detail.id === id) state.detail = null;
+      toast("Verwijderd");
+      if (route().name === "item" && route().id === id) go("#/inbox");
+      else render();
     }, function (err) { toast(err.message || "Verwijderen mislukt"); });
   }
 
@@ -965,6 +1013,11 @@
   });
 
   main.addEventListener("click", function (e) {
+    if (e.target.classList && e.target.classList.contains("confirm-back")) {
+      state.confirmId = null;
+      render();
+      return;
+    }
     var t = e.target.closest("[data-act]");
     if (!t || !main.contains(t)) return;
     var act = t.getAttribute("data-act");
@@ -979,6 +1032,27 @@
     else if (act === "nav") go(t.getAttribute("data-go"));
     else if (act === "cat") setCategory(t.getAttribute("data-id"));
     else if (act === "deltag") removeTag(t.getAttribute("data-tag"));
+    else if (act === "rowmenu") {
+      e.preventDefault();
+      e.stopPropagation();
+      var rowId = t.getAttribute("data-id");
+      state.rowMenu = state.rowMenu === rowId ? null : rowId;
+      state.confirmId = null;
+      render();
+    }
+    else if (act === "rowdel") {
+      e.preventDefault();
+      e.stopPropagation();
+      state.confirmId = t.getAttribute("data-id");
+      state.rowMenu = null;
+      render();
+    }
+    else if (act === "confirm-yes") {
+      var gone = state.confirmId;
+      state.confirmId = null;
+      removeItem(gone);
+    }
+    else if (act === "confirm-no") { state.confirmId = null; render(); }
     else if (act === "menu") { state.menu = !state.menu; render(); }
     else if (act === "fact") { state.menu = false; state.factOpen = !state.factOpen; render(); }
     else if (act === "runfact") {
@@ -995,7 +1069,11 @@
     else if (act === "copyfact") copyFact();
     else if (act === "sharefact") { state.menu = false; shareFact(); }
     else if (act === "retry") { state.menu = false; retry(); }
-    else if (act === "del") { state.menu = false; removeItem(); }
+    else if (act === "del") {
+      state.menu = false;
+      state.confirmId = route().id;
+      render();
+    }
     else if (act === "demo") {
       if (demoOn() && !configured()) { setDemo(false); render(); return; }
       if (demoOn()) { setDemo(false); refresh(); return; }
@@ -1028,6 +1106,11 @@
   });
   main.addEventListener("change", function (e) {
     if (e.target.id === "moveFolder") setCategory(e.target.value);
+    if (e.target.id === "rowMove") {
+      var moveId = state.rowMenu;
+      state.rowMenu = null;
+      setCategory(e.target.value, moveId);
+    }
     if (e.target.id === "importFile") handleImportFile(e.target.files && e.target.files[0]);
     if (e.target.id === "importGo") return;
   });
@@ -1087,6 +1170,8 @@
   window.addEventListener("hashchange", function () {
     state.factOpen = false;
     state.menu = false;
+    state.rowMenu = null;
+    state.confirmId = null;
     var koppel = consumeKoppel();
     if (koppel === "ok") { startApp(); return; }
     render();
@@ -1097,6 +1182,20 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+
+  document.addEventListener("click", function (e) {
+    if (!state.rowMenu) return;
+    if (e.target.closest && e.target.closest(".row-popover, [data-act=rowmenu]")) return;
+    state.rowMenu = null;
+    render();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!state.rowMenu && !state.confirmId) return;
+    state.rowMenu = null;
+    state.confirmId = null;
+    render();
+  });
 
   if (consumeKoppel() === "bad") render();
   else startApp();

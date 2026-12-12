@@ -192,6 +192,7 @@ function mergeUser(item, body) {
     const id = String(body.category || "");
     if (id && !logic.categoryById(id)) throw httpError(400, "Onbekende map.");
     item.category = id;
+    item.categoryLocked = true;
   }
   if (Object.prototype.hasOwnProperty.call(body, "favorite")) item.favorite = !!body.favorite;
   touch(item);

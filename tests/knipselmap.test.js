@@ -75,7 +75,20 @@ function logicTests() {
   assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
   assert.strictEqual(logic.categoryById("oekraine").name, "Oorlog Oekraïne");
   assert.strictEqual(logic.categoryById("wetenschap").name, "Wetenschap");
+  assert.strictEqual(logic.suggestCategory("Het elektriciteitsverbruik is al 10 jaar hetzelfde. En toch zijn er problemen op het elektriciteitsnet?"), null);
+  assert.strictEqual(logic.suggestCategory("een kievit in de wei"), null);
+  assert.strictEqual(logic.suggestCategory("een kiev\u0133t in de wei"), null);
+  assert.strictEqual(logic.suggestCategory("de kosten krimpen hard"), null);
+  assert.strictEqual(logic.suggestCategory("computing power van een journalist"), null);
+  assert.strictEqual(logic.suggestCategory("er is geen ruimte op zolder"), null);
   assert.strictEqual(logic.suggestCategory("Poetin en Zelensky in Kyiv").id, "oekraine");
+  assert.strictEqual(logic.suggestCategory("de Krim en Crimea").id, "oekraine");
+  var fout = { category: "oekraine", categoryLocked: false, title: "Het elektriciteitsverbruik is al 10 jaar hetzelfde", suggestion: { id: "oekraine" } };
+  assert.strictEqual(logic.applyAutoCategory(fout), true);
+  assert.strictEqual(fout.category, "");
+  var vast = { category: "oekraine", categoryLocked: true, title: "Het elektriciteitsverbruik is al 10 jaar hetzelfde", suggestion: { id: "oekraine" } };
+  assert.strictEqual(logic.applyAutoCategory(vast), false);
+  assert.strictEqual(vast.category, "oekraine");
   assert.strictEqual(logic.suggestCategory("Oekraïne en een verkiezing in de tweede kamer en het kabinet en de regering").id, "oekraine");
   assert.strictEqual(logic.suggestCategory("een verkiezing in de tweede kamer").id, "politiek");
   assert.strictEqual(logic.suggestCategory("een experiment bij NASA over natuurkunde").id, "wetenschap");
@@ -126,7 +139,7 @@ function logicTests() {
   assert.strictEqual(tail.ok, true);
   assert.strictEqual(tail.api, "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v8"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v9"') > 0);
   assert.ok(sw.indexOf("fragment") > 0);
   assert.ok(sw.indexOf('x.put("index.html"') > 0);
 

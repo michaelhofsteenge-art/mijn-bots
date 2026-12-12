@@ -75,7 +75,7 @@
     { id: "zelfontwikkeling", weight: 3, words: ["zelfontwikkeling", "mindset", "persoonlijke groei", "self-improvement", "zelfhulp"] },
     { id: "reizen", weight: 3, words: ["reizen", "reis", "vakantie", "travel", "backpacken"] },
     { id: "oekraine", weight: 3, words: ["oekraïne", "oekraine", "ukraine", "oekraïens", "oekraiens", "ukrainian", "zelensky", "zelenskyy", "poetin", "putin", "kyiv", "kiev", "donbas", "donbass", "krim", "crimea", "rusland-oekraïne", "rusland-oekraine", "russia-ukraine", "mariupol", "marioepol", "bakhmut", "charkiv", "kharkiv", "cherson", "kherson"] },
-    { id: "wetenschap", weight: 3, words: ["wetenschap", "science", "onderzoek", "studie", "study", "peer review", "wetenschapper", "scientist", "universiteit", "university", "journal", "nature", "publicatie", "publication", "experiment", "natuurkunde", "biologie", "biology", "physics", "nasa", "ruimte"] },
+    { id: "wetenschap", weight: 3, words: ["wetenschap", "wetenschappelijk", "science", "onderzoek", "studie", "study", "peer review", "wetenschapper", "scientist", "universiteit", "university", "publicatie", "publication", "experiment", "natuurkunde", "biologie", "biology", "physics", "nasa", "ruimtevaart", "heelal", "astronomie"] },
     { id: "humor", weight: 2, loose: true, words: ["humor", "grappig", "hahaha", "haha", "meme", "satire", "moppen"] },
     { id: "politiek", weight: 1, words: ["verkiezing", "verkiezingen", "tweede kamer", "kabinet", "parlement", "regering", "politiek", "politieke", "stemhokje", "coalitie"] }
   ];
@@ -323,12 +323,20 @@
     return new Response(stream).arrayBuffer().then(function (ab) { return decode(new Uint8Array(ab)); });
   }
 
+  function isWordChar(ch) {
+    if (!ch) return false;
+    if (ch >= "0" && ch <= "9") return true;
+    var code = ch.charCodeAt(0);
+    if (code >= 0x0300 && code <= 0x036f) return true;
+    return ch.toLowerCase() !== ch.toUpperCase();
+  }
+
   function hasToken(hay, word) {
     var i = hay.indexOf(word);
     while (i >= 0) {
-      var before = i === 0 ? " " : hay.charAt(i - 1);
-      var after = i + word.length >= hay.length ? " " : hay.charAt(i + word.length);
-      if (!/[a-z0-9à-ÿ]/.test(before) && !/[a-z0-9à-ÿ]/.test(after)) return true;
+      var before = i === 0 ? "" : hay.charAt(i - 1);
+      var after = i + word.length >= hay.length ? "" : hay.charAt(i + word.length);
+      if (!isWordChar(before) && !isWordChar(after)) return true;
       i = hay.indexOf(word, i + 1);
     }
     return false;
@@ -383,22 +391,30 @@
     return [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
   }
 
-  /* Lege map, Politiek of Overig. Een specifiekere map die Mike zelf koos blijft. */
+  /* Lege map, Politiek of Overig. categoryLocked betekent dat Mike de map zelf koos. */
   function applyAutoCategory(item) {
+    if (item.categoryLocked) return false;
     var sug = suggestCategory(itemBlob(item));
-    if (!sug || (sug.id !== "oekraine" && sug.id !== "wetenschap")) return false;
+    var wants = sug && (sug.id === "oekraine" || sug.id === "wetenschap") ? sug : null;
     var changed = false;
+    var cat = item.category || "";
+    if ((cat === "oekraine" || cat === "wetenschap") && (!wants || wants.id !== cat)) {
+      item.category = "";
+      if (!item.suggestion || item.suggestion.id === "oekraine" || item.suggestion.id === "wetenschap") item.suggestion = sug || null;
+      changed = true;
+      cat = "";
+    }
+    if (!wants) return changed;
     var cur = item.suggestion && item.suggestion.id;
-    if (!cur || cur === "politiek" || cur === "overig" || cur === sug.id) {
-      if (cur !== sug.id) {
-        item.suggestion = sug;
+    if (!cur || cur === "politiek" || cur === "overig" || cur === wants.id) {
+      if (cur !== wants.id) {
+        item.suggestion = wants;
         changed = true;
       }
     }
-    var cat = item.category || "";
     if (!cat || cat === "politiek" || cat === "overig") {
-      if (item.category !== sug.id) {
-        item.category = sug.id;
+      if (item.category !== wants.id) {
+        item.category = wants.id;
         changed = true;
       }
     }
