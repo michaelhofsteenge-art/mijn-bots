@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T11:27:18+01:00",
+  "generated_at": "2026-12-12T12:27:33+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -586,8 +586,9 @@
       "text": "Applicaties Grokbot bijwerken",
       "due": "2026-12-11T09:00",
       "created": "2026-12-10T13:04:57",
-      "status": "herinnerd",
-      "remindedAt": "2026-12-11T09:16:53"
+      "status": "afgerond",
+      "remindedAt": "2026-12-11T09:16:53",
+      "doneAt": "2026-12-12T11:21:45"
     },
     {
       "id": "r-7c41ffbd4d",
@@ -596,6 +597,14 @@
       "created": "2026-12-10T15:36:36",
       "status": "herinnerd",
       "remindedAt": "2026-12-11T09:16:56"
+    },
+    {
+      "id": "r-5c14d26a5d",
+      "text": "AvGW zangles",
+      "due": "2026-12-13T09:00",
+      "created": "2026-12-12T11:30:45",
+      "status": "gepland",
+      "remindedAt": null
     },
     {
       "id": "r-8fdb48c489",
