@@ -438,6 +438,14 @@ html[data-theme="dark"] .sheet {
   font-weight: 750;
 }
 
+.sheet-count {
+  font-size: 13px;
+  font-weight: 650;
+  color: #78716c;
+}
+
+html[data-theme="dark"] .sheet-count { color: #a8a29e; }
+
 .sheet-field {
   display: grid;
   gap: 6px;

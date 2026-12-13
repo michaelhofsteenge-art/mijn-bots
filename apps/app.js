@@ -16,6 +16,8 @@
 
   var apps = [];
   var catalog = [];
+  var fullCatalog = [];
+  var ADDED_KEY = "appoverzicht-added";
   var removing = false;
   var pendingRemove = null;
   var menuArmed = false;
@@ -112,6 +114,44 @@
     if (!saved) return saved;
     return saved.filter(function (item) { return item !== id; });
   }
+
+  function catalogGroup(app) {
+    var url = String((app && (app.url || app.href)) || "");
+    var hint = String((app && app.hint) || "");
+    if (/ts\.net/i.test(url) || /tailscale/i.test(hint)) return "Op deze Mac mini (Tailscale)";
+    if (/\.vercel\.app/i.test(url)) return "Websites (Vercel)";
+    return "In mijn-bots";
+  }
+
+  function groupCatalog(list) {
+    var groups = {};
+    (list || []).forEach(function (app) {
+      if (!app || !app.id) return;
+      var name = catalogGroup(app);
+      if (!groups[name]) groups[name] = [];
+      groups[name].push(app);
+    });
+    var order = ["Op deze Mac mini (Tailscale)", "In mijn-bots", "Websites (Vercel)"];
+    Object.keys(groups).forEach(function (name) {
+      if (order.indexOf(name) < 0) order.push(name);
+      groups[name].sort(function (a, b) {
+        return String(a.name || "").localeCompare(String(b.name || ""), "nl");
+      });
+    });
+    return order.filter(function (name) { return groups[name] && groups[name].length; }).map(function (name) {
+      return { name: name, apps: groups[name] };
+    });
+  }
+
+  function addOptionLabel(app, inOverview) {
+    var name = (app && app.name) || (app && app.id) || "App";
+    if (inOverview) return "✓ " + name + " — staat al in overzicht";
+    return name;
+  }
+
+  function catalogCountLine(total, shown) {
+    return total + (total === 1 ? " app, " : " apps, ") + shown + " in je overzicht";
+  }
   // </launcherManage>
 
   function idList(key) {
@@ -128,7 +168,7 @@
   }
 
   function library() {
-    return mergeLibrary(catalog, customs());
+    return mergeLibrary(mergeLibrary(catalog, fullCatalog), customs());
   }
 
   function libraryApp(id) {
@@ -138,7 +178,13 @@
   }
 
   function refreshApps() {
-    apps = visibleApps(library(), idList(HIDDEN_KEY));
+    var hidden = {};
+    idList(HIDDEN_KEY).forEach(function (id) { hidden[id] = true; });
+    var keep = {};
+    catalog.forEach(function (app) { keep[app.id] = true; });
+    customs().forEach(function (app) { keep[app.id] = true; });
+    idList(ADDED_KEY).forEach(function (id) { keep[id] = true; });
+    apps = library().filter(function (app) { return keep[app.id] && !hidden[app.id]; });
   }
 
   function favs() {
@@ -905,6 +951,7 @@
     var hidden = idList(HIDDEN_KEY);
     if (hidden.indexOf(id) < 0) hidden.push(id);
     writeJson(HIDDEN_KEY, hidden);
+    writeJson(ADDED_KEY, idList(ADDED_KEY).filter(function (item) { return item !== id; }));
     writeJson(ORDER_KEY, orderAfterHide(savedOrder() || arranged().map(function (app) { return app.id; }), id) || []);
     refreshApps();
     renderChips();
@@ -914,6 +961,9 @@
 
   function showApp(id) {
     writeJson(HIDDEN_KEY, idList(HIDDEN_KEY).filter(function (item) { return item !== id; }));
+    var added = idList(ADDED_KEY);
+    if (added.indexOf(id) < 0) added.push(id);
+    writeJson(ADDED_KEY, added);
     refreshApps();
     var ids = orderAfterAdd(arranged().map(function (app) { return app.id; }), id);
     writeJson(ORDER_KEY, ids);
@@ -923,17 +973,28 @@
   }
 
   function fillAddPick() {
-    var missing = absentApps(library(), idList(HIDDEN_KEY));
+    var present = {};
+    apps.forEach(function (app) { present[app.id] = true; });
+    var list = library().filter(function (app) { return app.source !== "custom"; });
+    var shown = list.filter(function (app) { return present[app.id]; }).length;
+    document.getElementById("addCount").textContent = catalogCountLine(list.length, shown);
     addPick.replaceChildren();
     var blank = document.createElement("option");
     blank.value = "";
-    blank.textContent = missing.length ? "Kies een app" : "Geen verborgen apps";
+    blank.textContent = "Kies een app";
     addPick.appendChild(blank);
-    missing.forEach(function (app) {
-      var option = document.createElement("option");
-      option.value = app.id;
-      option.textContent = app.name || app.id;
-      addPick.appendChild(option);
+    groupCatalog(list).forEach(function (group) {
+      var box = document.createElement("optgroup");
+      box.label = group.name;
+      group.apps.forEach(function (app) {
+        var option = document.createElement("option");
+        var on = !!present[app.id];
+        option.value = app.id;
+        option.textContent = addOptionLabel(app, on);
+        option.disabled = on;
+        box.appendChild(option);
+      });
+      addPick.appendChild(box);
     });
     var own = document.createElement("option");
     own.value = "__eigen__";
@@ -1003,6 +1064,7 @@
       return;
     }
     if (!pick || !libraryApp(pick)) { toast("Kies een app."); return; }
+    if (byId(pick)) { toast("Die staat al in je overzicht."); return; }
     var chosen = libraryApp(pick);
     closeSheets();
     showApp(pick);
@@ -1023,15 +1085,22 @@
     if (removing) { removing = false; render(); }
   });
 
-  fetch("apps.json?v=8", { cache: "no-store" })
-    .then(function (res) {
+  function keepApp(app) {
+    return app && typeof app.name === "string" && typeof app.id === "string" && (safeHttp(app.href) || safeHttp(app.url));
+  }
+
+  Promise.all([
+    fetch("apps.json?v=9", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
-    })
-    .then(function (data) {
-      catalog = (data && data.apps || []).filter(function (app) {
-        return app && typeof app.name === "string" && typeof app.id === "string" && (safeHttp(app.href) || safeHttp(app.url));
-      });
+    }),
+    fetch("catalog.json?v=9", { cache: "no-store" }).then(function (res) {
+      return res.ok ? res.json() : { apps: [] };
+    }).catch(function () { return { apps: [] }; })
+  ]).then(function (pair) {
+      catalog = (pair[0] && pair[0].apps || []).filter(keepApp);
+      fullCatalog = (pair[1] && pair[1].apps || []).filter(keepApp);
+      if (!fullCatalog.length) fullCatalog = catalog.slice();
       refreshApps();
       renderChips();
       render();

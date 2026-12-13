@@ -1,0 +1,84 @@
+{
+  "apps": [
+    {
+      "id": "acties",
+      "name": "Akties Michael",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/acties/",
+      "href": "../acties/",
+      "icon": "../acties/icons/icon-192.png",
+      "source": "repo"
+    },
+    {
+      "id": "onderzoek",
+      "name": "App Onderzoek",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/onderzoek/",
+      "href": "../onderzoek/",
+      "icon": "../onderzoek/icons/icon-192.png",
+      "source": "repo"
+    },
+    {
+      "id": "brozus",
+      "name": "Brozus",
+      "url": "https://brozus-website.vercel.app/",
+      "href": "https://brozus-website.vercel.app/",
+      "icon": "",
+      "source": "extra"
+    },
+    {
+      "id": "energieprijs",
+      "name": "Energieprijs",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/energieprijs/",
+      "href": "../energieprijs/",
+      "icon": "../energieprijs/icons/icon-192.png",
+      "source": "repo"
+    },
+    {
+      "id": "fidesofie",
+      "name": "Fidesofie",
+      "url": "https://fidesofie.vercel.app/",
+      "href": "https://fidesofie.vercel.app/",
+      "icon": "",
+      "source": "extra"
+    },
+    {
+      "id": "gespreksverslag",
+      "name": "Gespreksverslag",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8443/",
+      "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8443/",
+      "icon": "",
+      "source": "extra"
+    },
+    {
+      "id": "archief",
+      "name": "Knipselmap",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/archief/",
+      "href": "../archief/",
+      "icon": "../archief/icons/icon-192.png",
+      "source": "repo"
+    },
+    {
+      "id": "print",
+      "name": "Print",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8445/",
+      "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8445/",
+      "icon": "",
+      "source": "extra"
+    },
+    {
+      "id": "samenvat",
+      "name": "Samenvat",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net/",
+      "href": "https://mac-mini-van-michael.tail999b3a.ts.net/",
+      "icon": "",
+      "source": "extra"
+    },
+    {
+      "id": "stichtse-broederschap",
+      "name": "Stichtse Broederschap – Reflectie",
+      "url": "https://stichtse-broederschap.vercel.app/",
+      "href": "https://stichtse-broederschap.vercel.app/",
+      "icon": "",
+      "source": "extra"
+    }
+  ]
+}

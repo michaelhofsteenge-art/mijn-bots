@@ -83,6 +83,17 @@ class FixtureTests(unittest.TestCase):
         self.assertIn("https://samenvat.vercel.app/", urls)
         self.assertFalse(any("mijnbots-api" in url or "/api/" in url for url in urls))
         self.assertFalse(any("niet-meetellen" in url for url in urls))
+        write(self.root / "klad" / "index.html", "<title>Kladblok</title>")
+        write(self.root / "apps" / "index.html", "<title>Overzicht</title>")
+        write(self.root / "index.html", "<title>Leeg</title>")
+        built = {app["id"] for app in discover.build(self.root)["apps"]}
+        catalog = {app["id"]: app for app in discover.build_catalog(self.root)["apps"]}
+        self.assertNotIn("klad", built)
+        self.assertEqual(catalog["klad"]["name"], "Kladblok")
+        self.assertTrue(catalog["klad"]["url"].endswith("/klad/"))
+        self.assertEqual(catalog["klad"]["source"], "repo")
+        self.assertNotIn("apps", catalog)
+        self.assertNotIn("mijn-bots", catalog)
         self.assertFalse(any(url.startswith("https://michaelhofsteenge-art.github.io/mijn-bots/") and app["source"] != "repo"
                              for app, url in ((a, a["url"]) for a in data["apps"])))
 
@@ -196,6 +207,16 @@ class RealRepoTests(unittest.TestCase):
         urls = [app["url"] for app in data["apps"]]
         self.assertFalse(any("mijnbots-api.vercel.app" in url for url in urls))
         self.assertFalse(any("knipselmap-api.vercel.app" in url for url in urls))
+        catalog = discover.build_catalog(ROOT)
+        catalog_ids = [app["id"] for app in catalog["apps"]]
+        for app_id in (
+            "acties", "onderzoek", "energieprijs", "archief",
+            "samenvat", "gespreksverslag", "print", "brozus", "fidesofie", "stichtse-broederschap",
+        ):
+            self.assertIn(app_id, catalog_ids)
+        self.assertNotIn("mijn-bots", catalog_ids)
+        self.assertNotIn("apps", catalog_ids)
+        self.assertEqual(len(catalog_ids), len(set(catalog_ids)))
 
 
 if __name__ == "__main__":
