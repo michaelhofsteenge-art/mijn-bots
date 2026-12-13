@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=9">
+  <link rel="stylesheet" href="app.css?v=10">
   <script>
     (function () {
       var choice = null;
@@ -30,60 +30,19 @@
   </script>
 </head>
 <body>
+  <button type="button" class="theme" id="themeBtn" aria-label="Donkere modus">
+    <span aria-hidden="true" id="themeIcon">🌙</span>
+  </button>
   <div class="app">
-    <header class="top">
-      <div class="brand">
-        <img class="brand-mark" src="icons/icon-192.png" alt="" width="48" height="48">
-        <div>
-          <p class="eyebrow" id="greet">Hallo</p>
-          <h1>App-overzicht</h1>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button type="button" class="orden" id="editRemoveBtn" aria-pressed="false">Bewerken</button>
-        <button type="button" class="theme" id="themeBtn" aria-label="Donkere modus">
-          <span aria-hidden="true" id="themeIcon">🌙</span>
-        </button>
-      </div>
-    </header>
-
-    <div class="lede-row">
-      <p class="lede" id="lede">Eén tik, en je bent er.</p>
-      <button type="button" class="orden" id="addBtn">App toevoegen</button>
-      <button type="button" class="orden" id="editBtn">Ordenen</button>
-    </div>
-
-    <form class="search" role="search" id="searchForm">
-      <label class="sr-only" for="q">Zoek een app</label>
-      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
-        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
-        <path d="M16 16.5L20 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-      </svg>
-      <input id="q" type="search" placeholder="Zoek een app" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button type="button" class="clear" id="clearBtn" hidden aria-label="Zoekveld leegmaken">×</button>
-    </form>
-
-    <div class="chips" id="chips" role="toolbar" aria-label="Filter"></div>
-
+    <h1 class="sr-only">App-overzicht</h1>
     <p class="sr-only" id="status" aria-live="polite"></p>
-
-    <section id="recent" class="block" hidden>
-      <h2>Recent geopend</h2>
-      <div class="recent-row" id="recentRow"></div>
-    </section>
-
     <div id="groups"></div>
-
     <p class="empty" id="empty" hidden></p>
     <p class="error" id="error" hidden>Het overzicht kon niet geladen worden. Controleer je verbinding en ververs de pagina.</p>
-
-    <footer class="foot" id="install">
-      <p>Op je iPhone: open in Safari, tik op Deel en kies <strong>Zet op beginscherm</strong>.</p>
-    </footer>
-  </div>
-  <div class="editbar" id="editbar" hidden>
-    <button type="button" class="reset" id="resetOrder">Volgorde herstellen</button>
-    <button type="button" class="done" id="doneBtn">Klaar</button>
+    <div class="dock">
+      <button type="button" class="add-mini" id="addBtn">+ App</button>
+      <button type="button" class="text-link" id="editBtn">Ordenen</button>
+    </div>
   </div>
   <p class="toast" id="toast" role="status" hidden></p>
   <div class="sheet-back" id="addBack" hidden>
@@ -102,6 +61,7 @@
         </label>
       </div>
       <div class="sheet-actions">
+        <button type="button" class="text-link" id="resetOrder">Volgorde herstellen</button>
         <button type="button" class="sheet-cancel" id="addCancel">Annuleren</button>
         <button type="submit" class="sheet-ok">Toevoegen</button>
       </div>
@@ -119,6 +79,6 @@
   <noscript>
     <p class="noscript">Zet JavaScript aan om de tegels te zien.</p>
   </noscript>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

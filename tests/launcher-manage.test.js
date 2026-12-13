@@ -53,10 +53,11 @@ assert.strictEqual(api.addOptionLabel({ id: "print", name: "Print" }, false), "P
 assert.strictEqual(api.catalogCountLine(11, 9), "11 apps, 9 in je overzicht");
 
 var sw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-assert.ok(sw.indexOf('VERSION = "v9"') > 0);
+assert.ok(sw.indexOf('VERSION = "v10"') > 0);
 var html = fs.readFileSync(path.join(ROOT, "apps/index.html"), "utf8");
 assert.ok(html.indexOf('id="addBtn"') > 0);
-assert.ok(html.indexOf('id="editRemoveBtn"') > 0);
+assert.ok(html.indexOf("+ App") > 0);
+assert.ok(html.indexOf('id="groups"') < html.indexOf('id="addBtn"'));
 assert.ok(html.indexOf("<select") > 0);
 assert.ok(html.indexOf("Annuleren") > 0);
 assert.ok(html.indexOf("Verwijderen") > 0);
