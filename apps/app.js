@@ -240,10 +240,10 @@
     if (hour < 18) return "Goedemiddag";
     return "Goedenavond";
   }
-  greetEl.textContent = greet();
+  if (greetEl) greetEl.textContent = greet();
 
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
-  if (standalone) installEl.hidden = true;
+  if (standalone && installEl) installEl.hidden = true;
 
   function norm(value) {
     return String(value || "").toLocaleLowerCase("nl").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -392,59 +392,12 @@
 
     link.appendChild(markNode(app));
 
-    var cat = document.createElement("span");
-    cat.className = "cat";
-    cat.textContent = app.category || "App";
-    link.appendChild(cat);
-
     var name = document.createElement("span");
     name.className = "name";
-    name.appendChild(document.createTextNode(app.name || "App"));
-    if (isNew(app.addedAt)) {
-      var badge = document.createElement("span");
-      badge.className = "badge";
-      badge.textContent = "Nieuw";
-      name.appendChild(badge);
-    }
+    name.textContent = app.name || "App";
     link.appendChild(name);
 
-    if (app.description) {
-      var desc = document.createElement("span");
-      desc.className = "desc";
-      desc.textContent = app.description;
-      link.appendChild(desc);
-    }
-
-    if (app.hint) {
-      var hint = document.createElement("span");
-      hint.className = "tile-hint";
-      hint.textContent = app.hint;
-      link.appendChild(hint);
-    }
-
-    var star = document.createElement("button");
-    star.type = "button";
-    star.className = "star" + (favs().indexOf(app.id) >= 0 ? " on" : "");
-    star.dataset.fav = app.id;
-    star.setAttribute("aria-pressed", star.classList.contains("on") ? "true" : "false");
-    star.setAttribute("aria-label", (star.classList.contains("on") ? "Haal " : "Zet ") + (app.name || "deze app") + (star.classList.contains("on") ? " van de favorieten" : " bij de favorieten"));
-    var bubble = document.createElement("i");
-    bubble.innerHTML = STAR;
-    star.appendChild(bubble);
-
-    var remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "remove";
-    remove.dataset.remove = app.id;
-    remove.setAttribute("aria-label", (app.name || "Deze app") + " uit het overzicht halen");
-    var minus = document.createElement("span");
-    minus.setAttribute("aria-hidden", "true");
-    minus.textContent = "−";
-    remove.appendChild(minus);
-
     article.appendChild(link);
-    article.appendChild(star);
-    article.appendChild(remove);
     return article;
   }
 
@@ -463,6 +416,7 @@
   }
 
   function renderChips() {
+    if (!chipsEl) return;
     var defs = [{ id: "alle", label: "Alle" }, { id: "fav", label: "Favorieten" }];
     categories().forEach(function (name) { defs.push({ id: name, label: name }); });
     chipsEl.replaceChildren();
@@ -478,6 +432,7 @@
   }
 
   function renderRecent() {
+    if (!recentEl || !recentRow) return;
     if (editing) {
       recentEl.hidden = true;
       recentRow.replaceChildren();
@@ -523,12 +478,8 @@
 
   function paintEditChrome() {
     document.body.classList.toggle("editing", editing);
-    document.body.classList.toggle("removing", removing);
-    editbar.hidden = !editing;
-    editBtn.hidden = editing || removing;
-    addBtn.hidden = editing;
-    editRemoveBtn.setAttribute("aria-pressed", removing ? "true" : "false");
-    editRemoveBtn.textContent = removing ? "Klaar" : "Bewerken";
+    if (editbar) editbar.hidden = true;
+    if (editBtn) editBtn.textContent = editing ? "Klaar" : "Ordenen";
   }
 
   function render() {
@@ -539,42 +490,19 @@
     emptyEl.hidden = true;
     paintEditChrome();
 
-    if (!apps.length) {
-      emptyEl.hidden = !library().length;
-      emptyEl.textContent = library().length ? "Alle apps zijn uit het overzicht. Tik op App toevoegen." : "";
-      statusEl.textContent = emptyEl.textContent || "Geen apps";
-      renderRecent();
-      return;
-    }
-
     if (!list.length) {
       emptyEl.hidden = false;
-      emptyEl.textContent = filter === "fav" && !query
-        ? "Nog geen favorieten. Tik op het sterretje van een app."
-        : "Geen app gevonden" + (query ? " voor “" + query + "”." : ".");
-      statusEl.textContent = emptyEl.textContent;
-      renderRecent();
+      emptyEl.textContent = library().length ? "Alle apps zijn uit het overzicht." : "";
+      statusEl.textContent = emptyEl.textContent || "Geen apps";
       return;
     }
 
-    var titleAll = list.length === apps.length ? ("Alle apps · " + apps.length) : (filter === "fav" ? "Favorieten" : (filter === "alle" ? "Gevonden" : filter));
-    if (parts.pinned.length && parts.rest.length) {
-      groupsEl.appendChild(section("Favorieten", parts.pinned, 0));
-      groupsEl.appendChild(section(filter === "alle" && !query ? "Overige" : titleAll, parts.rest, parts.pinned.length));
-    } else if (parts.pinned.length) {
-      groupsEl.appendChild(section(filter === "alle" && !query ? "Favorieten" : titleAll, parts.pinned, 0));
-    } else {
-      groupsEl.appendChild(section(titleAll, parts.rest, 0));
-    }
+    var grid = document.createElement("div");
+    grid.className = "grid";
+    list.forEach(function (app, i) { grid.appendChild(tileNode(app, i)); });
+    groupsEl.appendChild(grid);
 
-    var noun = list.length === 1 ? "1 app" : list.length + " apps";
-    ledeEl.textContent = editing
-      ? "Sleep een tegel. Daarna tik je op Klaar."
-      : (removing
-        ? "Tik op de min om een app te verbergen."
-        : (list.length === apps.length ? "Eén tik, en je bent er." : noun + " van " + apps.length));
-    statusEl.textContent = noun + (query ? " voor " + query : "");
-    renderRecent();
+    statusEl.textContent = list.length === 1 ? "1 app" : list.length + " apps";
     if (booted) groupsEl.classList.add("settled");
     booted = true;
   }
@@ -597,7 +525,7 @@
     if (fresh) fresh.classList.add("pop");
   }
 
-  chipsEl.addEventListener("click", function (event) {
+  if (chipsEl) chipsEl.addEventListener("click", function (event) {
     var btn = event.target.closest("button[data-filter]");
     if (!btn) return;
     filter = btn.dataset.filter;
@@ -607,7 +535,7 @@
   });
 
   groupsEl.addEventListener("click", onOpen);
-  recentRow.addEventListener("click", onOpen);
+  if (recentRow) recentRow.addEventListener("click", onOpen);
 
   function onOpen(event) {
     var remove = event.target.closest("button.remove");
@@ -641,14 +569,14 @@
     remember(link.dataset.id);
   }
 
-  input.addEventListener("input", function () {
+  if (input) input.addEventListener("input", function () {
     query = input.value.trim();
     clearBtn.hidden = !input.value;
     if (editing && !canReorder()) editing = false;
     render();
   });
 
-  clearBtn.addEventListener("click", function () {
+  if (clearBtn) clearBtn.addEventListener("click", function () {
     input.value = "";
     query = "";
     clearBtn.hidden = true;
@@ -656,7 +584,8 @@
     render();
   });
 
-  document.getElementById("searchForm").addEventListener("submit", function (event) {
+  var searchForm = document.getElementById("searchForm");
+  if (searchForm) searchForm.addEventListener("submit", function (event) {
     event.preventDefault();
     input.blur();
   });
@@ -699,24 +628,14 @@
     render();
   }
 
-  editRemoveBtn.addEventListener("click", function () {
+  if (editBtn) editBtn.addEventListener("click", function () {
     if (editing) exitEdit();
-    removing = !removing;
-    closeTileMenu();
-    closeSheets();
-    render();
+    else enterEdit();
   });
-
-  editBtn.addEventListener("click", function () {
-    if (removing) {
-      removing = false;
-      render();
-    }
-    enterEdit();
-  });
-  doneBtn.addEventListener("click", exitEdit);
-  resetBtn.addEventListener("click", function () {
+  if (doneBtn) doneBtn.addEventListener("click", exitEdit);
+  if (resetBtn) resetBtn.addEventListener("click", function () {
     try { localStorage.removeItem(ORDER_KEY); } catch (e) {}
+    closeSheets();
     render();
     toast("Standaardvolgorde terug.");
   });
@@ -911,15 +830,29 @@
     var menu = document.createElement("div");
     menu.className = "tile-menu";
     menu.setAttribute("role", "menu");
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "Verwijderen";
-    btn.addEventListener("click", function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      askRemove(id);
-    });
-    menu.appendChild(btn);
+    function menuBtn(label, className, fn) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      if (className) button.className = className;
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeTileMenu();
+        fn();
+      });
+      return button;
+    }
+    menu.appendChild(menuBtn(editing ? "Klaar" : "Ordenen", "", function () {
+      if (editing) exitEdit();
+      else enterEdit();
+    }));
+    menu.appendChild(menuBtn("Verwijderen", "danger", function () { askRemove(id); }));
+    menu.appendChild(menuBtn("Volgorde herstellen", "", function () {
+      try { localStorage.removeItem(ORDER_KEY); } catch (e) {}
+      render();
+      toast("Standaardvolgorde terug.");
+    }));
     document.body.appendChild(menu);
     var rect = tile.getBoundingClientRect();
     var width = menu.offsetWidth;
@@ -1090,11 +1023,11 @@
   }
 
   Promise.all([
-    fetch("apps.json?v=9", { cache: "no-store" }).then(function (res) {
+    fetch("apps.json?v=10", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
     }),
-    fetch("catalog.json?v=9", { cache: "no-store" }).then(function (res) {
+    fetch("catalog.json?v=10", { cache: "no-store" }).then(function (res) {
       return res.ok ? res.json() : { apps: [] };
     }).catch(function () { return { apps: [] }; })
   ]).then(function (pair) {
