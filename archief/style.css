@@ -83,6 +83,8 @@ a { color: var(--accent-2); }
   color: inherit;
   font-size: 20px;
 }
+#searchBtn { display: grid; place-items: center; padding: 0; }
+.top-search { flex: 1; min-width: 0; }
 .back-btn { font-size: 28px; line-height: 1; }
 .icon-btn.spin { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -123,6 +125,35 @@ input[type="url"], input[type="text"], input[type="password"], input[type="searc
 }
 textarea { min-height: 72px; resize: vertical; line-height: 1.35; }
 input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+.top-search input {
+  min-height: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--hdr-fg);
+  padding: 0 14px;
+}
+.top-search input::placeholder { color: rgba(255, 255, 255, 0.72); }
+.top-search input:focus { outline-color: rgba(255, 255, 255, 0.85); }
+.search-filters { display: flex; gap: 6px; align-items: center; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.search-filters select {
+  flex: none;
+  width: auto;
+  max-width: 46vw;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.row mark {
+  background: #FDE68A;
+  color: #1C1917;
+  border-radius: 2px;
+  padding: 0 1px;
+}
 select { background: var(--bg); }
 
 .btn, .btn-ghost, .btn-danger {

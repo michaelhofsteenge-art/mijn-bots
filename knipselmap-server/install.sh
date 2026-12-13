@@ -25,7 +25,7 @@ fi
 
 echo "Installeren naar $APP (node: $NODE)"
 mkdir -p "$APP/knipselmap-server/scripts" "$APP/knipselmap-api/lib" "$DEST/data" "$DEST/logs"
-cp "$SRC/server.js" "$SRC/db.js" "$SRC/factcheck.js" "$SRC/status.js" "$SRC/folders.js" "$APP/knipselmap-server/"
+cp "$SRC/server.js" "$SRC/db.js" "$SRC/factcheck.js" "$SRC/status.js" "$SRC/folders.js" "$SRC/search.js" "$APP/knipselmap-server/"
 cp "$SRC/scripts/restore-snapshot.js" "$SRC/scripts/recategorize.js" "$SRC/scripts/factcheck-progress.js" "$SRC/scripts/recheck-nondutch.js" "$APP/knipselmap-server/scripts/"
 cp "$REPO/knipselmap-api/lib/"*.js "$APP/knipselmap-api/lib/"
 

@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261212j">
+  <link rel="stylesheet" href="style.css?v=20261213a">
   <script>
     (function () {
       var t = null;
@@ -34,6 +34,10 @@
       <h1 id="title">Knipselmap</h1>
       <p class="sub" id="sub">Archief</p>
     </div>
+    <div class="top-search" id="topSearch" hidden>
+      <input type="search" id="q" placeholder="Zoek een video of bericht" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Zoeken">
+    </div>
+    <button type="button" class="icon-btn" id="searchBtn" aria-label="Zoeken"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg></button>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Licht of donker">◐</button>
     <button type="button" class="icon-btn" id="refreshBtn" aria-label="Vernieuwen">↻</button>
   </header>
@@ -45,8 +49,8 @@
     <button type="button" data-tab="meer"><span aria-hidden="true">•••</span>Meer</button>
   </nav>
   <div class="toast" id="toast" hidden role="status"></div>
-  <script src="logic.js?v=20261212j"></script>
-  <script src="config.js?v=20261212j"></script>
-  <script src="app.js?v=20261212j"></script>
+  <script src="logic.js?v=20261213a"></script>
+  <script src="config.js?v=20261213a"></script>
+  <script src="app.js?v=20261213a"></script>
 </body>
 </html>

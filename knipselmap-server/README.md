@@ -89,6 +89,12 @@ node knipselmap-server/scripts/factcheck-progress.js
 
 Geen extra launchd-taak. `bash knipselmap-server/install.sh` zet de nieuwe server neer; de factcheck-lus zit daarin.
 
+## Zoeken
+
+`GET /api/search?q=israel&category=israel-gaza&platform=instagram&video=1` zoekt in titel, beschrijving, auteur, transcript, samenvatting, factcheck, url, platform en map. Hoofdletters en accenten tellen niet (`israel` vindt `Israël`). Meerdere woorden moeten allemaal voorkomen. Titelmatches staan bovenaan, daarna de nieuwste. `video=1` of `type=video` beperkt tot video's.
+
+Geen extra taak. `bash knipselmap-server/install.sh` zet `search.js` mee.
+
 ## Factcheck
 
 `POST /api/items/<id>/factcheck` zet het knipsel in een eigen wachtrij. De server praat met de samenvat-app op `SAMENVAT_URL` (standaard `http://127.0.0.1:8765`): `POST /api/check`, daarna pollen tot `klaar` of `fout`. Eén factcheck tegelijk. Bij weinig tekst en een video gaat de link mee, anders titel, beschrijving, notitie, tekst en transcript. Opnieuw tikken mag.
