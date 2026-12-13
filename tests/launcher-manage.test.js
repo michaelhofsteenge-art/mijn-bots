@@ -8,7 +8,7 @@ var path = require("path");
 var ROOT = path.join(__dirname, "..");
 var src = fs.readFileSync(path.join(ROOT, "apps/app.js"), "utf8");
 var block = src.split("// <launcherManage>")[1].split("// </launcherManage>")[0];
-var api = new Function(block + "\nreturn { mergeLibrary: mergeLibrary, visibleApps: visibleApps, absentApps: absentApps, orderAfterAdd: orderAfterAdd, orderAfterHide: orderAfterHide };")();
+var api = new Function(block + "\nreturn { mergeLibrary: mergeLibrary, visibleApps: visibleApps, absentApps: absentApps, orderAfterAdd: orderAfterAdd, orderAfterHide: orderAfterHide, catalogGroup: catalogGroup, groupCatalog: groupCatalog, addOptionLabel: addOptionLabel, catalogCountLine: catalogCountLine };")();
 
 var catalog = [
   { id: "acties", name: "Akties" },
@@ -31,8 +31,29 @@ assert.deepStrictEqual(api.orderAfterAdd(["acties", "archief", "print"], "archie
 assert.deepStrictEqual(api.orderAfterHide(["acties", "archief", "print"], "archief"), ["acties", "print"]);
 assert.strictEqual(api.orderAfterHide(null, "archief"), null);
 
+assert.strictEqual(api.catalogGroup({ url: "https://mac-mini-van-michael.tail999b3a.ts.net:8445/" }), "Op deze Mac mini (Tailscale)");
+assert.strictEqual(api.catalogGroup({ url: "https://brozus-website.vercel.app/" }), "Websites (Vercel)");
+assert.strictEqual(api.catalogGroup({ href: "../archief/", url: "https://michaelhofsteenge-art.github.io/mijn-bots/archief/" }), "In mijn-bots");
+var grouped = api.groupCatalog([
+  { id: "print", name: "Print", url: "https://mac-mini-van-michael.tail999b3a.ts.net:8445/" },
+  { id: "samenvat", name: "Samenvat", url: "https://mac-mini-van-michael.tail999b3a.ts.net/" },
+  { id: "archief", name: "Knipselmap", url: "https://michaelhofsteenge-art.github.io/mijn-bots/archief/" },
+  { id: "acties", name: "Akties Michael", url: "https://michaelhofsteenge-art.github.io/mijn-bots/acties/" },
+  { id: "fidesofie", name: "Fidesofie", url: "https://fidesofie.vercel.app/" }
+]);
+assert.deepStrictEqual(grouped.map(function (group) { return group.name; }), [
+  "Op deze Mac mini (Tailscale)",
+  "In mijn-bots",
+  "Websites (Vercel)"
+]);
+assert.deepStrictEqual(grouped[0].apps.map(function (app) { return app.id; }), ["print", "samenvat"]);
+assert.deepStrictEqual(grouped[1].apps.map(function (app) { return app.id; }), ["acties", "archief"]);
+assert.strictEqual(api.addOptionLabel({ id: "archief", name: "Knipselmap" }, true), "✓ Knipselmap — staat al in overzicht");
+assert.strictEqual(api.addOptionLabel({ id: "print", name: "Print" }, false), "Print");
+assert.strictEqual(api.catalogCountLine(11, 9), "11 apps, 9 in je overzicht");
+
 var sw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-assert.ok(sw.indexOf('VERSION = "v8"') > 0);
+assert.ok(sw.indexOf('VERSION = "v9"') > 0);
 var html = fs.readFileSync(path.join(ROOT, "apps/index.html"), "utf8");
 assert.ok(html.indexOf('id="addBtn"') > 0);
 assert.ok(html.indexOf('id="editRemoveBtn"') > 0);

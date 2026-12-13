@@ -29,6 +29,19 @@ PAGES_BASE = os.environ.get(
 ).rstrip("/")
 OWN_HOST = urlparse(PAGES_BASE).netloc.lower()
 LAUNCHER_DIR = "apps"
+# Top-level mappen die geen app zijn: het overzicht zelf, tests, scripts
+# en gedeelde spullen (iconen, update-teksten).
+CATALOG_SKIP = {
+    "apps",
+    "tests",
+    "scripts",
+    "updates",
+    "icons",
+    "node_modules",
+    "__pycache__",
+    ".github",
+    ".venv",
+}
 SKIP_DIRS = {
     "updates",
     "tests",
@@ -626,6 +639,61 @@ def sort_apps(apps: list[dict]) -> list[dict]:
     return sorted(apps, key=key)
 
 
+def iter_top_index_dirs(root: Path):
+    """Elke map direct onder de repo met een index.html, ook zonder manifest."""
+    if not root.is_dir():
+        return
+    for child in sorted(root.iterdir(), key=lambda path: path.name.casefold()):
+        if not child.is_dir() or child.name.startswith("."):
+            continue
+        if child.name in CATALOG_SKIP or child.name in SKIP_DIRS:
+            continue
+        if (child / "index.html").is_file():
+            yield child
+
+
+def catalog_record_for(root: Path, directory: Path) -> dict:
+    rel = directory.relative_to(root)
+    meta = load_launcher_meta(directory)
+    manifest = load_manifest(directory)
+    html = html_of(directory)
+    name = clean_text(
+        meta.get("name") or manifest.get("name") or manifest.get("short_name") or html_title(html) or directory.name,
+        60,
+    )
+    icon_src = str(meta.get("icon") or "").strip() or pick_icon_src(manifest, html)
+    return {
+        "id": str(meta.get("id") or "").strip() or app_id_for(rel),
+        "name": name or directory.name,
+        "url": url_for(rel),
+        "href": href_for(rel),
+        "icon": resolve_icon(directory, root, icon_src),
+        "source": "repo",
+    }
+
+
+def build_catalog(root: Path | None = None) -> dict:
+    """Volledige lijst voor App toevoegen: repomappen plus apps.json/extra-apps."""
+    root = root or repo_root()
+    by_id = {}
+    for app in build(root)["apps"]:
+        by_id[app["id"]] = {
+            "id": app["id"],
+            "name": app["name"],
+            "url": app["url"],
+            "href": app.get("href") or app["url"],
+            "icon": app.get("icon") or "",
+            "source": app.get("source") or "apps",
+        }
+    for directory in iter_top_index_dirs(root):
+        record = catalog_record_for(root, directory)
+        if is_home_tile(record) or record["id"] in by_id:
+            continue
+        by_id[record["id"]] = record
+    apps = sorted(by_id.values(), key=lambda app: (app["name"].casefold(), app["id"]))
+    return {"apps": apps}
+
+
 def is_home_tile(app: dict) -> bool:
     """De lege startpagina hoort niet in het overzicht, uit geen enkele bron."""
     url = str(app.get("url") or "").rstrip("/")
@@ -653,18 +721,24 @@ def main(argv: list[str] | None = None) -> int:
     root = repo_root()
     check = "--check" in argv
     text = dump(build(root))
+    catalog_text = dump(build_catalog(root))
     dest = root / LAUNCHER_DIR / "apps.json"
+    catalog_dest = root / LAUNCHER_DIR / "catalog.json"
     if check:
         current = dest.read_text(encoding="utf-8") if dest.is_file() else ""
-        if current != text:
-            print("apps/apps.json is verouderd. Draai: python3 scripts/discover_apps.py", file=sys.stderr)
+        current_catalog = catalog_dest.read_text(encoding="utf-8") if catalog_dest.is_file() else ""
+        if current != text or current_catalog != catalog_text:
+            print("apps/apps.json of apps/catalog.json is verouderd. Draai: python3 scripts/discover_apps.py", file=sys.stderr)
             return 1
         print(f"apps.json is bij ({text.count(chr(10))} regels)")
         return 0
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(text, encoding="utf-8")
+    catalog_dest.write_text(catalog_text, encoding="utf-8")
     count = text.count('"source"')
+    catalog_count = catalog_text.count('"id"')
     print(f"{count} apps geschreven naar {dest.relative_to(root)}")
+    print(f"{catalog_count} apps in {catalog_dest.relative_to(root)}")
     return 0
 
 
