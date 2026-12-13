@@ -696,6 +696,7 @@ html[data-theme="dark"] .sheet input {
   outline-offset: 3px;
 }
 
+/* Telefoon: vier kleine kolommen. Vanaf 600px en 1000px worden icoon en tegel groter. */
 @media (min-width: 600px) {
   .app {
     width: min(1100px, 100%);
