@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
   <script>
     (function () {
       var choice = null;
@@ -39,13 +39,17 @@
           <h1>App-overzicht</h1>
         </div>
       </div>
-      <button type="button" class="theme" id="themeBtn" aria-label="Donkere modus">
-        <span aria-hidden="true" id="themeIcon">🌙</span>
-      </button>
+      <div class="top-actions">
+        <button type="button" class="orden" id="editRemoveBtn" aria-pressed="false">Bewerken</button>
+        <button type="button" class="theme" id="themeBtn" aria-label="Donkere modus">
+          <span aria-hidden="true" id="themeIcon">🌙</span>
+        </button>
+      </div>
     </header>
 
     <div class="lede-row">
       <p class="lede" id="lede">Eén tik, en je bent er.</p>
+      <button type="button" class="orden" id="addBtn">App toevoegen</button>
       <button type="button" class="orden" id="editBtn">Ordenen</button>
     </div>
 
@@ -82,9 +86,38 @@
     <button type="button" class="done" id="doneBtn">Klaar</button>
   </div>
   <p class="toast" id="toast" role="status" hidden></p>
+  <div class="sheet-back" id="addBack" hidden>
+    <form class="sheet" id="addForm">
+      <h2>App toevoegen</h2>
+      <label class="sheet-field">App
+        <select id="addPick"></select>
+      </label>
+      <div id="customFields" hidden>
+        <label class="sheet-field">Naam
+          <input id="addName" type="text" maxlength="60" autocomplete="off" enterkeyhint="next">
+        </label>
+        <label class="sheet-field">Adres
+          <input id="addUrl" type="url" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-cancel" id="addCancel">Annuleren</button>
+        <button type="submit" class="sheet-ok">Toevoegen</button>
+      </div>
+    </form>
+  </div>
+  <div class="sheet-back" id="confirmBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+      <p id="confirmText"></p>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-cancel" id="confirmCancel">Annuleren</button>
+        <button type="button" class="sheet-danger" id="confirmOk">Verwijderen</button>
+      </div>
+    </div>
+  </div>
   <noscript>
     <p class="noscript">Zet JavaScript aan om de tegels te zien.</p>
   </noscript>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

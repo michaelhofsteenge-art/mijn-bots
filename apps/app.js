@@ -5,6 +5,8 @@
   var FAV_KEY = "appoverzicht-favs";
   var RECENT_KEY = "appoverzicht-recent";
   var ORDER_KEY = "appoverzicht-order";
+  var HIDDEN_KEY = "appoverzicht-hidden";
+  var CUSTOM_KEY = "appoverzicht-custom";
   var NEW_DAYS = 14;
   var HOLD_MS = 460;
   var SCROLL_SLOP = 12;
@@ -13,6 +15,10 @@
   var STAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.1l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.1 6.9 18.8l1-5.7-4.1-4 5.7-.8L12 3.1z"></path></svg>';
 
   var apps = [];
+  var catalog = [];
+  var removing = false;
+  var pendingRemove = null;
+  var menuArmed = false;
   var query = "";
   var filter = "alle";
   var booted = false;
@@ -38,6 +44,16 @@
   var themeIcon = document.getElementById("themeIcon");
   var installEl = document.getElementById("install");
   var editBtn = document.getElementById("editBtn");
+  var editRemoveBtn = document.getElementById("editRemoveBtn");
+  var addBtn = document.getElementById("addBtn");
+  var addBack = document.getElementById("addBack");
+  var addForm = document.getElementById("addForm");
+  var addPick = document.getElementById("addPick");
+  var customFields = document.getElementById("customFields");
+  var addName = document.getElementById("addName");
+  var addUrl = document.getElementById("addUrl");
+  var confirmBack = document.getElementById("confirmBack");
+  var confirmText = document.getElementById("confirmText");
   var editbar = document.getElementById("editbar");
   var doneBtn = document.getElementById("doneBtn");
   var resetBtn = document.getElementById("resetOrder");
@@ -55,6 +71,74 @@
 
   function writeJson(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  // <launcherManage>
+  function mergeLibrary(catalogApps, customApps) {
+    var seen = {};
+    var out = [];
+    (catalogApps || []).forEach(function (app) {
+      if (!app || !app.id || seen[app.id]) return;
+      seen[app.id] = true;
+      out.push(app);
+    });
+    (customApps || []).forEach(function (app) {
+      if (!app || !app.id || seen[app.id]) return;
+      seen[app.id] = true;
+      out.push(app);
+    });
+    return out;
+  }
+
+  function visibleApps(library, hidden) {
+    var hide = {};
+    (hidden || []).forEach(function (id) { hide[id] = true; });
+    return (library || []).filter(function (app) { return app && app.id && !hide[app.id]; });
+  }
+
+  function absentApps(library, hidden) {
+    var hide = {};
+    (hidden || []).forEach(function (id) { hide[id] = true; });
+    return (library || []).filter(function (app) { return app && app.id && hide[app.id]; });
+  }
+
+  function orderAfterAdd(currentIds, id) {
+    var list = (currentIds || []).filter(function (item) { return item !== id; });
+    list.push(id);
+    return list;
+  }
+
+  function orderAfterHide(saved, id) {
+    if (!saved) return saved;
+    return saved.filter(function (item) { return item !== id; });
+  }
+  // </launcherManage>
+
+  function idList(key) {
+    var list = readJson(key, []);
+    return Array.isArray(list) ? list.filter(function (id) { return typeof id === "string"; }) : [];
+  }
+
+  function customs() {
+    var list = readJson(CUSTOM_KEY, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (app) {
+      return app && typeof app.id === "string" && typeof app.name === "string" && safeHttp(app.url);
+    });
+  }
+
+  function library() {
+    return mergeLibrary(catalog, customs());
+  }
+
+  function libraryApp(id) {
+    var list = library();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function refreshApps() {
+    apps = visibleApps(library(), idList(HIDDEN_KEY));
   }
 
   function favs() {
@@ -302,8 +386,19 @@
     bubble.innerHTML = STAR;
     star.appendChild(bubble);
 
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.dataset.remove = app.id;
+    remove.setAttribute("aria-label", (app.name || "Deze app") + " uit het overzicht halen");
+    var minus = document.createElement("span");
+    minus.setAttribute("aria-hidden", "true");
+    minus.textContent = "−";
+    remove.appendChild(minus);
+
     article.appendChild(link);
     article.appendChild(star);
+    article.appendChild(remove);
     return article;
   }
 
@@ -382,8 +477,12 @@
 
   function paintEditChrome() {
     document.body.classList.toggle("editing", editing);
+    document.body.classList.toggle("removing", removing);
     editbar.hidden = !editing;
-    editBtn.hidden = editing;
+    editBtn.hidden = editing || removing;
+    addBtn.hidden = editing;
+    editRemoveBtn.setAttribute("aria-pressed", removing ? "true" : "false");
+    editRemoveBtn.textContent = removing ? "Klaar" : "Bewerken";
   }
 
   function render() {
@@ -395,7 +494,10 @@
     paintEditChrome();
 
     if (!apps.length) {
-      statusEl.textContent = "Geen apps";
+      emptyEl.hidden = !library().length;
+      emptyEl.textContent = library().length ? "Alle apps zijn uit het overzicht. Tik op App toevoegen." : "";
+      statusEl.textContent = emptyEl.textContent || "Geen apps";
+      renderRecent();
       return;
     }
 
@@ -422,7 +524,9 @@
     var noun = list.length === 1 ? "1 app" : list.length + " apps";
     ledeEl.textContent = editing
       ? "Sleep een tegel. Daarna tik je op Klaar."
-      : (list.length === apps.length ? "Eén tik, en je bent er." : noun + " van " + apps.length);
+      : (removing
+        ? "Tik op de min om een app te verbergen."
+        : (list.length === apps.length ? "Eén tik, en je bent er." : noun + " van " + apps.length));
     statusEl.textContent = noun + (query ? " voor " + query : "");
     renderRecent();
     if (booted) groupsEl.classList.add("settled");
@@ -460,6 +564,13 @@
   recentRow.addEventListener("click", onOpen);
 
   function onOpen(event) {
+    var remove = event.target.closest("button.remove");
+    if (remove) {
+      event.preventDefault();
+      event.stopPropagation();
+      askRemove(remove.dataset.remove);
+      return;
+    }
     var star = event.target.closest("button.star");
     if (star) {
       event.preventDefault();
@@ -477,7 +588,7 @@
       dragMoved = false;
       return;
     }
-    if (editing || suppressClick) {
+    if (editing || removing || suppressClick) {
       event.preventDefault();
       return;
     }
@@ -528,6 +639,8 @@
       toast(filterReason());
       return;
     }
+    removing = false;
+    closeTileMenu();
     editing = true;
     armSuppress();
     render();
@@ -540,7 +653,21 @@
     render();
   }
 
-  editBtn.addEventListener("click", enterEdit);
+  editRemoveBtn.addEventListener("click", function () {
+    if (editing) exitEdit();
+    removing = !removing;
+    closeTileMenu();
+    closeSheets();
+    render();
+  });
+
+  editBtn.addEventListener("click", function () {
+    if (removing) {
+      removing = false;
+      render();
+    }
+    enterEdit();
+  });
   doneBtn.addEventListener("click", exitEdit);
   resetBtn.addEventListener("click", function () {
     try { localStorage.removeItem(ORDER_KEY); } catch (e) {}
@@ -654,21 +781,22 @@
 
   function onPointerDown(event) {
     if (event.button != null && event.button !== 0) return;
-    if (event.target.closest("button.star")) return;
+    if (event.target.closest("button.star, button.remove, .tile-menu, .sheet")) return;
     var tile = event.target.closest(".tile");
     if (!tile || !groupsEl.contains(tile)) return;
+    closeTileMenu();
     press = {
       id: tile.dataset.id,
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      timer: null
+      timer: null,
+      held: false
     };
-    if (editing) return;
     press.timer = setTimeout(function () {
       if (!press) return;
+      press.held = true;
       press.timer = null;
-      enterEdit();
     }, HOLD_MS);
   }
 
@@ -677,14 +805,22 @@
       var dx = event.clientX - press.x;
       var dy = event.clientY - press.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      if (!editing) {
+      if (!press.held) {
         if (dist > SCROLL_SLOP) {
           clearTimeout(press.timer);
           press = null;
         }
-      } else if (!drag && dist > DRAG_SLOP) {
-        var tile = groupsEl.querySelector('.tile[data-id="' + cssAttr(press.id) + '"]');
+      } else if (!drag && !removing && dist > DRAG_SLOP && canReorder()) {
+        var heldId = press.id;
+        if (!editing) {
+          editing = true;
+          render();
+        }
+        var tile = groupsEl.querySelector('.tile[data-id="' + cssAttr(heldId) + '"]');
         if (tile) beginDrag(tile, event);
+      } else if (!drag && removing && dist > SCROLL_SLOP) {
+        clearTimeout(press.timer);
+        press = null;
       }
     }
     if (drag) moveDrag(event);
@@ -692,9 +828,17 @@
 
   function onPointerUp(event) {
     if (press && event.pointerId !== press.pointerId) return;
+    var held = press && press.held && !drag;
+    var heldId = press && press.id;
     if (press && press.timer) clearTimeout(press.timer);
     if (drag) finishDrag();
     press = null;
+    if (held && heldId && !dragMoved) {
+      menuArmed = true;
+      showTileMenu(heldId);
+      armSuppress();
+      setTimeout(function () { menuArmed = false; }, 400);
+    }
   }
 
   groupsEl.addEventListener("pointerdown", onPointerDown);
@@ -708,15 +852,187 @@
     if (event.target.closest(".tile")) event.preventDefault();
   });
 
-  fetch("apps.json?v=5", { cache: "no-store" })
+  function closeTileMenu() {
+    var menu = document.querySelector(".tile-menu");
+    if (menu) menu.remove();
+  }
+
+  function showTileMenu(id) {
+    closeTileMenu();
+    var app = byId(id);
+    var tile = groupsEl.querySelector('.tile[data-id="' + cssAttr(id) + '"]');
+    if (!app || !tile) return;
+    var menu = document.createElement("div");
+    menu.className = "tile-menu";
+    menu.setAttribute("role", "menu");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Verwijderen";
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      askRemove(id);
+    });
+    menu.appendChild(btn);
+    document.body.appendChild(menu);
+    var rect = tile.getBoundingClientRect();
+    var width = menu.offsetWidth;
+    var height = menu.offsetHeight;
+    var left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+    var top = rect.top - height - 8;
+    if (top < 8) top = Math.min(rect.bottom + 8, window.innerHeight - height - 8);
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+  }
+
+  function closeSheets() {
+    addBack.hidden = true;
+    confirmBack.hidden = true;
+    pendingRemove = null;
+  }
+
+  function askRemove(id) {
+    var app = byId(id) || libraryApp(id);
+    if (!app) return;
+    closeTileMenu();
+    pendingRemove = id;
+    confirmText.textContent = (app.name || "Deze app") + " uit het overzicht halen?";
+    confirmBack.hidden = false;
+    document.getElementById("confirmCancel").focus();
+  }
+
+  function hideApp(id) {
+    var hidden = idList(HIDDEN_KEY);
+    if (hidden.indexOf(id) < 0) hidden.push(id);
+    writeJson(HIDDEN_KEY, hidden);
+    writeJson(ORDER_KEY, orderAfterHide(savedOrder() || arranged().map(function (app) { return app.id; }), id) || []);
+    refreshApps();
+    renderChips();
+    render();
+    toast("Uit het overzicht.");
+  }
+
+  function showApp(id) {
+    writeJson(HIDDEN_KEY, idList(HIDDEN_KEY).filter(function (item) { return item !== id; }));
+    refreshApps();
+    var ids = orderAfterAdd(arranged().map(function (app) { return app.id; }), id);
+    writeJson(ORDER_KEY, ids);
+    refreshApps();
+    renderChips();
+    render();
+  }
+
+  function fillAddPick() {
+    var missing = absentApps(library(), idList(HIDDEN_KEY));
+    addPick.replaceChildren();
+    var blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = missing.length ? "Kies een app" : "Geen verborgen apps";
+    addPick.appendChild(blank);
+    missing.forEach(function (app) {
+      var option = document.createElement("option");
+      option.value = app.id;
+      option.textContent = app.name || app.id;
+      addPick.appendChild(option);
+    });
+    var own = document.createElement("option");
+    own.value = "__eigen__";
+    own.textContent = "Eigen link";
+    addPick.appendChild(own);
+    customFields.hidden = true;
+    addName.value = "";
+    addUrl.value = "";
+  }
+
+  function openAdd() {
+    if (editing) exitEdit();
+    removing = false;
+    closeTileMenu();
+    fillAddPick();
+    addBack.hidden = false;
+    addPick.focus();
+    render();
+  }
+
+  addPick.addEventListener("change", function () {
+    customFields.hidden = addPick.value !== "__eigen__";
+  });
+
+  document.getElementById("addCancel").addEventListener("click", closeSheets);
+  document.getElementById("confirmCancel").addEventListener("click", closeSheets);
+  addBack.addEventListener("click", function (event) {
+    if (event.target === addBack) closeSheets();
+  });
+  confirmBack.addEventListener("click", function (event) {
+    if (event.target === confirmBack) closeSheets();
+  });
+  document.getElementById("confirmOk").addEventListener("click", function () {
+    var id = pendingRemove;
+    closeSheets();
+    if (id) hideApp(id);
+  });
+
+  addForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var pick = addPick.value;
+    if (pick === "__eigen__") {
+      var name = addName.value.trim();
+      var url = safeHttp(addUrl.value.trim());
+      if (!name) { toast("Vul een naam in."); return; }
+      if (!url) { toast("Gebruik een http(s)-adres."); return; }
+      var custom = {
+        id: "eigen-" + Date.now().toString(36),
+        name: name,
+        description: "Eigen link",
+        category: "Overig",
+        emoji: "🔗",
+        icon: "",
+        href: url,
+        url: url,
+        color: "#7C3AED",
+        colorEnd: "#4C1D95",
+        addedAt: new Date().toISOString().slice(0, 10),
+        source: "custom"
+      };
+      var list = customs();
+      list.push(custom);
+      writeJson(CUSTOM_KEY, list);
+      closeSheets();
+      showApp(custom.id);
+      toast(name + " staat erbij.");
+      return;
+    }
+    if (!pick || !libraryApp(pick)) { toast("Kies een app."); return; }
+    var chosen = libraryApp(pick);
+    closeSheets();
+    showApp(pick);
+    toast((chosen.name || "App") + " staat erbij.");
+  });
+
+  addBtn.addEventListener("click", openAdd);
+
+  document.addEventListener("click", function (event) {
+    if (menuArmed) return;
+    if (!event.target.closest(".tile-menu")) closeTileMenu();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (!confirmBack.hidden || !addBack.hidden) { closeSheets(); return; }
+    if (document.querySelector(".tile-menu")) { closeTileMenu(); return; }
+    if (removing) { removing = false; render(); }
+  });
+
+  fetch("apps.json?v=8", { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
     })
     .then(function (data) {
-      apps = (data && data.apps || []).filter(function (app) {
-        return app && typeof app.name === "string" && (safeHttp(app.href) || safeHttp(app.url));
+      catalog = (data && data.apps || []).filter(function (app) {
+        return app && typeof app.name === "string" && typeof app.id === "string" && (safeHttp(app.href) || safeHttp(app.url));
       });
+      refreshApps();
       renderChips();
       render();
     })
