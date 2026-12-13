@@ -16,7 +16,9 @@ const { openStore } = require("./db");
 const { installPresenters, queueFactcheck, startFactcheck, backfill } = require("./factcheck");
 const { readStatus, writeStatus, workerAt } = require("./status");
 const folders = require("./folders");
+const { searchItems } = require("./search");
 const logic = require("../knipselmap-api/lib/logic");
+const model = require("../knipselmap-api/lib/model");
 
 function loadEnv(file) {
   if (!file || !fs.existsSync(file)) return;
@@ -128,6 +130,38 @@ function createServer(storeInstance, options) {
           newLinks: meta.newLinks || 0,
           workerAt: workerAt(snap.items)
         });
+      } catch (err) {
+        httpApi.sendJson(res, err.status || 500, { error: err.message || "Fout" });
+      }
+      return;
+    }
+    if (method === "GET" && slug.length === 1 && slug[0] === "search") {
+      httpApi.applyCors({ headers: req.headers }, res);
+      try {
+        if (!httpApi.authorized({ headers: req.headers })) {
+          httpApi.sendJson(res, 401, { error: "Onjuiste of ontbrekende sleutel." });
+          return;
+        }
+        const category = url.searchParams.get("category") || "";
+        if (category && !logic.categoryById(category)) {
+          httpApi.sendJson(res, 400, { error: "Onbekende map." });
+          return;
+        }
+        const type = url.searchParams.get("type") || "";
+        const video = url.searchParams.get("video") || "";
+        const snap = await storeInstance.readDb();
+        const found = searchItems(snap.items, {
+          q: url.searchParams.get("q") || "",
+          category: category,
+          platform: url.searchParams.get("platform") || "",
+          video: video === "1" || video === "true" || type === "video"
+        });
+        const items = found.hits.map((hit) => {
+          const row = model.summarize(hit.item);
+          row.matchSnippet = hit.snippet || "";
+          return row;
+        });
+        httpApi.sendJson(res, 200, { q: url.searchParams.get("q") || "", total: found.total, items: items });
       } catch (err) {
         httpApi.sendJson(res, err.status || 500, { error: err.message || "Fout" });
       }

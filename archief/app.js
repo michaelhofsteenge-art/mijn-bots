@@ -12,6 +12,14 @@
     platform: "",
     onlyFav: false,
     q: "",
+    searchPlatform: "",
+    searchCategory: "",
+    videoOnly: false,
+    searchHits: null,
+    searchTotal: 0,
+    searching: false,
+    searchError: "",
+    focusSearch: false,
     loading: false,
     demo: false,
     factOpen: false,
@@ -205,10 +213,6 @@
       if (state.platform && it.platform !== state.platform) return false;
       if (state.onlyFav && !it.favorite) return false;
       if (state.onlyChecked && !(it.factcheck && it.factcheck.status === "done")) return false;
-      if (state.q) {
-        var hay = String(it.haystack || "") + "\n" + [it.title, it.note, it.summary, it.text, it.transcript, (it.tags || []).join(" ")].join("\n");
-        if (hay.toLowerCase().indexOf(state.q.toLowerCase()) < 0) return false;
-      }
       return true;
     });
   }
@@ -239,9 +243,11 @@
     } else el.textContent = text;
   }
 
-  function rowHtml(it, queueIndex) {
+  function rowHtml(it, queueIndex, marks) {
     var title = it.title || it.url || "Zonder titel";
-    var snippet = it.previewDescription || it.summary || "";
+    var snippet = (marks && it.matchSnippet) || it.previewDescription || it.summary || "";
+    var titleHtml = marks ? highlight(title, marks) : esc(title);
+    var snippetHtml = snippet ? (marks ? highlight(snippet, marks) : esc(snippet)) : "";
     var bits = [L.platformLabel(it.platform), formatWhen(it)];
     if (it.category) {
       var cat = L.categoryById(it.category);
@@ -259,13 +265,13 @@
       ? playLink(href, '<img class="thumb" alt="" data-media="' + esc(it.id) + '" data-kind="thumb" data-rev="' + esc(it.rev || 1) + '">', "Open het origineel")
       : '<span class="mark" aria-hidden="true">' + esc(L.platformEmoji(it.platform)) + "</span>";
     var titleLink = (!it.hasThumb && href)
-      ? '<a class="row-title title-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + "</a>"
+      ? '<a class="row-title title-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + titleHtml + "</a>"
       : "";
     return '<div class="row">' + icon +
       '<div class="row-main">' + titleLink +
       '<button type="button" class="row-text" data-act="open" data-id="' + esc(it.id) + '">' +
-      (titleLink ? "" : '<span class="row-title">' + esc(title) + "</span>") +
-      (snippet ? '<span class="row-snippet">' + esc(snippet) + "</span>" : "") +
+      (titleLink ? "" : '<span class="row-title">' + titleHtml + "</span>") +
+      (snippetHtml ? '<span class="row-snippet">' + snippetHtml + "</span>" : "") +
       '<span class="meta">' + esc(bits.join(" · ")) + (pill ? " " + pill : "") + "</span>" +
       "</button></div>" +
       '<button type="button" class="star' + (badge ? " has-score" : "") + '" data-act="fav" data-id="' + esc(it.id) + '" aria-pressed="' + (it.favorite ? "true" : "false") + '" aria-label="' + (it.favorite ? "Uit favorieten" : "Favoriet") + '">' +
@@ -426,12 +432,153 @@
     return { done: done, total: rows.length };
   }
 
+  function foldIndex(raw) {
+    raw = String(raw || "");
+    var folded = "";
+    var map = [];
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw.charAt(i);
+      var piece = (ch === "\u0133" || ch === "\u0132") ? "ij" : ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      for (var k = 0; k < piece.length; k++) {
+        folded += piece.charAt(k);
+        map.push(i);
+      }
+    }
+    return { folded: folded, map: map };
+  }
+  function fold(value) { return foldIndex(value).folded; }
+  function searchWords(q) {
+    return fold(q).split(/\s+/).map(function (word) {
+      return word.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+    }).filter(Boolean).slice(0, 12);
+  }
+  function highlight(text, words) {
+    var raw = String(text || "");
+    if (!raw || !words || !words.length) return esc(raw);
+    var info = foldIndex(raw);
+    var ranges = [];
+    words.forEach(function (word) {
+      if (!word) return;
+      var from = 0;
+      while (from < info.folded.length) {
+        var at = info.folded.indexOf(word, from);
+        if (at < 0) break;
+        var start = info.map[at];
+        var endAt = info.map[Math.min(info.map.length - 1, at + word.length - 1)];
+        if (start != null && endAt != null) ranges.push([start, endAt + 1]);
+        from = at + Math.max(word.length, 1);
+      }
+    });
+    if (!ranges.length) return esc(raw);
+    ranges.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var merged = [];
+    ranges.forEach(function (r) {
+      var last = merged[merged.length - 1];
+      if (!last || r[0] > last[1]) merged.push([r[0], r[1]]);
+      else last[1] = Math.max(last[1], r[1]);
+    });
+    var out = "";
+    var cursor = 0;
+    merged.forEach(function (r) {
+      out += esc(raw.slice(cursor, r[0])) + "<mark>" + esc(raw.slice(r[0], r[1])) + "</mark>";
+      cursor = r[1];
+    });
+    return out + esc(raw.slice(cursor));
+  }
+  function isVideoItem(it) {
+    var files = (it && it.mediaFiles) || [];
+    if (files.some(function (file) { return file && file.kind === "video"; })) return true;
+    var platform = String((it && it.platform) || "");
+    if (platform === "youtube" || platform === "tiktok") return true;
+    return /\/(reels?|shorts|watch|video)(\/|$|\?)/i.test(String((it && it.url) || ""));
+  }
+  function localSnippet(it, words) {
+    var fields = [it.previewDescription, it.summary, it.text, it.transcript, it.note, it.author, it.title];
+    var i;
+    for (i = 0; i < fields.length; i++) {
+      var raw = String(fields[i] || "").trim();
+      if (!raw) continue;
+      if (!words.length) return raw.slice(0, 140);
+      if (!words.some(function (word) { return fold(raw).indexOf(word) >= 0; })) continue;
+      var info = foldIndex(raw);
+      var at = -1;
+      var len = 0;
+      words.forEach(function (word) {
+        var found = info.folded.indexOf(word);
+        if (found >= 0 && (at < 0 || found < at)) { at = found; len = word.length; }
+      });
+      if (at < 0) continue;
+      var start = info.map[at];
+      var end = info.map[Math.min(info.map.length - 1, at + Math.max(len, 1) - 1)] + 1;
+      var from = Math.max(0, start - 48);
+      var to = Math.min(raw.length, end + 72);
+      var slice = raw.slice(from, to).replace(/\s+/g, " ").trim();
+      return (from > 0 ? "…" : "") + slice + (to < raw.length ? "…" : "");
+    }
+    return it.previewDescription || it.summary || "";
+  }
+  function localHits() {
+    var words = searchWords(state.q);
+    var list = state.items.filter(function (it) {
+      if (state.searchPlatform && it.platform !== state.searchPlatform) return false;
+      if (state.searchCategory && it.category !== state.searchCategory) return false;
+      if (state.videoOnly && !isVideoItem(it)) return false;
+      if (!words.length) return true;
+      var blob = fold([it.title, it.author, it.previewDescription, it.note, it.summary, it.text, it.transcript, it.url, it.platform, it.category, it.haystack].join("\n"));
+      return words.every(function (word) { return blob.indexOf(word) >= 0; });
+    });
+    list.sort(function (a, b) {
+      var at = words.length && words.every(function (word) { return fold(a.title).indexOf(word) >= 0; });
+      var bt = words.length && words.every(function (word) { return fold(b.title).indexOf(word) >= 0; });
+      if (at !== bt) return at ? -1 : 1;
+      return String(b.createdAt || b.capturedAt || "").localeCompare(String(a.createdAt || a.capturedAt || ""));
+    });
+    return list.map(function (it) {
+      return Object.assign({}, it, { matchSnippet: localSnippet(it, words) });
+    });
+  }
+  function searchResultItems() {
+    if (state.demo || !configured()) {
+      var list = localHits();
+      state.searchTotal = list.length;
+      return list;
+    }
+    return state.searchHits || [];
+  }
+
   function paintSearch() {
-    var items = state.q ? filtered(state.items) : [];
-    return '<label class="field">Zoeken in titel, tekst, transcript, notities en labels' +
-      '<input type="search" id="q" value="' + esc(state.q) + '" placeholder="Bijvoorbeeld warmtepomp of sardines" enterkeyhint="search"></label>' +
-      chipRow() +
-      (state.q ? (items.length ? '<div class="list">' + items.map(rowHtml).join("") + "</div>" : '<p class="empty">Niets gevonden voor “' + esc(state.q) + "”.</p>") : '<p class="empty">Typ een woord. Gezocht wordt in alles wat bewaard is, ook het transcript.</p>');
+    var words = searchWords(state.q);
+    var active = !!(words.length || state.searchPlatform || state.searchCategory || state.videoOnly);
+    var items = active ? searchResultItems() : [];
+    var plats = ["instagram", "facebook", "x", "youtube", "tiktok", "linkedin", "threads", "reddit", "web"];
+    var filters = '<div class="search-filters">' +
+      '<select id="searchPlatform" aria-label="Platform">' +
+      '<option value="">Alle platforms</option>' +
+      plats.map(function (id) {
+        return '<option value="' + esc(id) + '"' + (state.searchPlatform === id ? " selected" : "") + ">" + esc(L.platformLabel(id)) + "</option>";
+      }).join("") +
+      "</select>" +
+      '<select id="searchCategory" aria-label="Map">' +
+      '<option value="">Alle mappen</option>' +
+      orderedCategories().map(function (cat) {
+        return '<option value="' + esc(cat.id) + '"' + (state.searchCategory === cat.id ? " selected" : "") + ">" + esc(cat.name) + "</option>";
+      }).join("") +
+      "</select>" +
+      '<button type="button" class="chip" data-act="videofilter" aria-pressed="' + (state.videoOnly ? "true" : "false") + '">Alleen video\'s</button>' +
+      "</div>";
+    var body = "";
+    if (!active) body = '<p class="empty">Typ een woord. Gezocht wordt in titel, tekst, transcript, auteur en factcheck.</p>';
+    else if (state.searching) body = '<p class="empty">Zoeken…</p>';
+    else if (state.searchError) body = '<p class="banner bad">' + esc(state.searchError) + "</p>";
+    else if (!items.length) body = '<p class="empty">Niets gevonden voor “' + esc(state.q || "deze filter") + "”.</p>";
+    else {
+      var count = state.searchTotal > items.length
+        ? (items.length + " van " + state.searchTotal + " getoond")
+        : (items.length === 1 ? "1 gevonden" : items.length + " gevonden");
+      body = '<p class="meta">' + esc(count) + "</p>" +
+        '<div class="list">' + items.map(function (it) { return rowHtml(it, null, words); }).join("") + "</div>";
+    }
+    return filters + body;
   }
 
   function paintFavorites() {
@@ -653,6 +800,8 @@
     $("tabs").hidden = true;
     $("backBtn").hidden = true;
     $("refreshBtn").hidden = true;
+    $("searchBtn").hidden = true;
+    $("topSearch").hidden = true;
     $("title").textContent = "Knipselmap";
     $("sub").textContent = "Eerste keer";
     var preset = CFG.API_URL || "";
@@ -709,12 +858,25 @@
   function showChrome(on) {
     $("tabs").hidden = !on;
     $("refreshBtn").hidden = !on;
+    if (!on) {
+      $("searchBtn").hidden = true;
+      $("topSearch").hidden = true;
+    }
   }
 
   function renderShell(name) {
     var map = { inbox: "Inkomend", mappen: "Mappen", zoeken: "Zoeken", meer: "Meer" };
     var roots = { inbox: 1, mappen: 1, zoeken: 1, meer: 1 };
     $("backBtn").hidden = !!roots[name];
+    var searching = name === "zoeken";
+    $("topSearch").hidden = !searching;
+    $("searchBtn").hidden = searching || $("tabs").hidden;
+    var box = $("q");
+    if (box && box.value !== state.q) box.value = state.q;
+    if (state.focusSearch && searching && box) {
+      state.focusSearch = false;
+      box.focus();
+    }
     if (roots[name]) {
       $("title").textContent = "Knipselmap";
       $("sub").textContent = map[name] || "";
@@ -775,6 +937,50 @@
       }, function () { armQueuePoll(); });
     }, 15000);
   }
+  var searchTimer = null;
+  var searchSeq = 0;
+  function scheduleSearch() {
+    if (searchTimer) clearTimeout(searchTimer);
+    if (state.demo || !configured()) return;
+    var q = state.q;
+    var platform = state.searchPlatform;
+    var category = state.searchCategory;
+    var video = state.videoOnly;
+    if (!String(q || "").trim() && !platform && !category && !video) {
+      state.searchHits = [];
+      state.searchTotal = 0;
+      state.searching = false;
+      state.searchError = "";
+      if (route().name === "zoeken") render();
+      return;
+    }
+    state.searching = true;
+    searchTimer = setTimeout(function () {
+      var seq = ++searchSeq;
+      var params = [];
+      if (String(q || "").trim()) params.push("q=" + encodeURIComponent(String(q).trim()));
+      if (platform) params.push("platform=" + encodeURIComponent(platform));
+      if (category) params.push("category=" + encodeURIComponent(category));
+      if (video) params.push("video=1");
+      api("GET", "/api/search?" + params.join("&")).then(function (data) {
+        if (seq !== searchSeq) return;
+        state.searching = false;
+        state.searchError = "";
+        state.searchHits = data.items || [];
+        state.searchTotal = data.total || 0;
+        (data.items || []).forEach(upsert);
+        if (route().name === "zoeken") render();
+      }, function (err) {
+        if (seq !== searchSeq) return;
+        state.searching = false;
+        state.searchHits = [];
+        state.searchTotal = 0;
+        state.searchError = (err && err.message) || "Zoeken lukt niet.";
+        if (route().name === "zoeken") render();
+      });
+    }, 220);
+  }
+
   function loadFolders() {
     if (state.demo || !configured()) return Promise.resolve();
     return api("GET", "/api/folders").then(function (data) {
@@ -1281,6 +1487,11 @@
       }, function (err) { toast(err.message || "Factcheck mislukt"); });
     }
     else if (act === "checkedfilter") { state.onlyChecked = !state.onlyChecked; render(); }
+    else if (act === "videofilter") {
+      state.videoOnly = !state.videoOnly;
+      if (state.demo || !configured()) render();
+      else scheduleSearch();
+    }
     else if (act === "copyfact") copyFact();
     else if (act === "sharefact") { state.menu = false; shareFact(); }
     else if (act === "retry") { state.menu = false; retry(); }
@@ -1308,17 +1519,14 @@
     else if (e.target.id === "editForm") { e.preventDefault(); saveEdit(e.target); }
     else if (e.target.id === "settingsForm") { e.preventDefault(); saveSettingsForm(e.target); }
   });
-  main.addEventListener("input", function (e) {
-    if (e.target.id !== "q") return;
-    var pos = e.target.selectionStart;
-    state.q = e.target.value;
-    render();
+  function onSearchInput() {
     var box = $("q");
-    if (box) {
-      box.focus();
-      try { box.setSelectionRange(pos, pos); } catch (err) {}
-    }
-  });
+    state.q = box ? box.value : "";
+    state.searchError = "";
+    if (state.demo || !configured()) render();
+    else scheduleSearch();
+  }
+  $("q").addEventListener("input", onSearchInput);
   main.addEventListener("change", function (e) {
     if (e.target.id === "autoFact") {
       var folderId = e.target.getAttribute("data-id");
@@ -1340,6 +1548,12 @@
         toast(err.message || "Opslaan mislukt");
         render();
       });
+    }
+    if (e.target.id === "searchPlatform" || e.target.id === "searchCategory") {
+      if (e.target.id === "searchPlatform") state.searchPlatform = e.target.value;
+      else state.searchCategory = e.target.value;
+      if (state.demo || !configured()) render();
+      else scheduleSearch();
     }
     if (e.target.id === "moveFolder") setCategory(e.target.value);
     if (e.target.id === "rowMove") {
@@ -1366,6 +1580,10 @@
     else go("#/inbox");
   });
   $("refreshBtn").addEventListener("click", refresh);
+  $("searchBtn").addEventListener("click", function () {
+    state.focusSearch = true;
+    go("#/zoeken");
+  });
   $("themeBtn").addEventListener("click", function () {
     var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     var next = cur === "dark" ? "light" : "dark";

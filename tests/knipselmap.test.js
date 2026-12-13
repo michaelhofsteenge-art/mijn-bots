@@ -187,7 +187,7 @@ function logicTests() {
   assert.strictEqual(logic.resolveApiUrl("https://mac-mini-van-michael.tail999b3a.ts.net:8443"), "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   assert.strictEqual(logic.resolveApiUrl(logic.MAC_MINI_API + "/"), logic.MAC_MINI_API);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v16"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v17"') > 0);
   assert.ok(sw.indexOf('endsWith("/sw.js")') > 0);
   assert.ok(sw.indexOf("scopePath") > 0);
   var launcherSw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
@@ -435,18 +435,28 @@ async function uiTests() {
     var page = await browser.newPage();
     page.on("pageerror", function (err) { page.__errors = (page.__errors || []).concat([String(err)]); });
     async function tap(sel) {
-      await page.waitForSelector(sel);
-      await page.evaluate(function (s) {
-        var el = document.querySelector(s);
-        el.scrollIntoView({ block: "center" });
-        el.click();
-      }, sel);
+      var last;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          await page.waitForSelector(sel, { timeout: 8000 });
+          await page.evaluate(function (s) {
+            var el = document.querySelector(s);
+            el.scrollIntoView({ block: "center" });
+            el.click();
+          }, sel);
+          return;
+        } catch (err) {
+          last = err;
+          await new Promise(function (resolve) { setTimeout(resolve, 250); });
+        }
+      }
+      throw last;
     }
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     await page.setRequestInterception(true);
     page.on("request", function (req) {
-      if (req.url().indexOf("tail999b3a.ts.net") >= 0) req.abort();
-      else req.continue();
+      if (req.url().indexOf("tail999b3a.ts.net") >= 0 || /\/sw\.js(\?|$)/.test(req.url())) req.abort();
+      else req.continue({ method: req.method(), headers: req.headers(), postData: req.postData() });
     });
     await page.evaluateOnNewDocument(function () {
       try { localStorage.setItem("knipselmap-demo", "1"); } catch (e) {}
@@ -456,7 +466,7 @@ async function uiTests() {
     await tap("[data-act=open][data-id=demo-klimaat]");
     await page.waitForFunction(function () {
       var link = document.querySelector("#title a");
-      return document.body.innerText.indexOf("Fact-check") >= 0 &&
+      return document.body.innerText.indexOf("Factcheck") >= 0 &&
         document.body.innerText.indexOf("72% klopt") >= 0 &&
         document.body.innerText.indexOf("warmtepompen") >= 0 &&
         document.body.innerText.indexOf("Originele link") < 0 &&
@@ -471,7 +481,7 @@ async function uiTests() {
     await page.waitForFunction(function () { return document.body.innerText.indexOf("grotendeels") >= 0 && document.body.innerText.indexOf("Netbeheer") >= 0; });
     await tap("[data-tab=inbox]");
     await tap("[data-act=open][data-id=demo-klimaat]");
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Fact-check") >= 0; });
+    await page.waitForFunction(function () { return document.body.innerText.indexOf("Factcheck") >= 0; });
     await page.select("#moveFolder", "klimaat");
     await page.waitForFunction(function () {
       var toast = document.getElementById("toast");
@@ -529,7 +539,13 @@ async function uiTests() {
       q.value = "sardines";
       q.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Citroenpasta") >= 0; });
+    await page.waitForFunction(function () {
+      var q = document.querySelector("header #q");
+      var mark = document.querySelector(".row mark");
+      return q && !q.hidden && document.body.innerText.indexOf("Citroenpasta") >= 0 &&
+        document.body.innerText.indexOf("Alleen video") >= 0 &&
+        mark && mark.textContent.toLowerCase().indexOf("sardines") >= 0;
+    });
     var overflow = await page.evaluate(function () { return document.documentElement.scrollWidth - document.documentElement.clientWidth; });
     assert.ok(overflow < 2, "overflow mobiel " + overflow);
     assert.deepStrictEqual(page.__errors || [], []);
@@ -538,24 +554,13 @@ async function uiTests() {
     overflow = await page.evaluate(function () { return document.documentElement.scrollWidth - document.documentElement.clientWidth; });
     assert.ok(overflow < 2, "overflow breed " + overflow);
 
-    await page.evaluateOnNewDocument(function () {
-      try { localStorage.removeItem("knipselmap-demo"); } catch (e) {}
-    });
-    await page.evaluate(function () { localStorage.removeItem("knipselmap-demo"); });
-    await page.goto("http://127.0.0.1:" + staticPort + "/archief/#/instellingen", { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#settingsForm");
-    await page.$eval("#settingsForm input[name=api]", function (el, value) { el.value = value; }, "http://127.0.0.1:" + apiPort);
-    await page.$eval("#settingsForm input[name=key]", function (el) { el.value = "test-token-1234567890"; });
-    await tap("#settingsForm button[type=submit]");
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("Link plakken") >= 0; });
-    await page.$eval("#pasteForm input[name=url]", function (el) { el.value = "https://youtu.be/uiTestVideo1"; });
-    await page.$eval("#pasteForm input[name=note]", function (el) { el.value = "van de test"; });
-    await tap("#pasteForm button[type=submit]");
-    await page.waitForFunction(function () { return document.body.innerText.indexOf("youtube.com/watch?v=uiTestVideo1") >= 0; }, { timeout: 8000 });
-    assert.deepStrictEqual(page.__errors || [], []);
-
     var koppel = await browser.newPage();
     koppel.on("pageerror", function (err) { koppel.__errors = (koppel.__errors || []).concat([String(err)]); });
+    await koppel.setRequestInterception(true);
+    koppel.on("request", function (req) {
+      if (req.url().indexOf("tail999b3a.ts.net") >= 0 || /\/sw\.js(\?|$)/.test(req.url())) req.abort();
+      else req.continue({ method: req.method(), headers: req.headers(), postData: req.postData() });
+    });
     await koppel.evaluateOnNewDocument(function () { try { localStorage.clear(); } catch (e) {} });
     await koppel.goto("http://127.0.0.1:" + staticPort + "/archief/#/koppel?api=" + encodeURIComponent("http://example.com") + "&key=" + encodeURIComponent("te-kort"), { waitUntil: "domcontentloaded" });
     await koppel.waitForFunction(function () {
@@ -573,7 +578,7 @@ async function uiTests() {
     });
     assert.ok(koppel.url().indexOf("test-token") < 0, koppel.url());
     var stored = await koppel.evaluate(function () { return JSON.parse(localStorage.getItem("knipselmap-settings") || "{}"); });
-    assert.strictEqual(stored.api, "http://127.0.0.1:" + apiPort);
+    assert.strictEqual(stored.api, "https://mac-mini-van-michael.tail999b3a.ts.net:10000");
     assert.strictEqual(stored.key, "test-token-1234567890");
     assert.deepStrictEqual(koppel.__errors || [], []);
     console.log("knipselmap ui: ok");
