@@ -696,8 +696,36 @@ html[data-theme="dark"] .sheet input {
   outline-offset: 3px;
 }
 
-@media (min-width: 720px) {
-  .grid { max-width: 520px; }
+@media (min-width: 600px) {
+  .app {
+    width: min(1100px, 100%);
+    padding-top: calc(48px + env(safe-area-inset-top));
+    padding-left: calc(28px + env(safe-area-inset-left));
+    padding-right: calc(28px + env(safe-area-inset-right));
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+  }
+  .tile { border-radius: 22px; }
+  .tile-open { gap: 8px; padding: 14px 10px 12px; }
+  .mark { width: 72px; height: 72px; border-radius: 18px; font-size: 32px; }
+  .name {
+    font-size: 15px;
+    line-height: 1.2;
+    overflow-wrap: normal;
+  }
+  .dock { margin-top: 20px; }
+}
+
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+  }
+  .tile { border-radius: 26px; }
+  .tile-open { padding: 16px 12px 14px; }
+  .mark { width: 96px; height: 96px; border-radius: 22px; font-size: 40px; }
 }
 
 @keyframes rise {

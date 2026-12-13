@@ -53,7 +53,12 @@ assert.strictEqual(api.addOptionLabel({ id: "print", name: "Print" }, false), "P
 assert.strictEqual(api.catalogCountLine(11, 9), "11 apps, 9 in je overzicht");
 
 var sw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-assert.ok(sw.indexOf('VERSION = "v10"') > 0);
+assert.ok(sw.indexOf('VERSION = "v11"') > 0);
+var css = fs.readFileSync(path.join(ROOT, "apps/app.css"), "utf8");
+assert.ok(css.indexOf("@media (min-width: 600px)") > 0);
+assert.ok(css.indexOf("@media (min-width: 1000px)") > 0);
+assert.ok(css.indexOf("minmax(160px, 1fr)") > 0);
+assert.ok(css.indexOf("width: 96px") > 0);
 var html = fs.readFileSync(path.join(ROOT, "apps/index.html"), "utf8");
 assert.ok(html.indexOf('id="addBtn"') > 0);
 assert.ok(html.indexOf("+ App") > 0);
