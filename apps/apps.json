@@ -49,6 +49,21 @@
       "hint": "🔒 via Tailscale"
     },
     {
+      "id": "sligro",
+      "name": "Sligro Podcast",
+      "description": "Dagelijkse Sligro-podcast (10 min op 1,2×) en kennisbank uit App Onderzoek",
+      "category": "Werk",
+      "emoji": "🎙️",
+      "icon": "../sligro/icons/icon-192.png",
+      "href": "../sligro/",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/sligro/",
+      "color": "#0F766E",
+      "colorEnd": "#094B46",
+      "addedAt": "2026-12-14",
+      "source": "repo",
+      "order": 100
+    },
+    {
       "id": "onderzoek",
       "name": "App Onderzoek",
       "description": "Updates van Mike's onderzoeks- en nieuwsbots",

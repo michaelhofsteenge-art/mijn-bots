@@ -73,6 +73,14 @@
       "source": "extra"
     },
     {
+      "id": "sligro",
+      "name": "Sligro Podcast",
+      "url": "https://michaelhofsteenge-art.github.io/mijn-bots/sligro/",
+      "href": "../sligro/",
+      "icon": "../sligro/icons/icon-192.png",
+      "source": "repo"
+    },
+    {
       "id": "stichtse-broederschap",
       "name": "Stichtse Broederschap – Reflectie",
       "url": "https://stichtse-broederschap.vercel.app/",
