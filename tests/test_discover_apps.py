@@ -163,13 +163,20 @@ class RealRepoTests(unittest.TestCase):
         data = discover.build(ROOT)
         by_id = {app["id"]: app for app in data["apps"]}
         for app_id in (
-            "acties", "onderzoek", "energieprijs", "archief",
-            "samenvat", "gespreksverslag", "print", "brozus", "fidesofie", "stichtse-broederschap",
+            "acties", "onderzoek", "energieprijs", "archief", "sligro",
+            "samenvat", "gespreksverslag", "print", "slim-zoeken", "brozus", "fidesofie", "stichtse-broederschap",
         ):
             self.assertIn(app_id, by_id)
         self.assertNotIn("mijn-bots", by_id)
         self.assertFalse(any(app["href"] == "../" or app["url"].rstrip("/") == "https://michaelhofsteenge-art.github.io/mijn-bots" for app in data["apps"]))
-        self.assertEqual(len(by_id), 10)
+        self.assertEqual(len(by_id), 12)
+        self.assertEqual(by_id["slim-zoeken"]["name"], "Slim zoeken")
+        self.assertEqual(by_id["slim-zoeken"]["url"], "https://mac-mini-van-michael.tail999b3a.ts.net:8446/")
+        self.assertEqual(by_id["slim-zoeken"]["href"], by_id["slim-zoeken"]["url"])
+        self.assertEqual(by_id["slim-zoeken"]["emoji"], "🔎")
+        self.assertEqual(by_id["slim-zoeken"]["color"], "#0F6E6E")
+        self.assertEqual(by_id["slim-zoeken"]["hint"], "🔒 via Tailscale")
+        self.assertEqual(by_id["slim-zoeken"]["description"], "Stel vragen aan al je notities, samenvattingen en gespreksverslagen.")
         self.assertEqual(by_id["archief"]["name"], "Knipselmap")
         self.assertTrue(by_id["archief"]["url"].endswith("/archief/"))
         self.assertEqual(by_id["samenvat"]["hint"], "🔒 via Tailscale")
@@ -210,8 +217,8 @@ class RealRepoTests(unittest.TestCase):
         catalog = discover.build_catalog(ROOT)
         catalog_ids = [app["id"] for app in catalog["apps"]]
         for app_id in (
-            "acties", "onderzoek", "energieprijs", "archief",
-            "samenvat", "gespreksverslag", "print", "brozus", "fidesofie", "stichtse-broederschap",
+            "acties", "onderzoek", "energieprijs", "archief", "sligro",
+            "samenvat", "gespreksverslag", "print", "slim-zoeken", "brozus", "fidesofie", "stichtse-broederschap",
         ):
             self.assertIn(app_id, catalog_ids)
         self.assertNotIn("mijn-bots", catalog_ids)
