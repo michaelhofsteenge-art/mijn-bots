@@ -192,24 +192,27 @@
     "text": "Kerstmaatijd Heleen & Ouders + Lizette",
     "due": "2026-12-11T09:00",
     "created": "2026-12-10T12:47:56",
-    "status": "herinnerd",
-    "remindedAt": "2026-12-11T09:16:46"
+    "status": "afgerond",
+    "remindedAt": "2026-12-11T09:16:46",
+    "doneAt": "2026-12-14T09:41:29"
   },
   {
     "id": "r-7ad7bfb756",
     "text": "Afspraken Hospice Jan & Feb ook in agenda's zetten",
     "due": "2026-12-11T09:00",
     "created": "2026-12-10T12:49:05",
-    "status": "herinnerd",
-    "remindedAt": "2026-12-11T09:16:49"
+    "status": "afgerond",
+    "remindedAt": "2026-12-11T09:16:49",
+    "doneAt": "2026-12-14T09:41:34"
   },
   {
     "id": "r-4efb1c6f73",
     "text": "weekendje plannen met Heleen",
     "due": "2026-12-11T09:00",
     "created": "2026-12-10T12:56:57",
-    "status": "herinnerd",
-    "remindedAt": "2026-12-11T09:16:51"
+    "status": "afgerond",
+    "remindedAt": "2026-12-11T09:16:51",
+    "doneAt": "2026-12-14T09:41:36"
   },
   {
     "id": "r-a7c0654c15",
@@ -225,8 +228,9 @@
     "text": "WhatsApp groepje Herma, Aukje en Heleen. Vrijdag 18 dec 19:30-20:30",
     "due": "2026-12-11T09:00",
     "created": "2026-12-10T15:36:36",
-    "status": "herinnerd",
-    "remindedAt": "2026-12-11T09:16:56"
+    "status": "afgerond",
+    "remindedAt": "2026-12-11T09:16:56",
+    "doneAt": "2026-12-14T09:41:49"
   },
   {
     "id": "r-5c14d26a5d",
