@@ -139,7 +139,26 @@ De weergave is die van de AI-tegel: samenvatting en conclusies bovenaan, knop **
 ## 10. Om in de gaten te houden
 ```
 
-- Precies deze tien genummerde blokken, in deze volgorde. Een blok zonder nieuws blijft staan, met een korte melding.
+Vanaf de editie van 14 december 2026 (op verzoek van Mike) twaalf blokken:
+
+```markdown
+## 1. Top 3 van de week
+## 2. Cijfers en financiële prestaties
+## 3. Persberichten en nieuws
+## 4. Management en governance
+## 5. Zorgen en risico's
+## 6. Strategie en nieuwe ontwikkelingen
+## 7. Concurrenten en markt
+## 8. IT-innovaties en TCS-kansen per tower
+## 9. AI, data, e-commerce en customer engagement
+## 10. Partner Lab Digital
+## 11. Gespreksstarters voor directie en CIO
+## 12. Om in de gaten te houden
+```
+
+Blokken 9 en 10 zijn nieuw; de oude blokken 9 en 10 schuiven op naar 11 en 12 (11 heet nu "Gespreksstarters voor directie en CIO"). `tests/check_sligro_report.py` kiest de lijst op de datum in de bestandsnaam.
+
+- Precies deze genummerde blokken (tien vóór 14-12-2026, twaalf vanaf 14-12-2026), in deze volgorde. Een blok zonder nieuws blijft staan, met een korte melding.
 - `###` subkoppen zijn toegestaan, ook binnen de samenvatting.
 - Bronnen zijn markdownlinks `[label](https://…)` of een kale `https://`-URL.
 - Afkortingen die in de tekst voorkomen (EBITDA, CX, TCS, CRM, SAP en andere uit `legend.js` met `keys: { sligro: 1 }`) krijgen een legenda op de tegel.
