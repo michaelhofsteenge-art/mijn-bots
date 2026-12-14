@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T07:48:06+01:00",
+  "generated_at": "2026-12-14T08:10:21+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-14T08:12+01:00",
+          "markdown": "**Actie nodig**\n\n## Deze week\n- Datumprikker (Outlook): Winter St-Jan di 22 dec in agenda [id:datumprikker-winter-stjan-22dec]\n- Annika Lekkerker (Outlook): laatste factuur 0021-2026 betalen [id:autismecoach-factuur-0021]\n- San Siro (Outlook): reservering do 24 dec 18:00 in agenda [id:tebi-san-siro-24dec]\n\n## Wanneer het uitkomt\n- Feenstra (Outlook): cv-onderhoud do 14 jan 07:30–10:00 [id:feenstra-cv-onderhoud-14jan]\n- Hét ROCKkoor (Outlook): eerste avond do 14 jan [id:rockkoor-14jan]\n- IVSW (Outlook): Familieopstellingen 25 jan, info lezen [id:familieopstelling-25jan]\n\n## Voor Quinten\n- Niets open."
+        },
+        {
           "date": "2026-12-13T08:10+01:00",
           "markdown": "**Actie nodig**\n\n**Vandaag**\n- MijnOverheid/Belastingdienst (Outlook): bericht lezen in Berichtenbox [id:belastingdienst-berichtenbox-12dec]\n- Annika Lekkerker (Outlook): laatste factuur 0021-2026 controleren/betalen [id:factuur-autismecoach-0021]\n\n**Deze week**\n- Datumprikker (Outlook): Winter St-Jan 22 dec in agenda [id:datumprikker-winter-stjan-22dec]\n\n**Wanneer het uitkomt**\n- Hét ROCKkoor (Outlook): eerste avond 14 jan in agenda [id:rockkoor-14jan]\n- IVSW (Outlook): Familieopstelling 25 jan in agenda [id:familieopstelling-25jan]\n\n**Voor Quinten**: niets (Gmail alleen notificaties/reclame)."
         },
         {
           "date": "2026-12-13T08:07+01:00",
           "markdown": "**Actie nodig**\n\n**Deze week**\n- Belastingdienst via MijnOverheid (Outlook): er staat een bericht van de Belastingdienst in je Berichtenbox. Log in op MijnOverheid of de Berichtenbox-app om het te lezen. [id:belastingdienst-berichtenbox]\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026 voor het laatste begeleidingsgesprek, €78, gericht aan Michael en Quinten. Betalen vóór 18 december. [id:factuur-autismecoach]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n\n**Voor Quinten**\n- YOEP via Uyên (Gmail Quinten): intakegesprek maandag 14 december om 09:30, YOEP Woerden, Houttuinlaan 4. Geldig legitimatiebewijs meenemen. [id:yoep-quinten-intake-14dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]"
-        },
-        {
-          "date": "2026-12-12T14:01+01:00",
-          "markdown": "**Actie nodig**\n\n**Deze week**\n- PostNL (Outlook): je pakket van Suitable ligt nog in de pakketautomaat aan de Mostperenlaan 6 in Vleuten. Het wordt daar bewaard tot en met maandag 14 december, daarna gaat het naar een PostNL-punt. [id:postnl-suitable-pakketautomaat]\n- Belastingdienst via MijnOverheid (Outlook): er staat een nieuw bericht van de Belastingdienst in je Berichtenbox. Log in op MijnOverheid of de Berichtenbox-app om het te lezen. [id:belastingdienst-berichtenbox]\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026 voor het laatste begeleidingsgesprek, €78, gericht aan Michael en Quinten. Betalen vóór 18 december. [id:factuur-autismecoach]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n\n**Voor Quinten**\n- YOEP via Uyên (Gmail Quinten): intakegesprek maandag 14 december om 09:30, YOEP Woerden, Houttuinlaan 4. Geldig legitimatiebewijs meenemen. [id:yoep-quinten-intake-14dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]"
         }
       ]
     },
