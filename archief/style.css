@@ -554,6 +554,55 @@ a.media-link {
 .auto-fact { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 650; }
 .auto-fact input { width: 18px; height: 18px; margin: 0; }
 @media (min-width: 800px) {
-  .grid { grid-template-columns: repeat(4, 1fr); }
   .hero-media img, .hero-media video { max-height: 360px; }
+}
+@media (min-width: 900px) {
+  main {
+    width: min(1120px, 100%);
+    padding: 18px 24px calc(var(--sab) + 64px);
+    gap: 16px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .tile {
+    min-height: 132px;
+    padding: 18px 20px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  .tile .emoji { font-size: 40px; }
+  .tile .name { font-size: 18px; line-height: 1.2; }
+  .tile .count { font-size: 14px; }
+  .list {
+    gap: 12px;
+    background: transparent;
+    border: 0;
+    overflow: visible;
+  }
+  .row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 14px;
+    min-height: 96px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .thumb,
+  .row > a.media-link { width: 84px; height: 84px; }
+  .thumb { border-radius: 14px; }
+  .mark { width: 64px; height: 64px; font-size: 28px; border-radius: 14px; }
+  .row .play { width: 28px; height: 28px; }
+  .row .play::before { border-width: 5px 0 5px 8px; }
+  .row-title { font-size: 17px; }
+  .row-snippet { font-size: 15px; -webkit-line-clamp: 2; }
+  .meta { font-size: 13px; }
+  .star, .row-more { width: 48px; height: 48px; }
+  .star.has-score { font-size: 20px; padding-top: 14px; }
+  .star .score { top: 4px; font-size: 12px; }
 }

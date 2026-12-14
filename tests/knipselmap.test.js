@@ -187,7 +187,7 @@ function logicTests() {
   assert.strictEqual(logic.resolveApiUrl("https://mac-mini-van-michael.tail999b3a.ts.net:8443"), "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   assert.strictEqual(logic.resolveApiUrl(logic.MAC_MINI_API + "/"), logic.MAC_MINI_API);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v17"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v18"') > 0);
   assert.ok(sw.indexOf('endsWith("/sw.js")') > 0);
   assert.ok(sw.indexOf("scopePath") > 0);
   var launcherSw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
@@ -548,11 +548,74 @@ async function uiTests() {
     });
     var overflow = await page.evaluate(function () { return document.documentElement.scrollWidth - document.documentElement.clientWidth; });
     assert.ok(overflow < 2, "overflow mobiel " + overflow);
+    var mobileRow = await page.evaluate(function () {
+      var row = document.querySelector(".list .row");
+      var cs = getComputedStyle(row);
+      var star = row.querySelector(".star");
+      return { pad: cs.paddingTop, minH: cs.minHeight, wrap: cs.flexWrap, star: star ? getComputedStyle(star).position : "" };
+    });
+    assert.strictEqual(mobileRow.pad, "6px", "mobiele rij-padding");
+    assert.strictEqual(mobileRow.minH, "52px", "mobiele rijhoogte");
     assert.deepStrictEqual(page.__errors || [], []);
 
     await page.setViewport({ width: 1100, height: 800 });
+    var stillSearching = await page.evaluate(function () {
+      var box = document.getElementById("topSearch");
+      return !!(box && !box.hidden && document.body.innerText.indexOf("Citroenpasta") >= 0);
+    });
+    if (!stillSearching) {
+      await page.evaluate(function () { location.hash = "#/zoeken"; });
+      await page.waitForSelector("#q", { visible: true });
+      await page.evaluate(function () {
+        var q = document.getElementById("q");
+        q.value = "sardines";
+        q.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await page.waitForFunction(function () { return document.body.innerText.indexOf("Citroenpasta") >= 0; });
+    }
     overflow = await page.evaluate(function () { return document.documentElement.scrollWidth - document.documentElement.clientWidth; });
     assert.ok(overflow < 2, "overflow breed " + overflow);
+    var wideRow = await page.evaluate(function () {
+      var row = document.querySelector(".list .row");
+      var cs = getComputedStyle(row);
+      var star = row.querySelector(".star");
+      var title = row.querySelector(".row-title");
+      return {
+        pad: cs.paddingTop,
+        minH: cs.minHeight,
+        wrap: cs.flexWrap,
+        title: title ? getComputedStyle(title).fontSize : "",
+        starX: star ? star.getBoundingClientRect().left : 0,
+        titleX: title ? title.getBoundingClientRect().left : 0
+      };
+    });
+    assert.strictEqual(wideRow.pad, "14px", "desktop rij-padding");
+    assert.strictEqual(wideRow.minH, "96px", "desktop rijhoogte");
+    assert.strictEqual(wideRow.wrap, "nowrap");
+    assert.strictEqual(wideRow.title, "17px");
+    assert.ok(wideRow.starX > wideRow.titleX, "factcheck blijft naast de tekst");
+    await tap("[data-tab=mappen]");
+    await page.waitForSelector("#folderGrid .tile");
+    var tiles = await page.evaluate(function () {
+      var tile = document.querySelector("#folderGrid .tile");
+      var box = tile.getBoundingClientRect();
+      var cs = getComputedStyle(tile);
+      return { w: box.width, minH: cs.minHeight, name: getComputedStyle(tile.querySelector(".name")).fontSize };
+    });
+    assert.ok(tiles.w >= 260, "tegelbreedte " + tiles.w);
+    assert.strictEqual(tiles.minH, "132px");
+    assert.strictEqual(tiles.name, "18px");
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    var phoneTiles = await page.evaluate(function () {
+      var tile = document.querySelector("#folderGrid .tile");
+      var box = tile.getBoundingClientRect();
+      var cs = getComputedStyle(tile);
+      return { w: box.width, minH: cs.minHeight, name: getComputedStyle(tile.querySelector(".name")).fontSize };
+    });
+    assert.ok(phoneTiles.w < 150, "mobiele tegel " + phoneTiles.w);
+    assert.strictEqual(phoneTiles.minH, "78px");
+    assert.strictEqual(phoneTiles.name, "12px");
+    await page.setViewport({ width: 1100, height: 800 });
 
     var koppel = await browser.newPage();
     koppel.on("pageerror", function (err) { koppel.__errors = (koppel.__errors || []).concat([String(err)]); });
