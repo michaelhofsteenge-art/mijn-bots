@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sligro Podcast</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sligro Podcast">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0F766E">
+<meta name="color-scheme" content="light dark">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Daily Sligro Podcast" href="feed.xml">
+<style>
+:root{--bg:#F1F5F9;--fg:#0F172A;--muted:#64748B;--card:#fff;--line:rgba(15,23,42,.08);--accent:#0F766E;--chip:#E6F4F1;--hdr:linear-gradient(135deg,#0F766E,#15803D);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1113;--fg:#E4E4E7;--muted:#8A8A93;--card:#171B1E;--line:rgba(255,255,255,.07);--accent:#34D399;--chip:rgba(52,211,153,.12);--hdr:linear-gradient(135deg,#0B3B37,#0E3B22)}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+header{background:var(--hdr);color:#fff;padding:calc(var(--sat) + 10px) 16px 10px;position:sticky;top:0;z-index:5}
+.hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.hrow img{width:34px;height:34px;border-radius:9px}
+.hrow h1{font-size:19px;margin:0;font-weight:750;flex:1;letter-spacing:-.01em}
+.hrow a{color:#fff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:999px;white-space:nowrap}
+nav{display:flex;gap:6px;max-width:760px;margin:8px auto 0}
+nav button{flex:1;border:0;border-radius:999px;padding:7px 0;font:inherit;font-size:14px;font-weight:600;background:rgba(255,255,255,.15);color:#fff}
+nav button.on{background:#fff;color:#0F766E}
+main{max-width:760px;margin:0 auto;padding:10px 12px calc(var(--sab) + 24px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+.ep h2{font-size:16px;margin:0 0 2px;line-height:1.3}
+.meta{color:var(--muted);font-size:12.5px}
+.ep p{margin:6px 0 8px;font-size:14px}
+.player{display:flex;align-items:center;gap:8px}
+.player audio{flex:1;width:100%;height:36px;min-width:0}
+.spd{border:1px solid var(--line);background:var(--chip);color:var(--accent);border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:5px 9px;min-width:52px}
+details{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none;padding:4px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";}details[open]>summary::before{content:"▾ "}
+.script p{margin:6px 0;font-size:14px}.script b{color:var(--accent);font-size:12px;letter-spacing:.04em}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px}
+.chip.on{background:var(--accent);color:#fff;border-color:transparent}
+.item summary{color:var(--fg);font-weight:600;font-size:14px}
+.item .meta{margin:2px 0 0 14px}
+.item ul{margin:6px 0 4px;padding-left:18px;font-size:13.5px}.item li{margin:3px 0}
+.why{font-size:13px;color:var(--muted);margin:6px 0 0}
+.src a{color:var(--accent);font-size:12.5px;margin-right:8px;word-break:break-word}
+.tag{display:inline-block;background:var(--chip);color:var(--accent);border-radius:6px;padding:0 6px;font-size:11.5px;margin-right:4px}
+.info{font-size:13px;color:var(--muted)}
+.info a{color:var(--accent)}
+input[type=search]{width:100%;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;margin:0 0 8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow"><img src="icons/icon-192.png" alt=""><h1>Sligro Podcast</h1><a href="podcast://michaelhofsteenge-art.github.io/mijn-bots/sligro/feed.xml" title="Abonneren in Apple Podcasts">＋ Podcasts</a></div>
+ <nav><button id="tEp" class="on">Afleveringen</button><button id="tKb">Kennisbank</button><button id="tInfo">Info</button></nav>
+</header>
+<main>
+ <section id="vEp"></section>
+ <section id="vKb" hidden>
+  <input type="search" id="q" placeholder="Zoek in de kennisbank…">
+  <div class="sub" id="chips"></div>
+  <div id="kbCount" class="info"></div>
+  <div id="kb"></div>
+ </section>
+ <section id="vInfo" hidden>
+  <div class="card info">
+   <p><b>Daily Sligro Podcast</b>: een dagelijkse briefing van maximaal 10 minuten op 1,2× snelheid, gemaakt uit <a href="../onderzoek/">App Onderzoek</a>. Alles wat relevant is voor Sligro: markt, horeca in Nederland en België, concurrenten, technologie, Lab Digital en TCS-kansen.</p>
+   <p><b>Abonneren:</b> tik op <i>＋ Podcasts</i> bovenaan (iPhone), of voeg deze feed toe in je podcast-app:<br><a href="feed.xml">michaelhofsteenge-art.github.io/mijn-bots/sligro/feed.xml</a></p>
+   <p><b>Afspeelsnelheid:</b> de knop naast de speler wisselt tussen 1,0×, 1,2× en 1,5×. Je keuze wordt onthouden.</p>
+   <p><b>Kennisbank:</b> alle Sligro-relevante secties uit je onderzoeksapp, met waarom ze relevant zijn en de kernfeiten. Ook als <a href="data/kennisbank.md">tekstbestand</a>.</p>
+   <p>Stemmen: Microsoft Neural (Fenna en Maarten). Alleen feiten uit App Onderzoek; zie de bronnen per item.</p>
+  </div>
+ </section>
+</main>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var SPEEDS=[1,1.2,1.5],speed=parseFloat(localStorage.getItem('sligro-speed')||'1.2');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmtDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+function mmss(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function tab(n){['Ep','Kb','Info'].forEach(function(k){$('v'+k).hidden=k!==n;$('t'+k).classList.toggle('on',k===n)});if(n==='Kb')loadKb();try{history.replaceState(null,'','#'+n.toLowerCase())}catch(e){}}
+$('tEp').onclick=function(){tab('Ep')};$('tKb').onclick=function(){tab('Kb')};$('tInfo').onclick=function(){tab('Info')};
+function lbl(x){return (x+'').replace('.',',')+'×'}
+fetch('episodes.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+ var eps=(d.episodes||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
+ if(!eps.length){$('vEp').innerHTML='<div class="card info">Nog geen afleveringen.</div>';return}
+ $('vEp').innerHTML=eps.map(function(e,i){return '<article class="card ep" id="ep-'+e.date+'"><h2>'+esc(e.title)+'</h2><div class="meta">'+esc(fmtDate(e.date))+' · '+mmss(e.seconds)+' (≈'+mmss(e.seconds/1.2)+' op 1,2×)</div>'+(e.summary?'<p>'+esc(e.summary)+'</p>':'')+
+ '<div class="player"><audio controls preload="'+(i===0?'metadata':'none')+'" src="'+esc(e.audio)+'"></audio><button class="spd" type="button">'+lbl(speed)+'</button></div>'+
+ '<details data-src="'+esc(e.script)+'"><summary>Script en shownotes</summary><div class="script">Laden…</div></details></article>'}).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('.ep'),function(el){
+  var a=el.querySelector('audio'),b=el.querySelector('.spd');
+  var apply=function(){a.playbackRate=speed;a.defaultPlaybackRate=speed};
+  a.addEventListener('loadedmetadata',apply);a.addEventListener('play',function(){apply();document.querySelectorAll('audio').forEach(function(o){if(o!==a)o.pause()})});
+  b.onclick=function(){speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]||1.2;localStorage.setItem('sligro-speed',speed);document.querySelectorAll('.spd').forEach(function(x){x.textContent=lbl(speed)});document.querySelectorAll('audio').forEach(function(o){o.playbackRate=speed;o.defaultPlaybackRate=speed})};
+  var det=el.querySelector('details');
+  det.addEventListener('toggle',function(){if(!det.open||det.dataset.done)return;det.dataset.done=1;fetch(det.dataset.src).then(function(r){return r.text()}).then(function(t){
+   var out=t.split('\n').filter(function(l){return l.trim()&&l.charAt(0)!=='#'}).map(function(l){var m=l.match(/^([A-Z]+):\s*(.*)$/);return m?'<p><b>'+esc(m[1])+'</b><br>'+esc(m[2])+'</p>':'<p>'+esc(l)+'</p>'}).join('');
+   var src=t.split('\n').filter(function(l){return /^# Bronnen/.test(l)}).map(function(l){return '<p class="meta">'+esc(l.replace(/^#\s*/,''))+'</p>'}).join('');
+   det.querySelector('.script').innerHTML=src+out}).catch(function(){det.querySelector('.script').textContent='Script kon niet worden geladen.'})});
+ });
+ if(location.hash==='#kb')tab('Kb');if(location.hash==='#info')tab('Info');
+}).catch(function(){$('vEp').innerHTML='<div class="card info">Afleveringen konden niet worden geladen. Controleer je verbinding.</div>'});
+var KB=null,cat='Alle';
+function loadKb(){if(KB){renderKb();return}fetch('data/items.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){KB=d.items||[];
+ var cats={};KB.forEach(function(i){var c=i.categories[0];cats[c]=(cats[c]||0)+1});
+ $('chips').innerHTML=['Alle'].concat(Object.keys(cats)).map(function(c){return '<button class="chip'+(c===cat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+(c==='Alle'?' ('+KB.length+')':' ('+cats[c]+')')+'</button>'}).join('');
+ Array.prototype.forEach.call($('chips').children,function(b){b.onclick=function(){cat=b.dataset.c;Array.prototype.forEach.call($('chips').children,function(x){x.classList.toggle('on',x===b)});renderKb()}});
+ $('q').oninput=renderKb;renderKb()})}
+function renderKb(){var q=$('q').value.toLowerCase().trim();
+ var list=KB.filter(function(i){return (cat==='Alle'||i.categories[0]===cat)&&(!q||JSON.stringify([i.title,i.report,i.facts,i.botName]).toLowerCase().indexOf(q)>=0)});
+ $('kbCount').textContent=list.length+' van '+KB.length+' secties';
+ $('kb').innerHTML=list.map(function(i){return '<details class="card item"><summary>'+esc(i.title.replace(/^\d+(\.\d+)*\.?\s*/,''))+'</summary><div class="meta">'+esc(i.botName)+' · '+esc(i.date)+' · '+i.categories.slice(0,3).map(function(c){return '<span class="tag">'+esc(c)+'</span>'}).join('')+'</div>'+
+ '<p class="why">'+esc(i.why)+'</p><ul>'+i.facts.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
+ (i.sources&&i.sources.length?'<div class="src">'+i.sources.map(function(s){return '<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.t)+'</a>'}).join('')+'</div>':'')+'</details>'}).join('')}
+})();
+<\/script>
+</body>
+</html>

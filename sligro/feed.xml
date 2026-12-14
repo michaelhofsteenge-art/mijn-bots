@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+ <channel>
+  <title>Daily Sligro Podcast</title>
+  <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/</link>
+  <atom:link href="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/feed.xml" rel="self" type="application/rss+xml"/>
+  <language>nl-nl</language>
+  <description>Dagelijkse briefing voor Mike over Sligro: markt, horeca in Nederland en België, concurrenten, technologie, Lab Digital en TCS-kansen. Gemaakt uit App Onderzoek.</description>
+  <itunes:summary>Dagelijkse briefing over Sligro, gemaakt uit App Onderzoek.</itunes:summary>
+  <itunes:author>Daily Sligro Podcast</itunes:author>
+  <itunes:owner><itunes:name>Mike</itunes:name></itunes:owner>
+  <itunes:image href="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/icons/cover-1400.png"/>
+  <image><url>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/icons/cover-1400.png</url><title>Daily Sligro Podcast</title><link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/</link></image>
+  <itunes:category text="Business"><itunes:category text="Management"/></itunes:category>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:type>episodic</itunes:type>
+  <itunes:block>Yes</itunes:block>
+  <lastBuildDate>Mon, 14 Dec 2026 11:55:20 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 1 · 14 december: horecafaillissementen, netcongestie en de IT-partnerkeuze</title>
+   <description>Eerste aflevering. Horecafaillissementen bijna verdubbeld, Sligro laadt 65 e-trucks op een krap net, TCS wint Agfa, AI-klare commerce en Lab Digital, plus koers, Vitam, FSIN en de agenda tot 4 februari.</description>
+   <itunes:summary>Eerste aflevering. Horecafaillissementen bijna verdubbeld, Sligro laadt 65 e-trucks op een krap net, TCS wint Agfa, AI-klare commerce en Lab Digital, plus koers, Vitam, FSIN en de agenda tot 4 februari.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-14</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-14</guid>
+   <pubDate>Mon, 14 Dec 2026 11:55:20 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-14.mp3" length="5629070" type="audio/mpeg"/>
+   <itunes:duration>11:44</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
+ </channel>
+</rss>
