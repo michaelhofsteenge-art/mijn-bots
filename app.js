@@ -16,15 +16,20 @@
   // ---- app-split: één codebase, twee bot-apps (acties/ en onderzoek/); root = keuzescherm, plus energieprijs/ en archief/ ----
   var APP = window.APP_VARIANT || "root";           // "acties" | "onderzoek" | "root"
   var APP_BASE = window.APP_BASE || "";              // pad naar de gedeelde bestanden ("../" in submappen)
-  var ACTIES_KEYS = ["email", "gv", "crypto"];       // + Herinneringen; al het andere = Onderzoek
+  var ACTIES_KEYS = ["email"];                      // + Herinneringen; al het andere = Onderzoek
+  // GV-vacatures en Crypto Adviseur zijn op 14-12-2026 uit App Acties gehaald (verzoek Mike).
+  // Ze blijven bij Acties horen voor de indeling, zodat ze niet in App Onderzoek verschijnen,
+  // maar worden in geen enkele app meer als tegel getoond. Data blijft staan (updates/gv, updates/crypto).
+  var ACTIES_HIDDEN_KEYS = ["gv", "crypto"];
+  function isActiesKey(k) { return ACTIES_KEYS.indexOf(k) >= 0 || ACTIES_HIDDEN_KEYS.indexOf(k) >= 0; }
   // Tegelvolgorde en gastmodus: alleen App Onderzoek. Acties en de launcher lezen deze sleutels niet.
   var ORDER_KEY = "onderzoek-tile-order";
   var GUEST_KEY = "onderzoek-guest";
   var GUEST_ORDER_KEY = "onderzoek-guest-order";
   var GUEST_HIDDEN_KEY = "onderzoek-guest-hidden";
   var GUEST_MAIL = "michael.hofsteenge@outlook.com";
-  function appForBot(b) { return b && ACTIES_KEYS.indexOf(b.key) >= 0 ? "acties" : "onderzoek"; }
-  function botInApp(b) { return APP === "root" || appForBot(b) === APP; }
+  function appForBot(b) { return b && isActiesKey(b.key) ? "acties" : "onderzoek"; }
+  function botInApp(b) { if (b && ACTIES_HIDDEN_KEYS.indexOf(b.key) >= 0) return false; return APP === "root" || appForBot(b) === APP; }
   function appUrl(app) { return (APP === "root" ? "" : "../") + app + "/"; }
   var DATA_URL = APP_BASE + CFG.DATA_URL;
   var $ = function (id) { return document.getElementById(id); };
@@ -877,7 +882,7 @@
   function onderzoekTopicBot(b, u) {
     if (APP !== "onderzoek" || !b || !u) return false;
     if (isEmailBot(b) || isCryptoBot(b)) return false;
-    if (ACTIES_KEYS.indexOf(b.key) >= 0) return false;
+    if (isActiesKey(b.key)) return false;
     if (b.id === ENERGY_ID || b.id === REM_ID) return false;
     return markdownHasTopics(u.markdown);
   }
@@ -1149,7 +1154,7 @@
   /** Uitklapbare legenda. Congres en App Acties blijven zonder. */
   function codeLegendHtml(bot, md, nested) {
     if (!bot || bot.key === "congres" || !window.ReportLegend) return "";
-    if (ACTIES_KEYS.indexOf(bot.key) >= 0) return "";
+    if (isActiesKey(bot.key)) return "";
     var key = isKlimaatBot(bot) ? "klimaat" : bot.key;
     return window.ReportLegend.legendHtml(key, md, { nested: !!nested });
   }
@@ -2056,6 +2061,7 @@
       var botId = decodeURIComponent(m[1]);
       // Link naar een bot die in de andere app (of op het keuzescherm) hoort: daarheen doorsturen.
       var target = botId === REM_ID ? "acties" : (botId === ENERGY_ID ? "onderzoek" : (findBot(botId) ? appForBot(findBot(botId)) : null));
+      if (m && state.data && findBot(botId) && ACTIES_HIDDEN_KEYS.indexOf(findBot(botId).key) >= 0) { location.replace(location.pathname); return; }  // verborgen bot: terug naar start
       if (target && target !== APP) { location.replace(appUrl(target) + location.hash); return; }
       if (state._detailBotId !== botId) {
         state.mailOpenId = null;

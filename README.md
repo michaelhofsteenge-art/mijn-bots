@@ -58,7 +58,7 @@ Daarna: `./publish.sh` (of commit + push naar `main`).
 - **Beginscherm-icoon:** open in **Safari** → Deel → **Zet op beginscherm** → Voeg toe.
 
 ## Apps (keuzescherm op de root)
-- `acties/` = **App Acties Michael** (Email Reageren, Herinneringen, GV-vacatures, Crypto Adviseur)
+- `acties/` = **App Acties Michael** (Email Reageren, Herinneringen; GV-vacatures en Crypto Adviseur zijn er op 14-12-2026 uit gehaald)
 - `onderzoek/` = **App Onderzoek** (alle andere bots, ook nieuwe bots uit bots.json)
 - `energieprijs/` = **Energieprijs** (actuele kwartierprijs, los van de bots en zonder pincode)
 - `archief/` = **Knipselmap** (privé-archief van gedeelde links; API in `knipselmap-api/`, worker in `knipselmap-worker/`). Uitleg: `archief/README.md`

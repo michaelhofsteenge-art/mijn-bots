@@ -4,7 +4,7 @@
     {
       "id": "acties",
       "name": "Akties Michael",
-      "description": "Mails om op te reageren, herinneringen, GV-vacatures en crypto-advies",
+      "description": "Mails om op te reageren en herinneringen",
       "category": "Werk",
       "emoji": "✅",
       "icon": "../acties/icons/icon-192.png",
