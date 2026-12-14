@@ -81,6 +81,14 @@
       "source": "repo"
     },
     {
+      "id": "slim-zoeken",
+      "name": "Slim zoeken",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8446/",
+      "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8446/",
+      "icon": "",
+      "source": "extra"
+    },
+    {
       "id": "stichtse-broederschap",
       "name": "Stichtse Broederschap – Reflectie",
       "url": "https://stichtse-broederschap.vercel.app/",

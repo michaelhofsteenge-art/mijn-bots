@@ -64,6 +64,22 @@
       "order": 100
     },
     {
+      "id": "slim-zoeken",
+      "name": "Slim zoeken",
+      "description": "Stel vragen aan al je notities, samenvattingen en gespreksverslagen.",
+      "category": "Werk",
+      "emoji": "🔎",
+      "icon": "",
+      "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8446/",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8446/",
+      "color": "#0F6E6E",
+      "colorEnd": "#094646",
+      "addedAt": "2026-12-14",
+      "source": "extra",
+      "order": 100,
+      "hint": "🔒 via Tailscale"
+    },
+    {
       "id": "onderzoek",
       "name": "App Onderzoek",
       "description": "Updates van Mike's onderzoeks- en nieuwsbots",

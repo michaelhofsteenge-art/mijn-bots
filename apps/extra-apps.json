@@ -32,6 +32,17 @@
       "hint": "🔒 via Tailscale"
     },
     {
+      "id": "slim-zoeken",
+      "name": "Slim zoeken",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8446/",
+      "description": "Stel vragen aan al je notities, samenvattingen en gespreksverslagen.",
+      "emoji": "🔎",
+      "category": "Werk",
+      "color": "#0F6E6E",
+      "addedAt": "2026-12-14",
+      "hint": "🔒 via Tailscale"
+    },
+    {
       "id": "brozus",
       "name": "Brozus",
       "url": "https://brozus-website.vercel.app/",
