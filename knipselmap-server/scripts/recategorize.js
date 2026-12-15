@@ -3,6 +3,7 @@
 
 /* Zet bestaande knipsels in Oorlog Oekraïne of Wetenschap als de trefwoorden
    dat zeggen en de map leeg, Politiek of Overig is. Specifiekere mappen blijven.
+   Items in de Inbox worden niet verplaatst.
    node knipselmap-server/scripts/recategorize.js
    Gebruikt KNIPSELMAP_DATA of ~/Knipselmap/data. De server mag aan blijven. */
 

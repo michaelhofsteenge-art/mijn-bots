@@ -39,8 +39,11 @@ function logicTests() {
   assert.strictEqual(same, fs.readFileSync(path.join(ROOT, "knipselmap-api/lib/logic.js"), "utf8"), "logic.js wijkt af tussen app en API");
 
   assert.strictEqual(logic.canonicalUrl("https://twitter.com/someone/status/123?s=20"), "https://x.com/someone/status/123");
-  assert.strictEqual(logic.canonicalUrl("https://youtu.be/dQw4w9WgXcQ"), "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
-  assert.strictEqual(logic.canonicalUrl("https://www.instagram.com/reel/AbC123/?igsh=abc"), "https://www.instagram.com/reel/AbC123");
+  assert.strictEqual(logic.canonicalUrl("https://youtu.be/dQw4w9WgXcQ"), "https://youtube.com/watch?v=dQw4w9WgXcQ");
+  assert.strictEqual(logic.canonicalUrl("https://www.instagram.com/reel/AbC123/?igsh=abc"), "https://instagram.com/reel/AbC123");
+  assert.strictEqual(logic.canonicalUrl("https://m.facebook.com/story.php?story_fbid=999&id=123&mibextid=abc"), "https://facebook.com/123/posts/999");
+  assert.strictEqual(logic.canonicalUrl("https://fb.watch/AbCdEf/?fbclid=1"), "https://fb.watch/AbCdEf");
+  assert.ok(logic.sameLink("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ?si=xyz"));
   assert.strictEqual(logic.canonicalUrl("https://nos.nl/artikel/123?utm_source=twitter"), "https://nos.nl/artikel/123");
   assert.strictEqual(logic.platformOf("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "youtube");
   assert.strictEqual(logic.platformOf("https://x.com/someone/status/123"), "x");
@@ -51,9 +54,9 @@ function logicTests() {
   assert.strictEqual(links[0].url, "https://x.com/someone/status/123");
   assert.strictEqual(links[0].capturedAt, "2024-04-23T18:41:22");
   assert.ok(links[0].note.indexOf("tweede keer") >= 0, links[0].note);
-  assert.strictEqual(links[1].url, "https://www.instagram.com/reel/AbC123");
+  assert.strictEqual(links[1].url, "https://instagram.com/reel/AbC123");
   assert.strictEqual(links[1].note, "Leuk recept");
-  assert.strictEqual(links[2].url, "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  assert.strictEqual(links[2].url, "https://youtube.com/watch?v=dQw4w9WgXcQ");
   assert.strictEqual(links[3].note, "Zie dit");
   assert.strictEqual(links[4].capturedAt, "2024-02-01T15:04:05");
   assert.strictEqual(links[5].note, "en nog een regel");
@@ -72,7 +75,8 @@ function logicTests() {
   assert.strictEqual(logic.suggestCategory("meditatie en zingeving").id, "spiritualiteit");
   assert.strictEqual(logic.suggestCategory("zelfontwikkeling en mindset").id, "zelfontwikkeling");
   assert.strictEqual(logic.suggestCategory("vakantie en reizen").id, "reizen");
-  assert.strictEqual(logic.CATEGORIES.length, 16);
+  assert.strictEqual(logic.CATEGORIES.length, 17);
+  assert.strictEqual(logic.CATEGORIES[0].id, "inbox");
   assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
   assert.strictEqual(logic.categoryById("oekraine").name, "Oorlog Oekraïne");
   assert.strictEqual(logic.categoryById("wetenschap").name, "Wetenschap");
@@ -128,8 +132,12 @@ function logicTests() {
   var gezond = { category: "gezondheid", title: "peer review van een vaccin", suggestion: { id: "gezondheid" } };
   assert.strictEqual(logic.applyAutoCategory(gezond), false);
   assert.strictEqual(gezond.category, "gezondheid");
+  var inInbox = { category: "inbox", categoryLocked: false, title: "Poetin en Zelensky in Kyiv" };
+  assert.strictEqual(logic.applyAutoCategory(inInbox), false);
+  assert.strictEqual(inInbox.category, "inbox");
   var saved = logic.CATEGORIES.map(function (c) { return c.id; }).filter(function (id) { return id !== "oekraine" && id !== "wetenschap"; });
   var ordered = logic.orderCategories(saved).map(function (c) { return c.id; });
+  assert.strictEqual(ordered[0], "inbox");
   assert.strictEqual(ordered[ordered.length - 2], "oekraine");
   assert.strictEqual(ordered[ordered.length - 1], "wetenschap");
 
@@ -187,7 +195,7 @@ function logicTests() {
   assert.strictEqual(logic.resolveApiUrl("https://mac-mini-van-michael.tail999b3a.ts.net:8443"), "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   assert.strictEqual(logic.resolveApiUrl(logic.MAC_MINI_API + "/"), logic.MAC_MINI_API);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v18"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v19"') > 0);
   assert.ok(sw.indexOf('endsWith("/sw.js")') > 0);
   assert.ok(sw.indexOf("scopePath") > 0);
   var launcherSw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
@@ -267,10 +275,13 @@ function apiTests() {
     assert.strictEqual(res.status, 201, JSON.stringify(res.json));
     assert.strictEqual(res.json.item.url, "https://x.com/a/status/5");
     assert.strictEqual(res.json.item.status, "queued");
+    assert.strictEqual(res.json.item.category, "inbox");
     return call("POST", "/api/intake", { url: "https://twitter.com/a/status/5", note: "tweede notitie" });
   }).then(function (res) {
     assert.strictEqual(res.status, 200);
     assert.strictEqual(res.json.created, false);
+    assert.strictEqual(res.json.duplicate, true);
+    assert.strictEqual(res.json.id, res.json.item.id);
     assert.ok(res.json.item.note.indexOf("tweede notitie") >= 0);
     return call("GET", "/api/queue?limit=1");
   }).then(function (res) {
@@ -292,6 +303,8 @@ function apiTests() {
     }).then(function (patched) {
       assert.strictEqual(patched.status, 200, JSON.stringify(patched.json));
       assert.strictEqual(patched.json.item.suggestion.id, "israel-gaza");
+      assert.strictEqual(patched.json.item.suggestedCategory, "israel-gaza");
+      assert.strictEqual(patched.json.item.category, "inbox");
       assert.strictEqual(patched.json.item.status, "ready");
       return call("PATCH", "/api/items/" + id, { category: "humor", favorite: true, title: "Mijn titel" });
     }).then(function (user) {
@@ -492,14 +505,15 @@ async function uiTests() {
     await page.waitForFunction(function () {
       return document.body.innerText.indexOf("Klimaat & energie") >= 0 &&
         document.body.innerText.indexOf("Oorlog Oekraïne") >= 0 &&
-        document.body.innerText.indexOf("Wetenschap") >= 0;
+        document.body.innerText.indexOf("Wetenschap") >= 0 &&
+        document.body.innerText.indexOf("Inbox") >= 0;
     });
-    var firstBox = await page.$eval("#folderGrid .tile", function (el) {
+    var firstBox = await page.$eval("#folderGrid .tile[data-id=recepten]", function (el) {
       var r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
     var dragged = await page.evaluate(function (box) {
-      var tile = document.querySelector("#folderGrid .tile");
+      var tile = document.querySelector("#folderGrid .tile[data-id=recepten]");
       tile.dispatchEvent(new PointerEvent("pointerdown", {
         bubbles: true, cancelable: true, clientX: box.x + 20, clientY: box.y + 30,
         pointerId: 1, pointerType: "mouse", button: 0, buttons: 1

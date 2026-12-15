@@ -9,6 +9,7 @@
   "use strict";
 
   var CATEGORIES = [
+    { id: "inbox", name: "Inbox", emoji: "📥", blurb: "Nog in te delen" },
     { id: "recepten", name: "Recepten", emoji: "🍳", blurb: "Koken, bakken en receptkaarten" },
     { id: "klimaat", name: "Klimaat & energie", emoji: "🌱", blurb: "Klimaat, energie en de transitie" },
     { id: "politiek", name: "Politiek & samenleving", emoji: "🗳️", blurb: "Politiek, beleid en samenleving" },
@@ -97,40 +98,52 @@
     try { u = new URL(raw); } catch (e) { throw new Error("Geen geldige link"); }
     if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Geen http(s)-link");
     var host = u.hostname.toLowerCase();
-    if (host.indexOf("www.") === 0) host = host.slice(4);
-    if (host === "twitter.com" || host === "mobile.twitter.com" || host === "m.twitter.com") host = "x.com";
-    if (host === "m.facebook.com" || host === "facebook.com" || host === "fb.com" || host === "mbasic.facebook.com") host = "www.facebook.com";
+    if ((host === "l.facebook.com" || host === "lm.facebook.com") && u.searchParams.get("u")) {
+      try { return canonicalUrl(u.searchParams.get("u")); } catch (e) { /* geen bruikbare doel-link */ }
+    }
+    host = host.replace(/^(www|m|mobile|mbasic)\./, "");
+    if (host === "twitter.com") host = "x.com";
+    if (host === "fb.com") host = "facebook.com";
+    if (host === "music.youtube.com") host = "youtube.com";
     if (host === "youtu.be") {
       var shortId = u.pathname.split("/").filter(Boolean)[0] || "";
-      if (shortId) return "https://www.youtube.com/watch?v=" + decodeURIComponent(shortId);
+      if (shortId) return "https://youtube.com/watch?v=" + decodeURIComponent(shortId);
     }
-    if (host === "m.youtube.com" || host === "youtube.com" || host === "music.youtube.com") host = "www.youtube.com";
-    if (host === "instagram.com") host = "www.instagram.com";
-    if (host === "tiktok.com") host = "www.tiktok.com";
     var path = u.pathname || "/";
     if (path.length > 1 && path.charAt(path.length - 1) === "/") path = path.slice(0, -1);
     if (host === "x.com") {
       var sm = path.match(/^\/([^/]+)\/status\/(\d+)/);
       if (sm && sm[1] !== "i") return "https://x.com/" + sm[1] + "/status/" + sm[2];
     }
-    if (host === "www.youtube.com") {
+    if (host === "youtube.com") {
       if (path === "/watch") {
         var v = u.searchParams.get("v");
-        if (v) return "https://www.youtube.com/watch?v=" + v;
+        if (v) return "https://youtube.com/watch?v=" + v;
       }
       if (path.indexOf("/shorts/") === 0) {
         var sid = path.split("/")[2];
-        if (sid) return "https://www.youtube.com/shorts/" + sid;
+        if (sid) return "https://youtube.com/shorts/" + sid;
       }
     }
-    if (host === "www.instagram.com") {
+    if (host === "instagram.com") {
       var im = path.match(/^\/(p|reel|reels|tv)\/([^/]+)/);
-      if (im) return "https://www.instagram.com/" + (im[1] === "reels" ? "reel" : im[1]) + "/" + im[2];
+      if (im) return "https://instagram.com/" + (im[1] === "reels" ? "reel" : im[1]) + "/" + im[2];
+    }
+    if (host === "facebook.com" && (path === "/story.php" || path === "/permalink.php" || path === "/photo.php")) {
+      var fbid = u.searchParams.get("story_fbid") || u.searchParams.get("fbid") || "";
+      var owner = u.searchParams.get("id") || "";
+      if (fbid && owner) return "https://facebook.com/" + owner + "/posts/" + fbid;
+      if (fbid) return "https://facebook.com/posts/" + fbid;
+    }
+    if (host === "fb.watch") {
+      var watchId = path.split("/").filter(Boolean)[0] || "";
+      if (watchId) return "https://fb.watch/" + watchId;
     }
     var keep = [];
     u.searchParams.forEach(function (val, key) {
-      if (/^(utm_|fbclid$|gclid$|igshid$|igsh$|mc_cid$|mc_eid$|ref_src$|feature$)/i.test(key)) return;
+      if (/^(utm_|fbclid$|gclid$|igshid$|igsh$|mc_cid$|mc_eid$|ref_src$|feature$|mibextid$|si$|share_id$|rdid$|fb_action_ids$|fb_action_types$|fb_source$|fb_ref$|__tn__$|sfnsn$|cft$|tsrc$|ig_rid$|img_index$|efg$)/i.test(key)) return;
       if (host === "x.com" && (key === "s" || key === "t" || key === "ref")) return;
+      if (key.toLowerCase() === "ref") return;
       keep.push([key, val]);
     });
     keep.sort(function (a, b) {
@@ -391,9 +404,25 @@
     return [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
   }
 
-  /* Lege map, Politiek of Overig. categoryLocked betekent dat Mike de map zelf koos. */
+  function sameLink(a, b) {
+    try { return canonicalUrl(a) === canonicalUrl(b); }
+    catch (e) { return false; }
+  }
+
+  function findByLink(items, url) {
+    var i;
+    for (i = 0; i < (items || []).length; i++) {
+      var item = items[i];
+      if (sameLink(item.url, url) || (item.originalUrl && sameLink(item.originalUrl, url))) return item;
+    }
+    return null;
+  }
+
+  /* Lege map, Politiek of Overig. categoryLocked betekent dat Mike de map zelf koos.
+     Inbox blijft inbox: alleen de suggestie mag bijgewerkt worden, niet de map. */
   function applyAutoCategory(item) {
-    if (item.categoryLocked) return false;
+    if (!item || item.categoryLocked) return false;
+    if ((item.category || "") === "inbox") return false;
     var sug = suggestCategory(itemBlob(item));
     var wants = sug && (sug.id === "oekraine" || sug.id === "wetenschap") ? sug : null;
     var changed = false;
@@ -438,6 +467,10 @@
     CATEGORIES.forEach(function (cat) { byId[cat.id] = cat; });
     var out = [];
     var seen = {};
+    if (byId.inbox) {
+      out.push(byId.inbox);
+      seen.inbox = true;
+    }
     saved.forEach(function (id) {
       if (byId[id] && !seen[id]) {
         out.push(byId[id]);
@@ -836,6 +869,8 @@
     platformEmoji: platformEmoji,
     statusLabel: statusLabel,
     canonicalUrl: canonicalUrl,
+    sameLink: sameLink,
+    findByLink: findByLink,
     platformOf: platformOf,
     safeLocalStamp: safeLocalStamp,
     parseHeader: parseHeader,

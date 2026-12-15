@@ -15,7 +15,7 @@ function limitOf(value, fallback, max) {
 async function intake(body) {
   return store.update((items) => {
     const fresh = model.createItem(body || {});
-    const existing = items.find((item) => item.url === fresh.url);
+    const existing = logic.findByLink(items, fresh.url);
     if (existing) {
       if (fresh.note && String(existing.note || "").indexOf(fresh.note) < 0) {
         existing.note = ((existing.note ? existing.note + "\n" : "") + fresh.note).slice(0, 4000);
@@ -23,7 +23,7 @@ async function intake(body) {
         existing.rev = (existing.rev || 0) + 1;
         existing.haystack = logic.haystack(existing);
       }
-      return { created: false, item: model.summarize(existing) };
+      return { created: false, duplicate: true, id: existing.id, item: model.summarize(existing) };
     }
     model.assertRoom(items);
     items.push(fresh);
@@ -70,7 +70,7 @@ async function importLinks(body) {
         return;
       }
       const image = decodePreviewImage(row);
-      let target = items.find((item) => item.url === fresh.url);
+      let target = logic.findByLink(items, fresh.url);
       let isNew = false;
       if (!target) {
         model.assertRoom(items);

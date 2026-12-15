@@ -735,6 +735,7 @@
         (item.status === "failed" || item.status === "ready" ? '<button type="button" data-act="retry">Opnieuw bewaren</button>' : "") +
         '<button type="button" data-act="del" class="danger">Verwijder</button>' +
         "</div>" : "") +
+      suggestMoveHtml(item) +
       categoryPicker(item) +
       "</section>" +
       '<form class="card stack" id="editForm">' +
@@ -814,6 +815,18 @@
       '<button type="button" class="btn-ghost" data-act="demo">Bekijk een voorbeeld zonder server</button></section>';
   }
 
+  function suggestedId(item) {
+    if (!item) return "";
+    var id = item.suggestedCategory || (item.suggestion && item.suggestion.id) || "";
+    if (!id || id === "inbox" || id === item.category) return "";
+    return L.categoryById(id) ? id : "";
+  }
+  function suggestMoveHtml(item) {
+    var id = suggestedId(item);
+    if (!id) return "";
+    var cat = L.categoryById(id);
+    return '<button type="button" class="suggest-move" data-act="suggestmove" data-id="' + esc(id) + '" data-item="' + esc(item.id) + '">Naar ' + esc(cat.name) + " (suggestie)</button>";
+  }
   function folderOptions(current, suggestionId) {
     return '<option value="">Geen map</option>' + orderedCategories().map(function (cat) {
       var suggest = suggestionId && suggestionId === cat.id && current !== cat.id;
@@ -826,6 +839,7 @@
     var item = findItem(state.rowMenu);
     if (!item) return "";
     return '<div class="row-popover" id="rowPopover" role="dialog" aria-label="Acties">' +
+      (item.category === "inbox" ? suggestMoveHtml(item) : "") +
       '<label class="field">Verplaats naar map<select id="rowMove">' +
       folderOptions(item.category || "", item.suggestion && item.suggestion.id) + "</select></label>" +
       '<button type="button" class="menu-del" data-act="rowdel" data-id="' + esc(item.id) + '">Verwijderen</button></div>';
@@ -1452,6 +1466,7 @@
     }
     else if (act === "nav") go(t.getAttribute("data-go"));
     else if (act === "cat") setCategory(t.getAttribute("data-id"));
+    else if (act === "suggestmove") setCategory(t.getAttribute("data-id"), t.getAttribute("data-item") || route().id);
     else if (act === "deltag") removeTag(t.getAttribute("data-tag"));
     else if (act === "rowmenu") {
       e.preventDefault();

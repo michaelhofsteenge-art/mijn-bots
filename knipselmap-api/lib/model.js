@@ -104,7 +104,15 @@ function touch(item) {
 
 function applyHeuristic(item) {
   const blob = [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
-  item.suggestion = logic.suggestCategory(blob);
+  const sug = logic.suggestCategory(blob);
+  if ((item.category || "") === "inbox") {
+    if (sug && sug.id && sug.id !== "inbox") {
+      item.suggestion = sug;
+      item.suggestedCategory = sug.id;
+    }
+    return;
+  }
+  item.suggestion = sug;
   logic.applyAutoCategory(item);
 }
 
@@ -134,8 +142,10 @@ function createItem(input) {
     transcript: "",
     summary: "",
     previewDescription: "",
-    category: "",
+    category: "inbox",
+    categoryLocked: false,
     suggestion: null,
+    suggestedCategory: "",
     tags: [],
     favorite: false,
     recipe: null,
@@ -167,8 +177,12 @@ function mergeWorker(item, body) {
   if (body.recipe !== undefined) item.recipe = sanitizeRecipe(body.recipe);
   if (body.claims) item.claims = sanitizeClaims(body.claims);
   if (body.warnings) item.warnings = sanitizeWarnings(body.warnings);
-  if (body.suggestion) item.suggestion = sanitizeSuggestion(body.suggestion);
-  else if (body.text != null || body.transcript != null || body.title) applyHeuristic(item);
+  if (body.suggestion) {
+    item.suggestion = sanitizeSuggestion(body.suggestion);
+    if ((item.category || "") === "inbox" && item.suggestion && item.suggestion.id && item.suggestion.id !== "inbox") {
+      item.suggestedCategory = item.suggestion.id;
+    }
+  } else if (body.text != null || body.transcript != null || body.title) applyHeuristic(item);
   if (body.note && !item.note) item.note = clip(body.note, 4000).trim();
   if (body.tags && !(item.tags || []).length) item.tags = logic.normalizeTags(body.tags);
   if (body.status === "ready" || body.status === "failed" || body.status === "queued") {
@@ -184,7 +198,7 @@ function mergeWorker(item, body) {
       if (body.status !== "processing") item.lockedAt = "";
     }
   }
-  logic.applyAutoCategory(item);
+  if ((item.category || "") !== "inbox") logic.applyAutoCategory(item);
   touch(item);
 }
 
@@ -226,7 +240,9 @@ function summarize(item) {
     summary: item.summary || "",
     previewDescription: item.previewDescription || "",
     category: item.category || "",
+    categoryLocked: !!item.categoryLocked,
     suggestion: item.suggestion || null,
+    suggestedCategory: item.suggestedCategory || (item.suggestion && item.suggestion.id) || "",
     tags: item.tags || [],
     favorite: !!item.favorite,
     hasTranscript: !!transcript.trim(),
