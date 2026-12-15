@@ -154,7 +154,7 @@
   }
 
   function shouldOpenExternal(app, iosStandalone) {
-    return !!(app && app.needsMic && iosStandalone);
+    return !!(app && iosStandalone && (app.openExternal || app.needsMic));
   }
   // </launcherManage>
 
@@ -265,7 +265,8 @@
   // Tailscale (100.64/10). Die server antwoordt daar niet op, Chrome wacht
   // tot die poging afloopt (~20s) en opent daarna pas.
   // Op een iPhone-beginscherm blijft een andere site in het webview van dit
-  // overzicht. Daar vraagt iOS geen microfoon. Alleen dan openen we Safari.
+  // overzicht. Opslag (opnames, sessie, PIN) hoort bij dat webview en is
+  // niet de Safari-opslag. Alleen dan openen we Safari, waar die opnames al staan.
   function iosHomeScreen() {
     var ua = navigator.userAgent || "";
     var touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
@@ -1042,11 +1043,11 @@
   }
 
   Promise.all([
-    fetch("apps.json?v=14", { cache: "no-store" }).then(function (res) {
+    fetch("apps.json?v=15", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
     }),
-    fetch("catalog.json?v=14", { cache: "no-store" }).then(function (res) {
+    fetch("catalog.json?v=15", { cache: "no-store" }).then(function (res) {
       return res.ok ? res.json() : { apps: [] };
     }).catch(function () { return { apps: [] }; })
   ]).then(function (pair) {

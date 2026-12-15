@@ -31,6 +31,7 @@
       "source": "extra",
       "order": 100,
       "hint": "🔒 via Tailscale",
+      "openExternal": true,
       "needsMic": true
     },
     {
@@ -48,6 +49,7 @@
       "source": "extra",
       "order": 100,
       "hint": "🔒 via Tailscale",
+      "openExternal": true,
       "needsMic": true
     },
     {

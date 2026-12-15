@@ -47,6 +47,7 @@
       "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8443/",
       "icon": "",
       "source": "extra",
+      "openExternal": true,
       "needsMic": true
     },
     {
@@ -72,6 +73,7 @@
       "href": "https://mac-mini-van-michael.tail999b3a.ts.net/",
       "icon": "",
       "source": "extra",
+      "openExternal": true,
       "needsMic": true
     },
     {
