@@ -1,0 +1,18 @@
+# Aflevering 2, 15 december: verdieping platformroute
+FENNA: Goedemorgen Mike, welkom bij de Sligro-podcast van dinsdag 15 december. Vandaag is er geen nieuw materiaal in de Onderzoek-app sinds gisteren. Dus maken we een kortere aflevering en verdiepen we één onderwerp: de route van het Sligro-webplatform.
+MAARTEN: Goed idee. Want online is het kernkanaal. In 2021 was online goed voor 70 procent van de omzet van Sligro Food Group. Dan is het platform geen IT-project meer, maar de winkel zelf.
+FENNA: Even de basis. Sligro werkt sinds 2019 met SQLI aan een platform op SAP Commerce Cloud, het voormalige Hybris, met Adobe Experience Manager voor de content. Het nieuwe platform werd in 2021 gepresenteerd. Het ontwerpprincipe: bestellen en inspireren in één klantreis.
+MAARTEN: Daaronder ligt de productdata. Uit de Stibo-case van 20 november weten we dat Sligro een centraal MDM-platform heeft, STEP op Azure. Meer dan 75.000 producten, vier miljoen productrecords, ruim 1.500 leveranciers en zo'n 200 attributen per product. Met een GDSN-aansluiting op onder meer Superunie en PS in Foodservice, en uitvoer naar het e-commerceplatform.
+FENNA: En het plan kijkt vooruit. CRM als basis voor personalisatie, een AI-expertisecentrum met twee eerste sales-use cases, het SAP-ERP-ontwerp is afgerond, en een nieuw kassasysteem van Enactor en Ctac als start van unified commerce.
+MAARTEN: Dan de vraag die in de kennisbank terugkomt: wat is de roadmap van het webplatform? Doorontwikkelen, een composable laag ernaast, of vervangen? En hoe past dat in een model met ongeveer tien IT-partners?
+FENNA: Als spiegel is er de Libra Energy-case van Lab Digital. Een B2B-groothandel met een composable multi-label platform. Kickoff in mei 2025, live op 3 maart 2026 voor ongeveer 1.700 klanten, in één avond.
+MAARTEN: Wat opvalt: 90 grote klanten bestelden al vooraf 15 procent van alle orders op het nieuwe platform. En de customer effort score ging van 6,1 naar 6,7, op een schaal van 7.
+FENNA: En de AI-orderintake: een offerte per mail, een agent zoekt elke regel in de catalogus en maakt een winkellijstje. Minder dan een minuut, tegen ongeveer dertig minuten handwerk. Een accountmanager controleert elke lijst.
+MAARTEN: Wat betekent dit voor Sligro? Libra is veel kleiner en heeft een andere context, dus dit is geen een-op-een vergelijking. Maar het laat zien hoe een stapsgewijze overgang eruit kan zien: eerst grote klanten, dan de rest, en AI als extra ingang naast de webshop.
+FENNA: Er is ook een kanttekening over Contentful. Salesforce heeft Contentful op 1 september 2026 overgenomen. Lab Digital noemt zichzelf vendor-independent. De vraag is hoe dat doorwerkt in hun advies.
+MAARTEN: En nog een belangrijke: een publieke link tussen Lab Digital en Sligro is niet gevonden. Toets die rol dus bij het account-team voordat je hem gebruikt.
+FENNA: Er is nog een open vraag over AI-agents. Welke API's en autorisatieregels komen er voor klantspecifieke prijzen en voorraad, en zijn die ontworpen voor zowel het webplatform als toekomstige AI-agents?
+MAARTEN: Daar sluit de productdata op aan. Sligro wil generatieve AI inzetten voor productteksten en vertalingen, maar dat is gepland, niet live. De vraag is hoe kwaliteit en GS1-compliance worden gemeten.
+FENNA: Dan drie punten voor jou, Mike. Eén: stel de platformvraag open aan de CIO, doorontwikkelen, composable laag of vervangen. Twee: vraag naar API's voor prijzen en voorraad die ook geschikt zijn voor AI-agents. Drie: onderzoek of bestellen via een doorgestuurde offerte, WhatsApp of spraak past bij horeca die 's avonds bestelt.
+MAARTEN: Morgen kijken we weer of er nieuws is. Tot dan.
+FENNA: Tot morgen, en een fijne dag.

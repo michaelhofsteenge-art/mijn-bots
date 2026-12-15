@@ -1,6 +1,24 @@
 {
  "episodes": [
   {
+   "date": "2026-12-15",
+   "title": "Aflevering 2 · 15 december: verdieping op de platformroute van Sligro",
+   "summary": "Geen nieuws vandaag; verdieping op het webplatform, productdata, de Libra-case van Lab Digital en vragen voor de CIO.",
+   "audio": "episodes/2026-12-15.mp3",
+   "script": "episodes/2026-12-15.txt",
+   "notes": null,
+   "seconds": 269.5,
+   "bytes": 2156350,
+   "words": 556,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "sligro/2026-12-14T07-45#9",
+    "sligro/2026-12-14T07-45#10",
+    "sligro/2026-12-14T07-45#11"
+   ],
+   "published": "2026-12-15T06:30:03+01:00"
+  },
+  {
    "date": "2026-12-14",
    "title": "Aflevering 1 · 14 december: horecafaillissementen, netcongestie en de IT-partnerkeuze",
    "summary": "Eerste aflevering. Horecafaillissementen bijna verdubbeld, Sligro laadt 65 e-trucks op een krap net, TCS wint Agfa, AI-klare commerce en Lab Digital, plus koers, Vitam, FSIN en de agenda tot 4 februari.",
