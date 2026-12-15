@@ -9,7 +9,7 @@
       "category": "Werk",
       "color": "#B45309",
       "hint": "🔒 via Tailscale",
-      "needsMic": true
+      "openExternal": true
     },
     {
       "id": "gespreksverslag",
@@ -20,7 +20,7 @@
       "category": "Werk",
       "color": "#0E7490",
       "hint": "🔒 via Tailscale",
-      "needsMic": true
+      "openExternal": true
     },
     {
       "id": "print",
