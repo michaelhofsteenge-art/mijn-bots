@@ -46,7 +46,8 @@
       "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8443/",
       "href": "https://mac-mini-van-michael.tail999b3a.ts.net:8443/",
       "icon": "",
-      "source": "extra"
+      "source": "extra",
+      "needsMic": true
     },
     {
       "id": "archief",
@@ -70,7 +71,8 @@
       "url": "https://mac-mini-van-michael.tail999b3a.ts.net/",
       "href": "https://mac-mini-van-michael.tail999b3a.ts.net/",
       "icon": "",
-      "source": "extra"
+      "source": "extra",
+      "needsMic": true
     },
     {
       "id": "sligro",

@@ -199,7 +199,7 @@ function logicTests() {
   assert.ok(sw.indexOf('endsWith("/sw.js")') > 0);
   assert.ok(sw.indexOf("scopePath") > 0);
   var launcherSw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-  assert.ok(launcherSw.indexOf('VERSION = "v13"') > 0);
+  assert.ok(launcherSw.indexOf('VERSION = "v14"') > 0);
   assert.ok(launcherSw.indexOf('"/archief/"') > 0);
   var archiefPos = launcherSw.indexOf('"/archief/"');
   var respondPos = launcherSw.indexOf("event.respondWith");

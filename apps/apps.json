@@ -30,7 +30,8 @@
       "addedAt": "2026-12-10",
       "source": "extra",
       "order": 100,
-      "hint": "🔒 via Tailscale"
+      "hint": "🔒 via Tailscale",
+      "needsMic": true
     },
     {
       "id": "samenvat",
@@ -46,7 +47,8 @@
       "addedAt": "2026-12-10",
       "source": "extra",
       "order": 100,
-      "hint": "🔒 via Tailscale"
+      "hint": "🔒 via Tailscale",
+      "needsMic": true
     },
     {
       "id": "sligro",
