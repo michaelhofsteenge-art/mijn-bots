@@ -152,6 +152,10 @@
   function catalogCountLine(total, shown) {
     return total + (total === 1 ? " app, " : " apps, ") + shown + " in je overzicht";
   }
+
+  function shouldOpenExternal(app, iosStandalone) {
+    return !!(app && app.needsMic && iosStandalone);
+  }
   // </launcherManage>
 
   function idList(key) {
@@ -260,10 +264,25 @@
   // target=_blank liet Chrome eerst een local-network-check doen naar
   // Tailscale (100.64/10). Die server antwoordt daar niet op, Chrome wacht
   // tot die poging afloopt (~20s) en opent daarna pas.
-  function placeLink(link, href) {
+  // Op een iPhone-beginscherm blijft een andere site in het webview van dit
+  // overzicht. Daar vraagt iOS geen microfoon. Alleen dan openen we Safari.
+  function iosHomeScreen() {
+    var ua = navigator.userAgent || "";
+    var touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    var ios = /iPhone|iPad|iPod/i.test(ua) || touchMac;
+    if (!ios) return false;
+    if (navigator.standalone === true) return true;
+    return !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  }
+
+  function placeLink(link, href, app) {
     link.href = href;
     link.removeAttribute("target");
     link.removeAttribute("rel");
+    if (shouldOpenExternal(app, iosHomeScreen())) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
     if (/^https?:\/\//i.test(href)) link.referrerPolicy = "no-referrer";
     else link.referrerPolicy = "";
   }
@@ -384,7 +403,7 @@
 
     var link = document.createElement("a");
     link.className = "tile-open";
-    placeLink(link, safeHttp(app.href) || safeHttp(app.url) || "#");
+    placeLink(link, safeHttp(app.href) || safeHttp(app.url) || "#", app);
     link.dataset.id = app.id;
     link.draggable = false;
     var label = "Open " + (app.name || "app");
@@ -448,7 +467,7 @@
     rows.forEach(function (app) {
       var link = document.createElement("a");
       link.className = "recent";
-      placeLink(link, safeHttp(app.href) || safeHttp(app.url) || "#");
+      placeLink(link, safeHttp(app.href) || safeHttp(app.url) || "#", app);
       link.dataset.id = app.id;
       var src = safeHttp(app.icon);
       if (src) {
@@ -1023,11 +1042,11 @@
   }
 
   Promise.all([
-    fetch("apps.json?v=13", { cache: "no-store" }).then(function (res) {
+    fetch("apps.json?v=14", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
     }),
-    fetch("catalog.json?v=13", { cache: "no-store" }).then(function (res) {
+    fetch("catalog.json?v=14", { cache: "no-store" }).then(function (res) {
       return res.ok ? res.json() : { apps: [] };
     }).catch(function () { return { apps: [] }; })
   ]).then(function (pair) {

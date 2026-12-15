@@ -370,6 +370,7 @@ def make_record(
     source: str,
     order: int,
     hint: str = "",
+    needs_mic: bool = False,
 ) -> dict:
     color = usable_color(color) or palette_color(app_id)
     record = {
@@ -391,6 +392,8 @@ def make_record(
     hint = clean_text(hint, 48)
     if hint:
         out["hint"] = hint
+    if needs_mic:
+        out["needsMic"] = True
     return out
 
 
@@ -593,6 +596,7 @@ def discover_external(root: Path, dates: dict[str, str], taken_ids: set[str], ta
                 "category": category,
                 "color": item.get("color"),
                 "hint": item.get("hint"),
+                "needsMic": item.get("needsMic") is True,
                 "addedAt": item.get("addedAt") if _is_date(item.get("addedAt")) else None,
                 "order": item.get("order") if isinstance(item.get("order"), int) else 100,
                 "source": "extra",
@@ -623,6 +627,7 @@ def discover_external(root: Path, dates: dict[str, str], taken_ids: set[str], ta
                 source=item.get("source") or "extra",
                 order=item.get("order") if isinstance(item.get("order"), int) else 100,
                 hint=str(item.get("hint") or ""),
+                needs_mic=item.get("needsMic") is True,
             )
         )
     return records
@@ -685,6 +690,8 @@ def build_catalog(root: Path | None = None) -> dict:
             "icon": app.get("icon") or "",
             "source": app.get("source") or "apps",
         }
+        if app.get("needsMic") is True:
+            by_id[app["id"]]["needsMic"] = True
     for directory in iter_top_index_dirs(root):
         record = catalog_record_for(root, directory)
         if is_home_tile(record) or record["id"] in by_id:

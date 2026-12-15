@@ -8,7 +8,7 @@ var path = require("path");
 var ROOT = path.join(__dirname, "..");
 var src = fs.readFileSync(path.join(ROOT, "apps/app.js"), "utf8");
 var block = src.split("// <launcherManage>")[1].split("// </launcherManage>")[0];
-var api = new Function(block + "\nreturn { mergeLibrary: mergeLibrary, visibleApps: visibleApps, absentApps: absentApps, orderAfterAdd: orderAfterAdd, orderAfterHide: orderAfterHide, catalogGroup: catalogGroup, groupCatalog: groupCatalog, addOptionLabel: addOptionLabel, catalogCountLine: catalogCountLine };")();
+var api = new Function(block + "\nreturn { mergeLibrary: mergeLibrary, visibleApps: visibleApps, absentApps: absentApps, orderAfterAdd: orderAfterAdd, orderAfterHide: orderAfterHide, catalogGroup: catalogGroup, groupCatalog: groupCatalog, addOptionLabel: addOptionLabel, catalogCountLine: catalogCountLine, shouldOpenExternal: shouldOpenExternal };")();
 
 var catalog = [
   { id: "acties", name: "Akties" },
@@ -53,7 +53,10 @@ assert.strictEqual(api.addOptionLabel({ id: "print", name: "Print" }, false), "P
 assert.strictEqual(api.catalogCountLine(11, 9), "11 apps, 9 in je overzicht");
 
 var sw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-assert.ok(sw.indexOf('VERSION = "v13"') > 0);
+assert.ok(sw.indexOf('VERSION = "v14"') > 0);
+assert.strictEqual(api.shouldOpenExternal({ needsMic: true }, true), true);
+assert.strictEqual(api.shouldOpenExternal({ needsMic: true }, false), false);
+assert.strictEqual(api.shouldOpenExternal({ id: "print" }, true), false);
 var css = fs.readFileSync(path.join(ROOT, "apps/app.css"), "utf8");
 assert.ok(css.indexOf("@media (min-width: 600px)") > 0);
 assert.ok(css.indexOf("@media (min-width: 1000px)") > 0);

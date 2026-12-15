@@ -8,7 +8,8 @@
       "emoji": "📝",
       "category": "Werk",
       "color": "#B45309",
-      "hint": "🔒 via Tailscale"
+      "hint": "🔒 via Tailscale",
+      "needsMic": true
     },
     {
       "id": "gespreksverslag",
@@ -18,7 +19,8 @@
       "emoji": "🎙️",
       "category": "Werk",
       "color": "#0E7490",
-      "hint": "🔒 via Tailscale"
+      "hint": "🔒 via Tailscale",
+      "needsMic": true
     },
     {
       "id": "print",
