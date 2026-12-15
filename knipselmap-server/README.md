@@ -89,6 +89,24 @@ node knipselmap-server/scripts/factcheck-progress.js
 
 Geen extra launchd-taak. `bash knipselmap-server/install.sh` zet de nieuwe server neer; de factcheck-lus zit daarin.
 
+## Inbox
+
+Nieuwe links (plakken, Opdracht of WhatsApp-import) komen in de map Inbox. Een suggestie wordt bewaard als `suggestedCategory`, de map zelf niet. Staat de link al in het archief, op een genormaliseerde URL, dan komt hij niet nog eens binnen: het antwoord heeft `duplicate: true` en het bestaande id.
+
+Bestaande knipsels blijven in hun map. Een paar expliciet naar de Inbox zetten:
+
+```bash
+node knipselmap-server/scripts/move-to-inbox.js <id> [id...]
+```
+
+Dubbelen alleen bekijken, niet verwijderen:
+
+```bash
+node knipselmap-server/scripts/find-duplicates.js
+```
+
+`bash knipselmap-server/install.sh` zet de nieuwe server en de scripts neer. Geen extra launchd-taak.
+
 ## Zoeken
 
 `GET /api/search?q=israel&category=israel-gaza&platform=instagram&video=1` zoekt in titel, beschrijving, auteur, transcript, samenvatting, factcheck, url, platform en map. Hoofdletters en accenten tellen niet (`israel` vindt `Israël`). Meerdere woorden moeten allemaal voorkomen. Titelmatches staan bovenaan, daarna de nieuwste. `video=1` of `type=video` beperkt tot video's.
