@@ -1,6 +1,27 @@
 {
  "episodes": [
   {
+   "date": "2026-12-16",
+   "title": "Aflevering 3 · 16 december: CRM, klantbehoud en België",
+   "summary": "Geen nieuw materiaal; verdieping op CRM en klantbehoud bij grote contracten, AI-signalen voor klantverlies, België en de benutting, plus de agenda rond METRO en 4 februari.",
+   "audio": "episodes/2026-12-16.mp3",
+   "script": "episodes/2026-12-16.txt",
+   "notes": null,
+   "seconds": 294.2,
+   "bytes": 2354096,
+   "words": 643,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "sligro/2026-12-14T07-45#10",
+    "sligro/2026-12-14T07-45#5",
+    "sligro/2026-12-07T07-16#7",
+    "sligro/2026-12-03T12-36#5",
+    "sligro/2026-12-03T12-36#7",
+    "sligro/2026-12-07T07-16#6"
+   ],
+   "published": "2026-12-16T06:32:38+01:00"
+  },
+  {
    "date": "2026-12-15",
    "title": "Aflevering 2 · 15 december: verdieping op de platformroute van Sligro",
    "summary": "Geen nieuws vandaag; verdieping op het webplatform, productdata, de Libra-case van Lab Digital en vragen voor de CIO.",
