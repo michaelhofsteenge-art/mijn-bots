@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T08:12:57+01:00",
+  "generated_at": "2026-12-16T08:13:48+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-16T08:13+01:00",
+          "markdown": "**Actie nodig**\n\n**Deze week**\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026 voor het laatste begeleidingsgesprek, €78, gericht aan Michael en Quinten. Betalen vóór vrijdag 18 december. [id:factuur-autismecoach]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n- San Siro (Outlook): reservering bevestigd voor donderdag 24 december om 18:00, voor 2 personen. Zet het in je agenda. [id:san-siro-24dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]\n- Prestige Vocal Groups (Outlook): Annemarie Rotgans heeft je afmelding voor de proeflessen van Hét ROCKkoor bevestigd. Ze biedt aan de proefles door te schuiven naar een volgende periode. Alleen reageren als je dat wilt. [id:prestige-proefles-doorschuiven]"
+        },
+        {
           "date": "2026-12-16T08:12+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (16 dec):\n\n**Deze week**\n- Autismecoach Annika (Outlook): factuur 0021-2026, €78, betalen vóór vrijdag 18 december. [id:annika-factuur-0021]\n- Datumprikker / Thesaurier (Outlook): Winter St-Jan op dinsdag 22 december. Zet het in je agenda. [id:datumprikker-22dec]\n- San Siro (Outlook): reservering donderdag 24 december om 18:00, voor 2 personen. Zet het in je agenda. [id:sansiro-24dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]\n\n**Voor Quinten**\n- Niets open."
         },
         {
           "date": "2026-12-15T08:12+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (15 dec):\n- Factuur 0021-2026 Autismecoach Annika betalen [id:annika-factuur-0021]\n- 16 dec kerstviering GRC, agenda [id:avgu-kerst-16dec]\n- 22 dec Winter St-Jan, agenda [id:datumprikker-22dec]\n- 24 dec 18:00 San Siro, agenda [id:sansiro-24dec]"
-        },
-        {
-          "date": "2026-12-15T08:05+01:00",
-          "markdown": "**Actie nodig**\n\n**Deze week**\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026 voor het laatste begeleidingsgesprek, €78, gericht aan Michael en Quinten. Betalen vóór 18 december. [id:factuur-autismecoach]\n- AVGU Evenementen (Outlook): woensdagavond 16 december is er een kerstviering op het GRC tijdens de koffiepauze. Iets meenemen om te delen is welkom, maar niet nodig. [id:avgu-kerst-16dec]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n- San Siro (Outlook): reservering bevestigd voor donderdag 24 december om 18:00, voor 2 personen. Zet het in je agenda. [id:san-siro-24dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]\n- Prestige Vocal Groups (Outlook): Annemarie Rotgans heeft je afmelding voor de proeflessen van Hét ROCKkoor bevestigd. Ze biedt aan de proefles door te schuiven naar een volgende periode. Alleen reageren als je dat wilt. [id:prestige-proefles-doorschuiven]"
         }
       ]
     },
