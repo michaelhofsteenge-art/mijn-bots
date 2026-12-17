@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T19:26:58+01:00",
+  "generated_at": "2026-12-17T20:34:46+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -619,8 +619,17 @@
       "text": "Rik berichtje sturen gaat vandaag over",
       "due": "2026-12-17T09:00",
       "created": "2026-12-14T18:12:53",
-      "status": "herinnerd",
-      "remindedAt": "2026-12-17T09:03:41"
+      "status": "afgerond",
+      "remindedAt": "2026-12-17T09:03:41",
+      "doneAt": "2026-12-17T19:33:05"
+    },
+    {
+      "id": "r-b3adb9c30f",
+      "text": "Rik kopje koffie drinken",
+      "due": "2026-12-23T09:00",
+      "created": "2026-12-17T19:33:29",
+      "status": "gepland",
+      "remindedAt": null
     },
     {
       "id": "r-8fdb48c489",
