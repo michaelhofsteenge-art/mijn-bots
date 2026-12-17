@@ -245,8 +245,8 @@
     "text": "Rik berichtje sturen gaat vandaag over",
     "due": "2026-12-17T09:00",
     "created": "2026-12-14T18:12:53",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "herinnerd",
+    "remindedAt": "2026-12-17T09:03:41"
   },
   {
     "id": "r-8fdb48c489",
