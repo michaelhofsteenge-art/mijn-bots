@@ -3,13 +3,13 @@
   {
    "date": "2026-12-18",
    "title": "Aflevering 5 · 18 december: netcongestie, e-trucks en energiebeheer",
-   "summary": "Geen nieuw materiaal; verdieping op hoe Sligro 65 elektrische trucks in Amsterdam laadt binnen een krap net, de vergelijking met Lekkerland, de TenneT-herijkingen en de koppeling van energiedata aan de rittenplanning.",
+   "summary": "Geen nieuw materiaal; verdieping op energie, netcongestie en de elektrische trucks in Amsterdam-West, het laadplein van Lekkerland en de landelijke netcongestie, plus de agenda en wat dit voor Mike betekent.",
    "audio": "episodes/2026-12-18.mp3",
    "script": "episodes/2026-12-18.txt",
    "notes": null,
-   "seconds": 298.3,
-   "bytes": 2387132,
-   "words": 630,
+   "seconds": 298.1,
+   "bytes": 2385212,
+   "words": 631,
    "tts": "edge-tts (nl-NL Fenna + Maarten)",
    "items": [
     "sligro/2026-12-14T07-45#2",
@@ -23,7 +23,7 @@
     "sligro/2026-12-07T07-16#9",
     "sligro/2026-12-07T07-16#8"
    ],
-   "published": "2026-12-18T06:33:50+01:00"
+   "published": "2026-12-18T06:35:11+01:00"
   },
   {
    "date": "2026-12-17",

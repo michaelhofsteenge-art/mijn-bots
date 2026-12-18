@@ -15,15 +15,15 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Fri, 18 Dec 2026 06:33:50 +0100</lastBuildDate>
+  <lastBuildDate>Fri, 18 Dec 2026 06:35:11 +0100</lastBuildDate>
   <item>
    <title>Aflevering 5 · 18 december: netcongestie, e-trucks en energiebeheer</title>
-   <description>Geen nieuw materiaal; verdieping op hoe Sligro 65 elektrische trucks in Amsterdam laadt binnen een krap net, de vergelijking met Lekkerland, de TenneT-herijkingen en de koppeling van energiedata aan de rittenplanning.</description>
-   <itunes:summary>Geen nieuw materiaal; verdieping op hoe Sligro 65 elektrische trucks in Amsterdam laadt binnen een krap net, de vergelijking met Lekkerland, de TenneT-herijkingen en de koppeling van energiedata aan de rittenplanning.</itunes:summary>
+   <description>Geen nieuw materiaal; verdieping op energie, netcongestie en de elektrische trucks in Amsterdam-West, het laadplein van Lekkerland en de landelijke netcongestie, plus de agenda en wat dit voor Mike betekent.</description>
+   <itunes:summary>Geen nieuw materiaal; verdieping op energie, netcongestie en de elektrische trucks in Amsterdam-West, het laadplein van Lekkerland en de landelijke netcongestie, plus de agenda en wat dit voor Mike betekent.</itunes:summary>
    <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-18</link>
    <guid isPermaLink="false">sligro-podcast-2026-12-18</guid>
-   <pubDate>Fri, 18 Dec 2026 06:33:50 +0100</pubDate>
-   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-18.mp3" length="2387132" type="audio/mpeg"/>
+   <pubDate>Fri, 18 Dec 2026 06:35:11 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-18.mp3" length="2385212" type="audio/mpeg"/>
    <itunes:duration>4:58</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:explicit>false</itunes:explicit>
