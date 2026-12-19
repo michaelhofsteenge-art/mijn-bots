@@ -1,0 +1,13 @@
+{
+  "apps": [
+    {
+      "id": "ontmoetingen",
+      "name": "Ontmoetingen",
+      "url": "https://ontmoetingen.vercel.app/",
+      "description": "Een persoonlijk herinneringsarchief. Lokaal versleuteld, zonder externe servers.",
+      "icon": "https://ontmoetingen.vercel.app/icons/apple-touch-icon.png",
+      "color": "#5F7566",
+      "source": "vercel"
+    }
+  ]
+}

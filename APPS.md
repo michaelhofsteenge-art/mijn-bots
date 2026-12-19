@@ -87,3 +87,28 @@ Een homepage op `*.vercel.app` of `*.github.io` die in een README, pagina of
 script van deze repo staat (buiten een codeblok, en geen `/api/`-pad) wordt
 ook een tegel. Voorbeelden als `jouw-app.vercel.app` tellen niet mee.
 De API op `mijnbots-api.vercel.app` is geen app en komt er niet op.
+
+## Alleen in het keuzemenu
+
+`apps/catalog-extra.json` komt in `apps/catalog.json`, dus in **+ App**.
+Die apps staan niet vanzelf als tegel. Mike kiest zelf of hij ze toevoegt.
+Een id of adres dat al in `apps.json` staat, wordt niet nog een keer opgenomen.
+
+```json
+{
+  "apps": [
+    {
+      "id": "ontmoetingen",
+      "name": "Ontmoetingen",
+      "url": "https://ontmoetingen.vercel.app/",
+      "description": "Een persoonlijk herinneringsarchief. Lokaal versleuteld, zonder externe servers.",
+      "icon": "https://ontmoetingen.vercel.app/icons/apple-touch-icon.png",
+      "color": "#5F7566",
+      "source": "vercel"
+    }
+  ]
+}
+```
+
+`python3 scripts/discover_apps.py` schrijft daarna `apps/catalog.json` bij.
+`apps/apps.json` blijft ongewijzigd.

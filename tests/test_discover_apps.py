@@ -94,6 +94,39 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(catalog["klad"]["source"], "repo")
         self.assertNotIn("apps", catalog)
         self.assertNotIn("mijn-bots", catalog)
+        write(
+            self.root / "apps" / "catalog-extra.json",
+            json.dumps({"apps": [
+                {
+                    "id": "ontmoetingen",
+                    "name": "Ontmoetingen",
+                    "url": "https://ontmoetingen.example/",
+                    "description": "Herinneringen",
+                    "icon": "https://ontmoetingen.example/icons/apple-touch-icon.png",
+                    "color": "#5F7566",
+                    "source": "vercel",
+                },
+                {
+                    "id": "notities",
+                    "name": "Dubbel",
+                    "url": "https://dubbel.example/",
+                },
+                {
+                    "id": "zelfde-adres",
+                    "name": "Zelfde adres",
+                    "url": "https://samenvat.vercel.app",
+                },
+            ]}),
+        )
+        only_tiles = {app["id"] for app in discover.build(self.root)["apps"]}
+        only_catalog = {app["id"]: app for app in discover.build_catalog(self.root)["apps"]}
+        self.assertNotIn("ontmoetingen", only_tiles)
+        self.assertEqual(only_catalog["ontmoetingen"]["url"], "https://ontmoetingen.example/")
+        self.assertEqual(only_catalog["ontmoetingen"]["source"], "vercel")
+        self.assertEqual(only_catalog["ontmoetingen"]["color"], "#5F7566")
+        self.assertEqual(only_catalog["ontmoetingen"]["icon"], "https://ontmoetingen.example/icons/apple-touch-icon.png")
+        self.assertNotEqual(only_catalog["notities"]["name"], "Dubbel")
+        self.assertNotIn("zelfde-adres", only_catalog)
         self.assertFalse(any(url.startswith("https://michaelhofsteenge-art.github.io/mijn-bots/") and app["source"] != "repo"
                              for app, url in ((a, a["url"]) for a in data["apps"])))
 
@@ -230,6 +263,14 @@ class RealRepoTests(unittest.TestCase):
         self.assertNotIn("mijn-bots", catalog_ids)
         self.assertNotIn("apps", catalog_ids)
         self.assertEqual(len(catalog_ids), len(set(catalog_ids)))
+        self.assertNotIn("ontmoetingen", [app["id"] for app in data["apps"]])
+        ontmoetingen = next(app for app in catalog["apps"] if app["id"] == "ontmoetingen")
+        self.assertEqual(ontmoetingen["name"], "Ontmoetingen")
+        self.assertEqual(ontmoetingen["url"], "https://ontmoetingen.vercel.app/")
+        self.assertEqual(ontmoetingen["icon"], "https://ontmoetingen.vercel.app/icons/apple-touch-icon.png")
+        self.assertEqual(ontmoetingen["color"], "#5F7566")
+        self.assertEqual(ontmoetingen["source"], "vercel")
+        self.assertEqual(ontmoetingen["description"], "Een persoonlijk herinneringsarchief. Lokaal versleuteld, zonder externe servers.")
 
 
 if __name__ == "__main__":
