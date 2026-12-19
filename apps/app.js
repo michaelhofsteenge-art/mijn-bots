@@ -1043,11 +1043,11 @@
   }
 
   Promise.all([
-    fetch("apps.json?v=15", { cache: "no-store" }).then(function (res) {
+    fetch("apps.json?v=16", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
     }),
-    fetch("catalog.json?v=15", { cache: "no-store" }).then(function (res) {
+    fetch("catalog.json?v=16", { cache: "no-store" }).then(function (res) {
       return res.ok ? res.json() : { apps: [] };
     }).catch(function () { return { apps: [] }; })
   ]).then(function (pair) {

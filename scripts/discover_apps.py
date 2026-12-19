@@ -53,7 +53,7 @@ SKIP_DIRS = {
 }
 MANIFEST_NAMES = ("manifest.webmanifest", "manifest.json", "site.webmanifest")
 SCAN_EXT = {".md", ".html", ".htm", ".js", ".json", ".yml", ".yaml", ".txt", ".css", ".py", ".sh"}
-SKIP_SCAN_NAMES = {"data.json", "apps.json", "extra-apps.json", "bots.json", "reminders.json"}
+SKIP_SCAN_NAMES = {"data.json", "apps.json", "catalog.json", "extra-apps.json", "catalog-extra.json", "bots.json", "reminders.json"}
 PLACEHOLDER_HOSTS = {
     "jouw-app.vercel.app",
     "example.vercel.app",
@@ -557,6 +557,44 @@ def load_extra(root: Path) -> list[dict]:
     return []
 
 
+def load_catalog_extra(root: Path) -> list[dict]:
+    """Apps die alleen in het keuzemenu horen, niet als standaardtegel."""
+    data = read_json(root / LAUNCHER_DIR / "catalog-extra.json")
+    if isinstance(data, dict) and isinstance(data.get("apps"), list):
+        return [item for item in data["apps"] if isinstance(item, dict)]
+    if isinstance(data, list):
+        return [item for item in data if isinstance(item, dict)]
+    return []
+
+
+def catalog_extra_record(item: dict) -> dict | None:
+    if item.get("hidden") is True:
+        return None
+    url = normalize_extra_url(str(item.get("url") or ""))
+    if not url:
+        print(f"catalog-extra: sla ongeldige url over ({item.get('name') or item.get('id')})", file=sys.stderr)
+        return None
+    name = clean_text(item.get("name") or name_from_url(url), 80)
+    app_id = slug(str(item.get("id") or name))
+    color = usable_color(str(item.get("color") or "")) or palette_color(app_id)
+    category = clean_text(item.get("category") or "", 40)
+    record = {
+        "id": app_id,
+        "name": name,
+        "url": url,
+        "href": url,
+        "icon": str(item.get("icon") or "").strip(),
+        "source": clean_text(item.get("source") or "extra", 24) or "extra",
+        "description": clean_text(item.get("description") or ""),
+        "color": color,
+        "colorEnd": mix_black(color, 0.36),
+        "emoji": emoji_for("", name, category, item.get("emoji")),
+    }
+    if category:
+        record["category"] = category
+    return record
+
+
 def discover_external(root: Path, dates: dict[str, str], taken_ids: set[str], taken_urls: set[str]) -> list[dict]:
     today = date.today().isoformat()
     extras = []
@@ -681,11 +719,19 @@ def catalog_record_for(root: Path, directory: Path) -> dict:
 
 
 def build_catalog(root: Path | None = None) -> dict:
-    """Volledige lijst voor App toevoegen: repomappen plus apps.json/extra-apps."""
+    """Volledige lijst voor App toevoegen: apps.json, repomappen en catalog-extra."""
     root = root or repo_root()
     by_id = {}
+    taken_urls = set()
+
+    def remember(record: dict) -> None:
+        by_id[record["id"]] = record
+        url = normalize_extra_url(str(record.get("url") or "")) or str(record.get("url") or "")
+        if url:
+            taken_urls.add(url)
+
     for app in build(root)["apps"]:
-        by_id[app["id"]] = {
+        record = {
             "id": app["id"],
             "name": app["name"],
             "url": app["url"],
@@ -694,13 +740,22 @@ def build_catalog(root: Path | None = None) -> dict:
             "source": app.get("source") or "apps",
         }
         if app.get("openExternal") is True or app.get("needsMic") is True:
-            by_id[app["id"]]["openExternal"] = True
-            by_id[app["id"]]["needsMic"] = True
+            record["openExternal"] = True
+            record["needsMic"] = True
+        remember(record)
     for directory in iter_top_index_dirs(root):
         record = catalog_record_for(root, directory)
-        if is_home_tile(record) or record["id"] in by_id:
+        url = normalize_extra_url(str(record.get("url") or "")) or str(record.get("url") or "")
+        if is_home_tile(record) or record["id"] in by_id or (url and url in taken_urls):
             continue
-        by_id[record["id"]] = record
+        remember(record)
+    for item in load_catalog_extra(root):
+        record = catalog_extra_record(item)
+        if not record or is_home_tile(record):
+            continue
+        if record["id"] in by_id or record["url"] in taken_urls:
+            continue
+        remember(record)
     apps = sorted(by_id.values(), key=lambda app: (app["name"].casefold(), app["id"]))
     return {"apps": apps}
 
