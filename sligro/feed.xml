@@ -15,7 +15,19 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Fri, 18 Dec 2026 06:35:11 +0100</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 06:32:16 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 6 · 19 december: horeca onder druk, concurrentie en beurs</title>
+   <description>Verdieping: faillissementen in de horeca, concurrentiebewegingen en de koers van het aandeel.</description>
+   <itunes:summary>Verdieping: faillissementen in de horeca, concurrentiebewegingen en de koers van het aandeel.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-19</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-19</guid>
+   <pubDate>Sat, 19 Dec 2026 06:32:16 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-19.mp3" length="1828797" type="audio/mpeg"/>
+   <itunes:duration>3:49</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
   <item>
    <title>Aflevering 5 · 18 december: netcongestie, e-trucks en energiebeheer</title>
    <description>Geen nieuw materiaal; verdieping op energie, netcongestie en de elektrische trucks in Amsterdam-West, het laadplein van Lekkerland en de landelijke netcongestie, plus de agenda en wat dit voor Mike betekent.</description>

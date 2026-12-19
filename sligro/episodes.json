@@ -1,6 +1,20 @@
 {
  "episodes": [
   {
+   "date": "2026-12-19",
+   "title": "Aflevering 6 · 19 december: horeca onder druk, concurrentie en beurs",
+   "summary": "Verdieping: faillissementen in de horeca, concurrentiebewegingen en de koers van het aandeel.",
+   "audio": "episodes/2026-12-19.mp3",
+   "script": "episodes/2026-12-19.txt",
+   "notes": null,
+   "seconds": 228.6,
+   "bytes": 1828797,
+   "words": 456,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [],
+   "published": "2026-12-19T06:32:16+01:00"
+  },
+  {
    "date": "2026-12-18",
    "title": "Aflevering 5 · 18 december: netcongestie, e-trucks en energiebeheer",
    "summary": "Geen nieuw materiaal; verdieping op energie, netcongestie en de elektrische trucks in Amsterdam-West, het laadplein van Lekkerland en de landelijke netcongestie, plus de agenda en wat dit voor Mike betekent.",
