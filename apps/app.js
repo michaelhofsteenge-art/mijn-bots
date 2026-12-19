@@ -175,6 +175,38 @@
     return mergeLibrary(mergeLibrary(catalog, fullCatalog), customs());
   }
 
+  function catalogApp(id) {
+    var lists = [fullCatalog, catalog];
+    for (var i = 0; i < lists.length; i++) {
+      for (var j = 0; j < lists[i].length; j++) {
+        if (lists[i][j] && lists[i][j].id === id) return lists[i][j];
+      }
+    }
+    return null;
+  }
+
+  // Een tegel uit + App bewaart alleen het id. Het adres komt elke keer uit
+  // catalog.json. Een eigen link naar het oude Vercel-adres van Ontmoetingen
+  // wordt hier naar de Mac mini gezet.
+  function refreshStoredLinks() {
+    var fresh = catalogApp("ontmoetingen");
+    var url = fresh && (safeHttp(fresh.href) || safeHttp(fresh.url));
+    if (!url) return;
+    var list = readJson(CUSTOM_KEY, []);
+    if (!Array.isArray(list)) return;
+    var changed = false;
+    list.forEach(function (app) {
+      if (!app) return;
+      var current = String(app.url || app.href || "");
+      if (app.id !== "ontmoetingen" && !/ontmoetingen\.vercel\.app/i.test(current)) return;
+      if (app.url === url && app.href === url) return;
+      app.url = url;
+      app.href = url;
+      changed = true;
+    });
+    if (changed) writeJson(CUSTOM_KEY, list);
+  }
+
   function libraryApp(id) {
     var list = library();
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -1043,17 +1075,18 @@
   }
 
   Promise.all([
-    fetch("apps.json?v=16", { cache: "no-store" }).then(function (res) {
+    fetch("apps.json?v=17", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("apps.json " + res.status);
       return res.json();
     }),
-    fetch("catalog.json?v=16", { cache: "no-store" }).then(function (res) {
+    fetch("catalog.json?v=17", { cache: "no-store" }).then(function (res) {
       return res.ok ? res.json() : { apps: [] };
     }).catch(function () { return { apps: [] }; })
   ]).then(function (pair) {
       catalog = (pair[0] && pair[0].apps || []).filter(keepApp);
       fullCatalog = (pair[1] && pair[1].apps || []).filter(keepApp);
       if (!fullCatalog.length) fullCatalog = catalog.slice();
+      refreshStoredLinks();
       refreshApps();
       renderChips();
       render();
