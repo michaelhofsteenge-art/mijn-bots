@@ -250,6 +250,14 @@
     "doneAt": "2026-12-17T19:33:05"
   },
   {
+    "id": "r-d485e9a93d",
+    "text": "Veera bespreken SLA rapportage",
+    "due": "2026-12-20T09:00",
+    "created": "2026-12-19T09:25:31",
+    "status": "gepland",
+    "remindedAt": null
+  },
+  {
     "id": "r-b3adb9c30f",
     "text": "Rik kopje koffie drinken",
     "due": "2026-12-23T09:00",
