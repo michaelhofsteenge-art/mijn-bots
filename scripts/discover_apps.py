@@ -592,6 +592,9 @@ def catalog_extra_record(item: dict) -> dict | None:
     }
     if category:
         record["category"] = category
+    hint = clean_text(item.get("hint") or "", 48)
+    if hint:
+        record["hint"] = hint
     return record
 
 

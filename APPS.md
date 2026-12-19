@@ -100,11 +100,13 @@ Een id of adres dat al in `apps.json` staat, wordt niet nog een keer opgenomen.
     {
       "id": "ontmoetingen",
       "name": "Ontmoetingen",
-      "url": "https://ontmoetingen.vercel.app/",
+      "url": "https://mac-mini-van-michael.tail999b3a.ts.net:8447/",
       "description": "Een persoonlijk herinneringsarchief. Lokaal versleuteld, zonder externe servers.",
       "icon": "https://ontmoetingen.vercel.app/icons/apple-touch-icon.png",
       "color": "#5F7566",
-      "source": "vercel"
+      "category": "Persoonlijk",
+      "hint": "🔒 via Tailscale",
+      "source": "extra"
     }
   ]
 }
@@ -112,3 +114,5 @@ Een id of adres dat al in `apps.json` staat, wordt niet nog een keer opgenomen.
 
 `python3 scripts/discover_apps.py` schrijft daarna `apps/catalog.json` bij.
 `apps/apps.json` blijft ongewijzigd.
+
+Ontmoetingen draait op de Mac mini (`:8447`, alleen via Tailscale). Het icoon blijft het openbare adres op Vercel, zodat het ook buiten het tailnet laadt. Een tegel die al uit **+ App** is toegevoegd, neemt het adres uit `catalog.json` over via het id `ontmoetingen`. Een eigen link naar het oude Vercel-adres wordt ook naar `:8447` gezet.

@@ -266,10 +266,13 @@ class RealRepoTests(unittest.TestCase):
         self.assertNotIn("ontmoetingen", [app["id"] for app in data["apps"]])
         ontmoetingen = next(app for app in catalog["apps"] if app["id"] == "ontmoetingen")
         self.assertEqual(ontmoetingen["name"], "Ontmoetingen")
-        self.assertEqual(ontmoetingen["url"], "https://ontmoetingen.vercel.app/")
+        self.assertEqual(ontmoetingen["url"], "https://mac-mini-van-michael.tail999b3a.ts.net:8447/")
+        self.assertEqual(ontmoetingen["href"], ontmoetingen["url"])
         self.assertEqual(ontmoetingen["icon"], "https://ontmoetingen.vercel.app/icons/apple-touch-icon.png")
         self.assertEqual(ontmoetingen["color"], "#5F7566")
-        self.assertEqual(ontmoetingen["source"], "vercel")
+        self.assertEqual(ontmoetingen["source"], "extra")
+        self.assertEqual(ontmoetingen["hint"], "🔒 via Tailscale")
+        self.assertEqual(ontmoetingen["category"], "Persoonlijk")
         self.assertEqual(ontmoetingen["description"], "Een persoonlijk herinneringsarchief. Lokaal versleuteld, zonder externe servers.")
 
 

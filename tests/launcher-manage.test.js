@@ -53,7 +53,7 @@ assert.strictEqual(api.addOptionLabel({ id: "print", name: "Print" }, false), "P
 assert.strictEqual(api.catalogCountLine(11, 9), "11 apps, 9 in je overzicht");
 
 var sw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
-assert.ok(sw.indexOf('VERSION = "v16"') > 0);
+assert.ok(sw.indexOf('VERSION = "v17"') > 0);
 assert.strictEqual(api.shouldOpenExternal({ openExternal: true }, true), true);
 assert.strictEqual(api.shouldOpenExternal({ openExternal: true }, false), false);
 assert.strictEqual(api.shouldOpenExternal({ needsMic: true }, true), true);
