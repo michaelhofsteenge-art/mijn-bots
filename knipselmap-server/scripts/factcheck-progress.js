@@ -33,7 +33,8 @@ async function main() {
   const store = openStore(dataDir);
   const snap = await store.readDb();
   const map = folders.autoMap(dataDir);
-  logic.CATEGORIES.forEach((cat) => {
+  if (store.listCustomFolders) logic.setExtraCategories(store.listCustomFolders());
+  logic.allCategories().forEach((cat) => {
     const counts = folders.progressFor(snap.items, cat.id);
     if (!map[cat.id] && !counts.ready) return;
     const flag = map[cat.id] ? "aan" : "uit";

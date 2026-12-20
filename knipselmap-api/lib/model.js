@@ -116,6 +116,22 @@ function applyHeuristic(item) {
   logic.applyAutoCategory(item);
 }
 
+/* De worker kent Goocheltrucs en zelfgemaakte mappen niet altijd.
+   Een trefwoordtreffer daarvoor wint van een ander AI-voorstel. */
+function preferKeywordFolder(item) {
+  if (!item || item.categoryLocked) return;
+  const blob = [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
+  const sug = logic.suggestCategory(blob);
+  if (!sug || (sug.id !== "goocheltrucs" && !logic.isCustomCategory(sug.id))) return;
+  if ((item.category || "") === "inbox") {
+    item.suggestion = sug;
+    item.suggestedCategory = sug.id;
+    return;
+  }
+  item.suggestion = sug;
+  logic.applyAutoCategory(item);
+}
+
 function createItem(input) {
   const original = clip(input && input.url, 2000).trim();
   let url;
@@ -183,6 +199,7 @@ function mergeWorker(item, body) {
       item.suggestedCategory = item.suggestion.id;
     }
   } else if (body.text != null || body.transcript != null || body.title) applyHeuristic(item);
+  preferKeywordFolder(item);
   if (body.note && !item.note) item.note = clip(body.note, 4000).trim();
   if (body.tags && !(item.tags || []).length) item.tags = logic.normalizeTags(body.tags);
   if (body.status === "ready" || body.status === "failed" || body.status === "queued") {

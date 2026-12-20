@@ -29,11 +29,22 @@ function loadEnv(file) {
 async function recategorize(store) {
   let moved = 0;
   let settled = 0;
+  if (store.listCustomFolders) logic.setExtraCategories(store.listCustomFolders());
   await store.update((items) => {
     items.forEach((item) => {
+      let suggested = false;
+      if ((item.category || "") === "inbox" && !item.categoryLocked) {
+        const blob = [item.title, item.previewDescription, item.text, item.transcript, item.note, item.summary].join("\n");
+        const sug = logic.suggestCategory(blob);
+        if (sug && sug.id && sug.id !== "inbox" && item.suggestedCategory !== sug.id) {
+          item.suggestion = sug;
+          item.suggestedCategory = sug.id;
+          suggested = true;
+        }
+      }
       const categorized = logic.applyAutoCategory(item);
       const filed = logic.settleFiledFailure(item);
-      if (!categorized && !filed) return;
+      if (!categorized && !filed && !suggested) return;
       item.updatedAt = new Date().toISOString();
       item.rev = (item.rev || 0) + 1;
       item.haystack = logic.haystack(item);
