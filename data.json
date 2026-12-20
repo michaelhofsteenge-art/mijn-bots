@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T16:28:11+01:00",
+  "generated_at": "2026-12-20T17:01:06+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-20T17:00+01:00",
+          "markdown": "**Actie nodig**\n\nOpen e-mailacties 20 dec (17:00):\n- Rob van der Steenhoven (loge) (Outlook): Bardienst dinsdag 22 december: je staat op de lijst (laat je vervangen als je niet kunt); container buiten zetten [id:bardienst-22dec]\n- Datumprikker / Thesaurier (Outlook): Winter St-Jan 22 december: datum geprikt, zet in agenda [id:datumprikker-winter-stjan-22dec]\n- San Siro (Tebi) (Outlook): Reservering San Siro do 24 dec 18:00 (2 pers.) in agenda zetten [id:san-siro-24dec]\n- Feenstra (Outlook): Onderhoud cv-ketel do 14 jan 2027 tussen 07:30-10:00 in agenda [id:feenstra-cv-14jan]\n- Autismecoach Annika (Outlook): Laatste factuur 0021-2026 autismecoach betalen (indien nog niet gedaan) [id:autismecoach-factuur-0021]\n- IVSW (Outlook): 1-daagse Familieopstellingen (IVSW, ingeschreven door Lizette) 25 jan: bijlage lezen, factuur checken [id:familieopstelling-25jan]"
+        },
+        {
           "date": "2026-12-20T08:12+01:00",
           "markdown": "**Actie nodig**\n\nOpen e-mailacties 20 dec:\n- Rob van der Steenhoven (loge) (Outlook): Bardienst dinsdag 22 december: je staat op de lijst (laat je vervangen als je niet kunt); container buiten zetten [id:bardienst-22dec]\n- Datumprikker / Thesaurier (Outlook): Winter St-Jan 22 december: datum geprikt, zet in agenda [id:datumprikker-winter-stjan-22dec]\n- San Siro (Tebi) (Outlook): Reservering San Siro do 24 dec 18:00 (2 pers.) in agenda zetten [id:san-siro-24dec]\n- Feenstra (Outlook): Onderhoud cv-ketel do 14 jan 2027 tussen 07:30-10:00 in agenda [id:feenstra-cv-14jan]\n- Autismecoach Annika (Outlook): Laatste factuur 0021-2026 autismecoach betalen (indien nog niet gedaan) [id:autismecoach-factuur-0021]\n- IVSW (Outlook): 1-daagse Familieopstellingen (IVSW, ingeschreven door Lizette) 25 jan: bijlage lezen, factuur checken [id:familieopstelling-25jan]"
         },
         {
           "date": "2026-12-20T08:10+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (20 dec):\n\n**Deze week**\n- Rob van der Steenhoven (Outlook): je staat dinsdag 22 december op de lijst voor de bardienst, samen met Marcel. Wees er of regel vervanging; nieuw is dat de container buiten moet voor de vuilnisman op woensdag. [id:bardienst-22dec]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n- San Siro (Outlook): reservering bevestigd voor donderdag 24 december om 18:00, voor 2 personen. Zet het in je agenda. [id:san-siro-24dec]\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026, €78, betaaldatum was vrijdag 18 december. Controleer of die betaald is. [id:factuur-autismecoach]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]\n\nDe AVGU-mail over de leergang Focusing staat niet meer in de Inbox. Voor Quinten staat niets open."
-        },
-        {
-          "date": "2026-12-19T20:08+01:00",
-          "markdown": "**Actie nodig**\n\n**Nieuw**\n- AVGU Professionalisering (Outlook): inschrijflink voor groep 2 van de leergang Focusing en Belichaamde Aanwezigheid, start zaterdag 6 februari 2027. Als wachtlijstdeelnemer betaal je €995 in plaats van €1.495 met de kortingscode uit de mail, geldig tot en met maandag 21 december. De data van vier donderdagen zijn gecorrigeerd. [id:avgu-focusing-groep2]\n\n**Deze week**\n- Rob van der Steenhoven (Outlook): je staat dinsdag 22 december op de lijst voor de bardienst, samen met Marcel. Wees er of regel vervanging; nieuw is dat de container buiten moet voor de vuilnisman op woensdag. [id:bardienst-22dec]\n- Datumprikker / Thesaurier (Outlook): de datum voor ‘Winter St-Jan 22 December’ is geprikt, dinsdag 22 december om 19:30. Zet het in je agenda. [id:datumprikker-winter-stjan]\n- San Siro (Outlook): reservering bevestigd voor donderdag 24 december om 18:00, voor 2 personen. Zet het in je agenda. [id:san-siro-24dec]\n- Annika Lekkerkerker (Outlook): laatste factuur 0021-2026, €78, betaaldatum was vrijdag 18 december. Controleer of die betaald is. [id:factuur-autismecoach]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]"
         }
       ]
     },
