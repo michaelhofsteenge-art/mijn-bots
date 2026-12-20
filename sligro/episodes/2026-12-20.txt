@@ -1,0 +1,16 @@
+# Aflevering 7, 20 december: verdieping AI-orderintake, productdata en Lab Digital (geen nieuw materiaal)
+FENNA: Goedemorgen Mike, welkom bij de Sligro-podcast van zondag 20 december. Er is geen nieuw materiaal in de Onderzoek-app sinds gisteren. Daarom vandaag een korte verdieping: wat leert de Libra Energy-case van Lab Digital over AI in B2B-bestellen, en wat betekent dat voor Sligro?
+MAARTEN: Libra Energy is een Nederlandse groothandel in zonne-energie. Een AI-agent leest offertes die per mail binnenkomen, als pdf of Excel. Elke regel wordt opgezocht in de catalogus, en daaruit komt een winkellijstje in de webshop.
+FENNA: De doorlooptijd ligt onder een minuut, tegen ongeveer dertig minuten handwerk. En dat gebeurt meer dan tien keer per dag. Een accountmanager controleert wel elke lijst.
+MAARTEN: Dat laatste is belangrijk. De mens blijft in de lus, maar doet controle in plaats van overtypen.
+FENNA: Het platform eromheen is ook interessant. Het is composable en multi-label. Kickoff in mei 2025, live op 3 maart 2026 voor ongeveer 1.700 klanten in één avond.
+MAARTEN: Negentig grote klanten bestelden al vooraf vijftien procent van alle orders op het nieuwe platform. En de customer effort score ging van 6,1 naar 6,7, op een schaal van 7. Let op: dit zijn cijfers uit een case van Lab Digital zelf.
+FENNA: Wat betekent dit voor Sligro? Online is het kernkanaal. In 2021 was online goed voor 70 procent van de omzet van Sligro Food Group. Horecaondernemers sturen ook lijstjes en offertes door, en een agent die dat naar een winkelmandje vertaalt, past in het idee van bestellen en inspireren in één klantreis.
+MAARTEN: Maar zo'n agent is maar zo goed als de productdata. En daar zit een tweede verhaal. Stibo Systems publiceerde op 20 november een Sligro-case: het MDM-platform STEP op Azure, met meer dan 75.000 producten, 4 miljoen productrecords, ruim 1.500 leveranciers en 200 attributen per product.
+FENNA: Daarnaast is er een GDSN-aansluiting, onder andere met Superunie en PS in Foodservice, en de data gaat door naar het e-commerceplatform. Goede, gestructureerde productdata is dus de basis onder elke AI-toepassing.
+MAARTEN: Dat sluit aan op het plan: CRM als basis voor personalisatie, een AI-expertisecentrum met twee eerste sales-use cases, en een hybride CRM- en AI-architectuur die nog in beoordeling is.
+FENNA: Een kanttekening bij Lab Digital. Zij zeggen zelf vendor-independent te zijn, maar Salesforce nam Contentful op 1 september 2026 over. Dat is de vraag die je kunt stellen: hoe gaat Lab Digital daar in advies mee om?
+MAARTEN: En de claim over commercetools, het op één na hoogste aantal implementaties wereldwijd, is een eigen claim en niet onafhankelijk gecontroleerd.
+FENNA: Aandachtspunten voor jou, Mike. Eén: vraag naar de ervaring met AI-orderintake en wat er nodig is aan productdata en catalogus. Twee: peil hoe Sligro de vendor-onafhankelijkheid van Lab Digital ziet na de Contentful-overname. Drie: bekijk of het AI-expertisecentrum de orderintake als use case meeneemt.
+MAARTEN: Dat was het voor vandaag. Fijne zondag, Mike.
+FENNA: Tot morgen!

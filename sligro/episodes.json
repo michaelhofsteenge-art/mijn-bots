@@ -1,6 +1,23 @@
 {
  "episodes": [
   {
+   "date": "2026-12-20",
+   "title": "Aflevering 7 · 20 december: AI-orderintake, productdata en Lab Digital",
+   "summary": "Verdieping zonder nieuw materiaal: wat de Libra Energy-case en de Stibo-productdata betekenen voor Sligro's AI en e-commerce.",
+   "audio": "episodes/2026-12-20.mp3",
+   "script": "episodes/2026-12-20.txt",
+   "notes": null,
+   "seconds": 216.9,
+   "bytes": 1735871,
+   "words": 458,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "kennisbank-ai-ecommerce",
+    "kennisbank-lab-digital"
+   ],
+   "published": "2026-12-20T06:38:16+01:00"
+  },
+  {
    "date": "2026-12-19",
    "title": "Aflevering 6 · 19 december: horeca onder druk, concurrentie en beurs",
    "summary": "Verdieping: faillissementen in de horeca, concurrentiebewegingen en de koers van het aandeel.",
