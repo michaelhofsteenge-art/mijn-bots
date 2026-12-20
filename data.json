@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T09:03:16+01:00",
+  "generated_at": "2026-12-20T09:17:28+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -628,8 +628,8 @@
       "text": "Veera bespreken SLA rapportage",
       "due": "2026-12-20T09:00",
       "created": "2026-12-19T09:25:31",
-      "status": "gepland",
-      "remindedAt": null
+      "status": "herinnerd",
+      "remindedAt": "2026-12-20T09:17:25"
     },
     {
       "id": "r-b3adb9c30f",
