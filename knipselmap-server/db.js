@@ -15,6 +15,19 @@ function openStore(dataDir) {
     url TEXT NOT NULL UNIQUE,
     data TEXT NOT NULL
   )`);
+  db.exec(`CREATE TABLE IF NOT EXISTS custom_folders (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    icon TEXT NOT NULL,
+    keywords TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  const selectFolders = db.prepare("SELECT id, name, icon, keywords, created_at, updated_at FROM custom_folders ORDER BY created_at, id");
+  const insertFolder = db.prepare("INSERT INTO custom_folders (id, name, icon, keywords, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)");
+  const updateFolder = db.prepare("UPDATE custom_folders SET name = ?, icon = ?, keywords = ?, updated_at = ? WHERE id = ?");
+  const deleteFolder = db.prepare("DELETE FROM custom_folders WHERE id = ?");
+  const folderById = db.prepare("SELECT id, name, icon, keywords, created_at, updated_at FROM custom_folders WHERE id = ?");
   const selectAll = db.prepare("SELECT id, data FROM items");
   const upsert = db.prepare("INSERT INTO items (id, url, data) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET url = excluded.url, data = excluded.data");
   const remove = db.prepare("DELETE FROM items WHERE id = ?");
@@ -24,6 +37,45 @@ function openStore(dataDir) {
 
   function readItems() {
     return selectAll.all().map((row) => JSON.parse(row.data));
+  }
+
+  function folderFromRow(row) {
+    if (!row) return null;
+    var keywords = [];
+    try { keywords = JSON.parse(row.keywords || "[]"); } catch (e) { keywords = []; }
+    if (!Array.isArray(keywords)) keywords = [];
+    return {
+      id: row.id,
+      name: row.name,
+      icon: row.icon,
+      emoji: row.icon,
+      keywords: keywords,
+      custom: true,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    };
+  }
+
+  function listCustomFolders() {
+    return selectFolders.all().map(folderFromRow);
+  }
+
+  function getCustomFolder(id) {
+    return folderFromRow(folderById.get(id));
+  }
+
+  function createCustomFolder(folder) {
+    insertFolder.run(folder.id, folder.name, folder.icon, JSON.stringify(folder.keywords || []), folder.createdAt, folder.updatedAt);
+    return getCustomFolder(folder.id);
+  }
+
+  function saveCustomFolder(folder) {
+    updateFolder.run(folder.name, folder.icon, JSON.stringify(folder.keywords || []), folder.updatedAt, folder.id);
+    return getCustomFolder(folder.id);
+  }
+
+  function removeCustomFolder(id) {
+    deleteFolder.run(id);
   }
 
   function readDb() {
@@ -131,6 +183,11 @@ function openStore(dataDir) {
     getMedia: getMedia,
     deleteMedia: deleteMedia,
     upsertItem: upsertItem,
+    listCustomFolders: listCustomFolders,
+    getCustomFolder: getCustomFolder,
+    createCustomFolder: createCustomFolder,
+    saveCustomFolder: saveCustomFolder,
+    removeCustomFolder: removeCustomFolder,
     stats: function () { return { writes: writes }; },
     dataDir: dataDir
   };

@@ -372,6 +372,23 @@ html[data-theme="dark"] .chip[aria-pressed="true"] { color: #1E1B4B; }
   touch-action: pan-y;
 }
 .folder-hint { margin: 0; color: var(--muted); font-size: 13px; }
+.folder-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.folder-new { width: auto; min-height: 44px; padding: 6px 12px; flex: 0 0 auto; }
+.folder-form { width: min(360px, 100%); }
+.folder-form .hint { color: var(--muted); font-size: 12px; font-weight: 500; }
+.emoji-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.emoji-pick {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 20px;
+  padding: 0;
+}
+.emoji-pick.on { outline: 2px solid var(--accent); }
+.folder-manage { margin: 0; }
+.danger-text { color: var(--danger); }
 html.tile-drag, html.tile-drag body { overflow: hidden; touch-action: none; }
 html.tile-drag .tile { touch-action: none; }
 .tile.is-placeholder { opacity: 0.35; }

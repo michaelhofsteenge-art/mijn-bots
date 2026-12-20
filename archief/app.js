@@ -31,6 +31,8 @@
     fresh: {},
     sawReady: null,
     folderAuto: { "israel-gaza": true },
+    folderForm: null,
+    folderDelete: null,
     importText: "",
     importInfo: "",
     media: {},
@@ -393,6 +395,35 @@
     return L.orderCategories(savedFolderIds());
   }
 
+  var FOLDER_ICONS = ["📁", "🎩", "🍳", "🌱", "🎵", "📚", "🏠", "⚽", "💡", "⭐"];
+  var DEMO_FOLDERS_KEY = "knipselmap-demo-folders";
+
+  function readDemoFolders() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(DEMO_FOLDERS_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+  function writeDemoFolders(list) {
+    try { localStorage.setItem(DEMO_FOLDERS_KEY, JSON.stringify(list || [])); } catch (e) {}
+    L.setExtraCategories(list || []);
+  }
+  function applyFolderRows(rows) {
+    var custom = [];
+    (rows || []).forEach(function (row) {
+      if (!row || !row.custom) return;
+      custom.push({
+        id: row.id,
+        name: row.name,
+        icon: row.icon || row.emoji || "📁",
+        emoji: row.emoji || row.icon || "📁",
+        keywords: row.keywords || [],
+        custom: true
+      });
+    });
+    L.setExtraCategories(custom);
+  }
+
   function paintFolders() {
     var tiles = orderedCategories().map(function (cat) {
       var n = state.items.filter(function (it) { return it.category === cat.id; }).length;
@@ -402,9 +433,46 @@
         '<span class="count">' + n + (n === 1 ? " knipsel" : " knipsels") + "</span></button>";
     }).join("");
     var loose = state.items.filter(function (it) { return !it.category; }).length;
-    return '<p class="folder-hint">Houd vast en sleep om te ordenen.</p>' +
+    return '<div class="folder-bar">' +
+      '<p class="folder-hint">Houd vast en sleep om te ordenen.</p>' +
+      '<button type="button" class="btn folder-new" data-act="folder-new">+ Nieuwe map</button>' +
+      "</div>" +
       '<div class="grid" id="folderGrid">' + tiles + "</div>" +
       (loose ? '<button type="button" class="btn-ghost" data-act="nav" data-go="#/inbox">' + loose + " nog te sorteren</button>" : "");
+  }
+
+  function folderFormHtml() {
+    var form = state.folderForm;
+    if (!form) return "";
+    var icon = form.icon || "📁";
+    var picks = FOLDER_ICONS.map(function (emoji) {
+      return '<button type="button" class="emoji-pick' + (emoji === icon ? " on" : "") + '" data-act="folder-icon" data-icon="' + emoji + '" aria-label="Icoon ' + emoji + '">' + emoji + "</button>";
+    }).join("");
+    return '<div class="confirm-back">' +
+      '<form class="confirm folder-form" id="folderForm" role="dialog" aria-modal="true" aria-labelledby="folderFormTitle">' +
+      '<p id="folderFormTitle">' + (form.id ? "Map bewerken" : "Nieuwe map") + "</p>" +
+      '<label class="field">Naam<input type="text" name="name" maxlength="40" required value="' + esc(form.name || "") + '" placeholder="Bijvoorbeeld Tuin"></label>' +
+      '<div class="field"><span>Icoon</span><div class="emoji-row">' + picks + "</div>" +
+      '<input type="text" name="icon" maxlength="16" value="' + esc(icon) + '" aria-label="Eigen icoon"></div>' +
+      '<label class="field">Trefwoorden, optioneel<input type="text" name="keywords" maxlength="400" value="' + esc(form.keywords || "") + '" placeholder="tuin, moestuin, zaaien">' +
+      '<span class="hint">Komma ertussen. Leeg laten is prima: dan stel je de map zelf voor.</span></label>' +
+      '<div class="confirm-actions">' +
+      '<button type="button" data-act="folder-cancel">Annuleren</button>' +
+      '<button type="submit" class="btn">Opslaan</button>' +
+      "</div></form></div>";
+  }
+
+  function folderDeleteHtml() {
+    if (!state.folderDelete) return "";
+    var cat = L.categoryById(state.folderDelete);
+    var name = cat ? cat.name : "deze map";
+    return '<div class="confirm-back">' +
+      '<div class="confirm" role="dialog" aria-modal="true" aria-labelledby="folderDeleteText">' +
+      '<p id="folderDeleteText">Map “' + esc(name) + '” verwijderen? De knipsels gaan veilig naar Overig. Er gaat niets verloren.</p>' +
+      '<div class="confirm-actions">' +
+      '<button type="button" data-act="folder-del-no">Annuleren</button>' +
+      '<button type="button" class="danger" data-act="folder-del-yes">Verwijderen</button>' +
+      "</div></div></div>";
   }
 
   function paintMap(id) {
@@ -418,7 +486,14 @@
     var body = items.length
       ? '<div class="list">' + items.map(function (it) { return rowHtml(it); }).join("") + "</div>"
       : (state.loadError ? "" : '<p class="empty">Nog niets in ' + esc(cat.name) + ".</p>");
-    return '<label class="auto-fact"><input type="checkbox" id="autoFact" data-id="' + esc(id) + '"' + (on ? " checked" : "") + "> Automatisch fact-checken</label>" +
+    var manage = cat.custom
+      ? '<div class="btn-row folder-manage">' +
+        '<button type="button" class="btn-ghost" data-act="folder-edit" data-id="' + esc(id) + '">Bewerken</button>' +
+        '<button type="button" class="btn-ghost danger-text" data-act="folder-del" data-id="' + esc(id) + '">Verwijderen</button>' +
+        "</div>"
+      : "";
+    return manage +
+      '<label class="auto-fact"><input type="checkbox" id="autoFact" data-id="' + esc(id) + '"' + (on ? " checked" : "") + "> Automatisch fact-checken</label>" +
       '<p class="meta">Fact-checks: ' + prog.done + "/" + prog.total + " klaar</p>" +
       chipRow() + body;
   }
@@ -1001,6 +1076,7 @@
       var map = { "israel-gaza": true };
       (data.folders || []).forEach(function (row) { map[row.id] = !!row.autoFactcheck; });
       state.folderAuto = map;
+      applyFolderRows(data.folders || []);
     }, function () {});
   }
   var folderTimer = null;
@@ -1079,7 +1155,7 @@
       html += chipRow() + paintInbox();
     }
     if (state.loadError) html = loadBanner() + html;
-    main.innerHTML = html + rowMenuHtml() + confirmHtml();
+    main.innerHTML = html + rowMenuHtml() + confirmHtml() + folderFormHtml() + folderDeleteHtml();
     hydrateMedia();
     placeRowMenu();
     armQueuePoll();
@@ -1194,6 +1270,65 @@
       toast("Verplaatst naar " + name);
       render();
     }, function (err) { toast(err.message || "Opslaan mislukt"); });
+  }
+
+  function saveFolderForm(form) {
+    var data = readForm(form);
+    var name = String(data.name || "").trim();
+    if (!name) { toast("Geef de map een naam."); return; }
+    var icon = String(data.icon || "").trim() || "📁";
+    var keywords = String(data.keywords || "");
+    var editing = state.folderForm && state.folderForm.id;
+    if (state.demo || !configured()) {
+      var list = readDemoFolders();
+      if (editing) {
+        list = list.map(function (row) {
+          if (row.id !== editing) return row;
+          return { id: row.id, name: name, icon: icon, emoji: icon, keywords: L.cleanKeywords(keywords), custom: true };
+        });
+      } else {
+        var id = L.uniqueFolderId(name, list.map(function (row) { return row.id; }));
+        list.push({ id: id, name: name, icon: icon, emoji: icon, keywords: L.cleanKeywords(keywords), custom: true });
+      }
+      writeDemoFolders(list);
+      state.folderForm = null;
+      toast(editing ? "Map bijgewerkt" : "Map aangemaakt");
+      render();
+      return;
+    }
+    var body = { name: name, icon: icon, keywords: keywords };
+    var call = editing
+      ? api("PATCH", "/api/folders/" + encodeURIComponent(editing), body)
+      : api("POST", "/api/folders", body);
+    call.then(function (res) {
+      applyFolderRows(res.folders || []);
+      state.folderForm = null;
+      toast(editing ? "Map bijgewerkt" : "Map aangemaakt");
+      return loadFolders();
+    }).then(function () { render(); }, function (err) { toast(err.message || "Opslaan mislukt"); });
+  }
+
+  function deleteCustomFolder() {
+    var id = state.folderDelete;
+    state.folderDelete = null;
+    if (!id) { render(); return; }
+    if (state.demo || !configured()) {
+      writeDemoFolders(readDemoFolders().filter(function (row) { return row.id !== id; }));
+      state.items.forEach(function (it) {
+        if (it.category === id) {
+          it.category = "overig";
+          it.categoryLocked = true;
+        }
+      });
+      toast("Map verwijderd. Knipsels staan in Overig.");
+      go("#/mappen");
+      return;
+    }
+    api("DELETE", "/api/folders/" + encodeURIComponent(id)).then(function (res) {
+      applyFolderRows(res.folders || []);
+      toast("Map verwijderd. Knipsels staan in Overig.");
+      return loadItems().then(function () { return loadFolders(); });
+    }).then(function () { go("#/mappen"); }, function (err) { toast(err.message || "Verwijderen mislukt"); render(); });
   }
 
   function saveEdit(form) {
@@ -1450,6 +1585,8 @@
   main.addEventListener("click", function (e) {
     if (e.target.classList && e.target.classList.contains("confirm-back")) {
       state.confirmId = null;
+      state.folderForm = null;
+      state.folderDelete = null;
       render();
       return;
     }
@@ -1489,6 +1626,34 @@
       removeItem(gone);
     }
     else if (act === "confirm-no") { state.confirmId = null; render(); }
+    else if (act === "folder-new") {
+      state.folderForm = { id: "", name: "", icon: "📁", keywords: "" };
+      render();
+    }
+    else if (act === "folder-edit") {
+      var editCat = L.categoryById(t.getAttribute("data-id"));
+      if (!editCat || !editCat.custom) return;
+      state.folderForm = {
+        id: editCat.id,
+        name: editCat.name,
+        icon: editCat.emoji || "📁",
+        keywords: (editCat.keywords || []).join(", ")
+      };
+      render();
+    }
+    else if (act === "folder-icon") {
+      var iconInput = document.querySelector("#folderForm input[name=icon]");
+      if (iconInput) iconInput.value = t.getAttribute("data-icon") || "📁";
+      var picks = document.querySelectorAll("#folderForm .emoji-pick");
+      for (var p = 0; p < picks.length; p++) picks[p].classList.toggle("on", picks[p] === t);
+    }
+    else if (act === "folder-cancel") { state.folderForm = null; render(); }
+    else if (act === "folder-del") {
+      state.folderDelete = t.getAttribute("data-id");
+      render();
+    }
+    else if (act === "folder-del-no") { state.folderDelete = null; render(); }
+    else if (act === "folder-del-yes") { deleteCustomFolder(); }
     else if (act === "menu") { state.menu = !state.menu; render(); }
     else if (act === "fact") { state.menu = false; state.factOpen = !state.factOpen; render(); }
     else if (act === "runfact") {
@@ -1519,6 +1684,7 @@
       if (demoOn() && !configured()) { setDemo(false); render(); return; }
       if (demoOn()) { setDemo(false); refresh(); return; }
       setDemo(true);
+      L.setExtraCategories(readDemoFolders());
       state.items = L.demoItems();
       go("#/inbox");
     } else if (act === "forget") {
@@ -1533,6 +1699,7 @@
     if (e.target.id === "pasteForm") { e.preventDefault(); onPaste(e.target); }
     else if (e.target.id === "editForm") { e.preventDefault(); saveEdit(e.target); }
     else if (e.target.id === "settingsForm") { e.preventDefault(); saveSettingsForm(e.target); }
+    else if (e.target.id === "folderForm") { e.preventDefault(); saveFolderForm(e.target); }
   });
   function onSearchInput() {
     var box = $("q");
@@ -1628,6 +1795,7 @@
 
   function startApp() {
     state.demo = demoOn();
+    if (state.demo) L.setExtraCategories(readDemoFolders());
     if (configured() || state.demo) {
       loadItems().then(function () { return loadStatus(); }).then(function () { return loadFolders(); }).then(function () { render(); }, function (err) {
         render();
@@ -1641,6 +1809,8 @@
     state.menu = false;
     state.rowMenu = null;
     state.confirmId = null;
+    state.folderForm = null;
+    state.folderDelete = null;
     var koppel = consumeKoppel();
     if (koppel === "ok") { startApp(); return; }
     if (!state.demo && state.loadError) { startApp(); return; }

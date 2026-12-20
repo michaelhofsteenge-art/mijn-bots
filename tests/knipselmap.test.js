@@ -65,7 +65,10 @@ function logicTests() {
   assert.strictEqual(logic.suggestCategory("Netcongestie remt de warmtepomp en de energietransitie").id, "klimaat");
   assert.strictEqual(logic.suggestCategory("Gaza en een verkiezing in de tweede kamer").id, "israel-gaza");
   assert.strictEqual(logic.suggestCategory("hahaha dit is grappig").id, "humor");
-  assert.strictEqual(logic.suggestCategory("een optische illusie").id, "mindtricks");
+  assert.strictEqual(logic.suggestCategory("een optische illusie").id, "goocheltrucs");
+  assert.strictEqual(logic.suggestCategory("een visuele illusie").id, "mindtricks");
+  assert.strictEqual(logic.categoryById("goocheltrucs").name, "Goocheltrucs");
+  assert.strictEqual(logic.categoryById("goocheltrucs").emoji, "🎩");
   assert.strictEqual(logic.suggestCategory("het weer vandaag"), null);
   assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
   assert.strictEqual(logic.categoryById("gezondheid").name, "Gezondheid & corona");
@@ -75,7 +78,7 @@ function logicTests() {
   assert.strictEqual(logic.suggestCategory("meditatie en zingeving").id, "spiritualiteit");
   assert.strictEqual(logic.suggestCategory("zelfontwikkeling en mindset").id, "zelfontwikkeling");
   assert.strictEqual(logic.suggestCategory("vakantie en reizen").id, "reizen");
-  assert.strictEqual(logic.CATEGORIES.length, 17);
+  assert.strictEqual(logic.CATEGORIES.length, 18);
   assert.strictEqual(logic.CATEGORIES[0].id, "inbox");
   assert.strictEqual(logic.CATEGORIES[logic.CATEGORIES.length - 1].id, "overig");
   assert.strictEqual(logic.categoryById("oekraine").name, "Oorlog Oekraïne");
@@ -195,7 +198,7 @@ function logicTests() {
   assert.strictEqual(logic.resolveApiUrl("https://mac-mini-van-michael.tail999b3a.ts.net:8443"), "https://mac-mini-van-michael.tail999b3a.ts.net:8443");
   assert.strictEqual(logic.resolveApiUrl(logic.MAC_MINI_API + "/"), logic.MAC_MINI_API);
   var sw = fs.readFileSync(path.join(ROOT, "archief/sw.js"), "utf8");
-  assert.ok(sw.indexOf('VERSION = "v19"') > 0);
+  assert.ok(sw.indexOf('VERSION = "v20"') > 0);
   assert.ok(sw.indexOf('endsWith("/sw.js")') > 0);
   assert.ok(sw.indexOf("scopePath") > 0);
   var launcherSw = fs.readFileSync(path.join(ROOT, "apps/sw.js"), "utf8");
@@ -506,7 +509,9 @@ async function uiTests() {
       return document.body.innerText.indexOf("Klimaat & energie") >= 0 &&
         document.body.innerText.indexOf("Oorlog Oekraïne") >= 0 &&
         document.body.innerText.indexOf("Wetenschap") >= 0 &&
-        document.body.innerText.indexOf("Inbox") >= 0;
+        document.body.innerText.indexOf("Inbox") >= 0 &&
+        document.body.innerText.indexOf("Goocheltrucs") >= 0 &&
+        document.body.innerText.indexOf("Nieuwe map") >= 0;
     });
     var firstBox = await page.$eval("#folderGrid .tile[data-id=recepten]", function (el) {
       var r = el.getBoundingClientRect();

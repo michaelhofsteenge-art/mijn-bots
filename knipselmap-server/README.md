@@ -107,6 +107,20 @@ node knipselmap-server/scripts/find-duplicates.js
 
 `bash knipselmap-server/install.sh` zet de nieuwe server en de scripts neer. Geen extra launchd-taak.
 
+## Goocheltrucs en eigen mappen
+
+Vaste map **Goocheltrucs** (`goocheltrucs`) herkent alleen precieze woorden, zoals `goocheltruc`, `card trick` en `sleight of hand`. Losse woorden als `magic`, `truc` of `illusie` tellen niet.
+
+Zelfgemaakte mappen staan in SQLite-tabel `custom_folders`. Aanmaken, bewerken en verwijderen:
+
+- `POST /api/folders` met `{ "name": "Tuin", "icon": "🌱", "keywords": "moestuin, zaaien" }`
+- `PATCH /api/folders/<id>` met dezelfde velden
+- `DELETE /api/folders/<id>` zet de knipsels uit die map in Overig
+
+`GET /api/folders` geeft vaste en zelfgemaakte mappen samen, met `custom: true` op de zelfgemaakte. Trefwoorden doen mee in het mapvoorstel.
+
+Na uitrol: `bash knipselmap-server/install.sh`. Daarna eventueel `node ~/Knipselmap/app/knipselmap-server/scripts/recategorize.js` zodat bestaande knipsels met goochelwoorden in Goocheltrucs komen. Inbox en een zelf gekozen map blijven staan. De pagina op GitHub Pages laadt de nieuwe service worker `v20`.
+
 ## Zoeken
 
 `GET /api/search?q=israel&category=israel-gaza&platform=instagram&video=1` zoekt in titel, beschrijving, auteur, transcript, samenvatting, factcheck, url, platform en map. Hoofdletters en accenten tellen niet (`israel` vindt `Israël`). Meerdere woorden moeten allemaal voorkomen. Titelmatches staan bovenaan, daarna de nieuwste. `video=1` of `type=video` beperkt tot video's.

@@ -17,6 +17,7 @@
     { id: "immigratie", name: "Immigratie", emoji: "🌍", blurb: "Migratie, asiel en grenzen" },
     { id: "humor", name: "Humor", emoji: "😄", blurb: "Grappen, memes en satire" },
     { id: "mindtricks", name: "Mind tricks", emoji: "🌀", blurb: "Visuele illusies en mind tricks" },
+    { id: "goocheltrucs", name: "Goocheltrucs", emoji: "🎩", blurb: "Goocheltrucs, kaarttrucs en illusionisten" },
     { id: "gezondheid", name: "Gezondheid & corona", emoji: "🩺", blurb: "Gezondheid, corona en vaccins" },
     { id: "beleggen", name: "Beleggen & crypto", emoji: "📈", blurb: "Aandelen, crypto en de beurs" },
     { id: "ai-tech", name: "AI & tech", emoji: "🤖", blurb: "Kunstmatige intelligentie en techniek" },
@@ -68,7 +69,8 @@
     { id: "israel-gaza", weight: 3, words: ["gaza", "israel", "israël", "hamas", "netanyahu", "palestijn", "palestina", "palestijnse", "westbank", "jordaanoever", "hezbollah", "gijzelaar", "gijzelaars"] },
     { id: "immigratie", weight: 3, words: ["immigratie", "immigrant", "immigranten", "asielzoeker", "asielzoekers", "asielbeleid", "asielaanvraag", "vluchteling", "vluchtelingen", "azc", "grenscontrole", "migranten"] },
     { id: "klimaat", weight: 3, words: ["klimaat", "energietransitie", "warmtepomp", "kernenergie", "kerncentrale", "windmolen", "zonnepaneel", "netcongestie", "co2", "co₂", "uitstoot", "fossiel", "ipcc", "warmtenet", "aardgas"] },
-    { id: "mindtricks", weight: 3, words: ["mind trick", "mindtrick", "optische illusie", "optical illusion", "visuele illusie", "trompe", "optische", "illusion"] },
+    { id: "goocheltrucs", weight: 3, words: ["goocheltruc", "goocheltrucs", "goochelaar", "goochelen", "goochelshow", "kaarttruc", "kaarttrucs", "card trick", "card tricks", "magic trick", "magic tricks", "sleight of hand", "illusionist", "illusionisten", "optische illusie", "optical illusion", "close-up magic", "close up magic", "coin trick", "coin tricks", "munttruc", "munttrucs", "mentalism", "mentalisme", "mind trick", "mind tricks", "mindtrick", "magic reveal", "trick revealed", "verdwijntruc", "verdwijntrucs", "vanishing trick", "hans klok", "victor mids", "mindfuck", "mindf*ck", "penn & teller", "penn and teller", "shin lim", "david blaine", "dynamo magician"] },
+    { id: "mindtricks", weight: 3, words: ["visuele illusie", "trompe", "illusion"] },
     { id: "gezondheid", weight: 3, words: ["gezondheid", "corona", "coronavirus", "covid", "vaccin", "vaccinatie", "vaccine", "mrna", "gezondheidszorg"] },
     { id: "beleggen", weight: 3, words: ["beleggen", "belegging", "belegger", "aandelen", "crypto", "cryptocurrency", "bitcoin", "xrp", "beurs"] },
     { id: "ai-tech", weight: 3, words: ["chatgpt", "grok", "kunstmatige intelligentie", "ai", "tech", "technologie", "technology"] },
@@ -81,8 +83,84 @@
     { id: "politiek", weight: 1, words: ["verkiezing", "verkiezingen", "tweede kamer", "kabinet", "parlement", "regering", "politiek", "politieke", "stemhokje", "coalitie"] }
   ];
 
+  var EXTRA = [];
+
+  function reservedFolderId(id) {
+    if (!id) return true;
+    if (id === "mislukt" || id === "folders" || id === "search" || id === "status") return true;
+    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return true;
+    return false;
+  }
+
+  function folderSlug(name) {
+    var raw = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    var slug = raw.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/g, "");
+    return slug || "map";
+  }
+
+  function uniqueFolderId(name, taken) {
+    var base = folderSlug(name);
+    var used = {};
+    (taken || []).forEach(function (id) { used[id] = true; });
+    CATEGORIES.forEach(function (cat) { used[cat.id] = true; });
+    used.mislukt = true;
+    var id = base;
+    var n = 2;
+    while (used[id] || reservedFolderId(id)) {
+      var suffix = "-" + n;
+      id = base.slice(0, Math.max(1, 40 - suffix.length)) + suffix;
+      n += 1;
+    }
+    return id;
+  }
+
+  function cleanKeywords(value) {
+    var arr = Array.isArray(value) ? value : String(value || "").split(",");
+    var out = [];
+    arr.forEach(function (word) {
+      var s = String(word || "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 40);
+      if (s && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.slice(0, 24);
+  }
+
+  function setExtraCategories(list) {
+    EXTRA = [];
+    (list || []).forEach(function (row) {
+      if (!row || !row.id || reservedFolderId(row.id)) return;
+      var name = String(row.name || "").trim().slice(0, 40);
+      if (!name) return;
+      EXTRA.push({
+        id: String(row.id),
+        name: name,
+        emoji: String(row.emoji || row.icon || "📁").trim().slice(0, 16) || "📁",
+        blurb: String(row.blurb || "Zelfgemaakte map"),
+        keywords: cleanKeywords(row.keywords),
+        custom: true
+      });
+    });
+    return EXTRA.slice();
+  }
+
+  function extraCategories() { return EXTRA.slice(); }
+
+  function isCustomCategory(id) {
+    for (var i = 0; i < EXTRA.length; i++) if (EXTRA[i].id === id) return true;
+    return false;
+  }
+
+  function allCategories() {
+    var out = [];
+    CATEGORIES.forEach(function (cat) {
+      if (cat.id === "overig") EXTRA.forEach(function (extra) { out.push(extra); });
+      out.push(cat);
+    });
+    return out;
+  }
+
   function categoryById(id) {
-    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return CATEGORIES[i];
+    var list = allCategories();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
 
@@ -358,30 +436,40 @@
   /* Specifieker dan Wetenschap en Politiek. Een treffer hier wint van die twee,
      ook als Wetenschap meer trefwoorden heeft (klimaat, gezondheid, Oekraïne, …). */
   var SPECIFIC = {
-    recepten: 1, klimaat: 1, "israel-gaza": 1, immigratie: 1, mindtricks: 1,
+    recepten: 1, klimaat: 1, "israel-gaza": 1, immigratie: 1, mindtricks: 1, goocheltrucs: 1,
     gezondheid: 1, beleggen: 1, "ai-tech": 1, spiritualiteit: 1,
     zelfontwikkeling: 1, reizen: 1, oekraine: 1
   };
 
+  function isSpecificId(id) {
+    return !!(SPECIFIC[id] || isCustomCategory(id));
+  }
+
+  function autoFolderId(id) {
+    return id === "oekraine" || id === "wetenschap" || id === "goocheltrucs" || isCustomCategory(id);
+  }
+
   function suggestCategory(text) {
     var hay = String(text || "").toLowerCase();
     var rows = [];
-    RULES.forEach(function (rule) {
+    function consider(id, words, weight, loose) {
       var hits = 0;
       var found = [];
-      rule.words.forEach(function (word) {
-        var ok = rule.loose ? hay.indexOf(word) >= 0 : hasToken(hay, word);
+      (words || []).forEach(function (word) {
+        var ok = loose ? hay.indexOf(word) >= 0 : hasToken(hay, word);
         if (!ok) return;
         hits++;
         if (found.length < 3) found.push(word);
       });
       if (!hits) return;
-      rows.push({ id: rule.id, hits: hits, score: hits * (rule.weight || 1), found: found });
-    });
+      rows.push({ id: id, hits: hits, score: hits * (weight || 1), found: found });
+    }
+    RULES.forEach(function (rule) { consider(rule.id, rule.words, rule.weight, rule.loose); });
+    EXTRA.forEach(function (folder) { consider(folder.id, folder.keywords, 3, false); });
     var specificHit = false;
     var scienceHit = false;
     rows.forEach(function (row) {
-      if (SPECIFIC[row.id]) specificHit = true;
+      if (isSpecificId(row.id)) specificHit = true;
       if (row.id === "wetenschap") scienceHit = true;
     });
     var best = null;
@@ -424,12 +512,13 @@
     if (!item || item.categoryLocked) return false;
     if ((item.category || "") === "inbox") return false;
     var sug = suggestCategory(itemBlob(item));
-    var wants = sug && (sug.id === "oekraine" || sug.id === "wetenschap") ? sug : null;
+    var wants = sug && autoFolderId(sug.id) ? sug : null;
     var changed = false;
     var cat = item.category || "";
-    if ((cat === "oekraine" || cat === "wetenschap") && (!wants || wants.id !== cat)) {
+    var fixedAuto = cat === "oekraine" || cat === "wetenschap" || cat === "goocheltrucs";
+    if (fixedAuto && (!wants || wants.id !== cat)) {
       item.category = "";
-      if (!item.suggestion || item.suggestion.id === "oekraine" || item.suggestion.id === "wetenschap") item.suggestion = sug || null;
+      if (!item.suggestion || item.suggestion.id === cat) item.suggestion = sug || null;
       changed = true;
       cat = "";
     }
@@ -444,6 +533,7 @@
     if (!cat || cat === "politiek" || cat === "overig") {
       if (item.category !== wants.id) {
         item.category = wants.id;
+        if (item.suggestedCategory !== wants.id) item.suggestedCategory = wants.id;
         changed = true;
       }
     }
@@ -463,8 +553,9 @@
 
   function orderCategories(savedIds) {
     var saved = Array.isArray(savedIds) ? savedIds : [];
+    var list = allCategories();
     var byId = {};
-    CATEGORIES.forEach(function (cat) { byId[cat.id] = cat; });
+    list.forEach(function (cat) { byId[cat.id] = cat; });
     var out = [];
     var seen = {};
     if (byId.inbox) {
@@ -477,7 +568,7 @@
         seen[id] = true;
       }
     });
-    CATEGORIES.forEach(function (cat) {
+    list.forEach(function (cat) {
       if (!seen[cat.id]) out.push(cat);
     });
     return out;
@@ -809,8 +900,8 @@
         transcript: "",
         summary: "Visuele illusie met een schijnbaar draaiende cirkel.",
         publishedAt: "",
-        category: "mindtricks",
-        suggestion: { id: "mindtricks", confidence: 0.8, reason: "Gevonden woorden: optische illusie" },
+        category: "goocheltrucs",
+        suggestion: { id: "goocheltrucs", confidence: 0.8, reason: "Gevonden woorden: optische illusie" },
         tags: ["illusie"],
         favorite: false,
         recipe: null,
@@ -865,6 +956,14 @@
     PLATFORMS: PLATFORMS,
     STATUSES: STATUSES,
     categoryById: categoryById,
+    allCategories: allCategories,
+    setExtraCategories: setExtraCategories,
+    extraCategories: extraCategories,
+    isCustomCategory: isCustomCategory,
+    folderSlug: folderSlug,
+    uniqueFolderId: uniqueFolderId,
+    cleanKeywords: cleanKeywords,
+    reservedFolderId: reservedFolderId,
     platformLabel: platformLabel,
     platformEmoji: platformEmoji,
     statusLabel: statusLabel,
