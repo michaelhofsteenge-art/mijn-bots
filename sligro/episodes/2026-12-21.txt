@@ -1,0 +1,18 @@
+# Aflevering 8, 21 december: verdieping cijfers, beurs en regelgeving (geen nieuw materiaal)
+FENNA: Goedemorgen Mike, welkom bij de Sligro-podcast van maandag 21 december. Er is geen nieuw materiaal in de Onderzoek-app sinds gisteren. Daarom vandaag een korte verdieping: waar staat Sligro financieel en op de beurs, wat komt eraan, en welke regelgeving ligt op tafel?
+MAARTEN: Eerst de basis. Het derde kwartaal gaf een omzet van 660 miljoen euro, min 0,8 procent. Over negen maanden komt dat op 1.934 miljoen euro. In het eerste halfjaar was de EBITDA 48 miljoen euro en het nettoresultaat een verlies van 2 miljoen.
+FENNA: Dus een stabiele omzet, maar weinig groei en een dunne winst. Hoe reageert de beurs daar op?
+MAARTEN: Voorzichtig. De slotkoersen in de week van 7 tot 11 december lagen tussen 9,24 en 9,53 euro. Het jaardieptepunt was 8,79 euro op 20 november, en het 52-wekenhoog is 14,86 euro. De beurswaarde is ongeveer 391 miljoen euro en het rendement sinds jaarbegin ongeveer min 8,5 procent.
+FENNA: En de analisten?
+MAARTEN: Geen nieuwe koersdoelen. IEX telt twee analisten, beide op houden. Degroof Petercam zit op 11 euro, ABN AMRO Oddo op 14 euro. Dat gemiddelde van 12,50 euro is dus maar twee data punten, en het oudere doel trekt het omhoog. Niet te veel conclusies aan verbinden.
+FENNA: Er zijn ook shortposities: 2,10 procent, verdeeld over JPMorgan Asset Management met 1,31 en Citadel met 0,79 procent. Ongewijzigd.
+MAARTEN: Wat betekent dit voor Sligro? De markt wacht op bewijs. Het volgende grote moment is 4 februari 2027: de voorlopige jaarcijfers over 2026. Persbericht om 07:30, persconferentie om 11:00, analistenbijeenkomst om 13:30.
+FENNA: En daar kijken we naar de omvang van de Belgische goodwill afwaardering, de ERP-kosten en de vooruitblik voor 2027.
+MAARTEN: Ook de IT-onderwerpen blijven open: er is nog geen CRM-leverancier bekendgemaakt en geen aankondiging over IT-sourcing met strategische partners. De kans dat daar op 4 februari iets over valt, is reden om alert te blijven. Dat is een aanname, geen bevestigd feit.
+FENNA: Een kleine kanttekening voor 8 januari: de jaaromzet 2026 staat nog niet in de IR-kalender. Een apart januaribericht is onwaarschijnlijk maar niet uitgesloten.
+MAARTEN: Dan regelgeving. De EU AI Act is relevant als Sligro meer AI inzet, bijvoorbeeld bij orderintake of klantcontact. Door de Digital Omnibus on AI zijn de verplichtingen voor hoog-risico-AI uitgesteld tot 2 december 2027 voor zelfstandige Annex III-systemen, en tot 2 augustus 2028 voor AI in gereguleerde producten.
+FENNA: En de Commissie vraagt tot 15 januari 2027 feedback op een conceptsjabloon voor de grondrechtentoets voor gebruikers van hoog-risico-AI. De verplichting zelf geldt vanaf 2 december 2027.
+MAARTEN: Dat geeft Sligro tijd, maar ook een reden om AI-toepassingen nu al goed te documenteren.
+FENNA: Aandachtspunten voor jou, Mike. Eén: houd 4 februari in de agenda, en bereid vragen voor over ERP-kosten, de Belgische afwaardering en IT-sourcing. Twee: let op een mogelijke CRM-keuze. Drie: neem governance rond AI mee in gesprekken over AI-orderintake.
+MAARTEN: Tot zover de verdieping van vandaag. Morgen weer een nieuwe aflevering.
+FENNA: Fijne dag, Mike, en tot morgen.

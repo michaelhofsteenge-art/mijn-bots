@@ -1,6 +1,20 @@
 {
  "episodes": [
   {
+   "date": "2026-12-21",
+   "title": "Aflevering 8 · 21 december: cijfers, beurs en regelgeving",
+   "summary": "Verdieping zonder nieuw materiaal: Sligro's cijfers en koers, de agenda tot 4 februari en de EU AI Act.",
+   "audio": "episodes/2026-12-21.mp3",
+   "script": "episodes/2026-12-21.txt",
+   "notes": null,
+   "seconds": 247.2,
+   "bytes": 1977778,
+   "words": 478,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [],
+   "published": "2026-12-21T06:34:27+01:00"
+  },
+  {
    "date": "2026-12-20",
    "title": "Aflevering 7 · 20 december: AI-orderintake, productdata en Lab Digital",
    "summary": "Verdieping zonder nieuw materiaal: wat de Libra Energy-case en de Stibo-productdata betekenen voor Sligro's AI en e-commerce.",
