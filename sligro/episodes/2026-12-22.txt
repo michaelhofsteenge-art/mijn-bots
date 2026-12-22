@@ -1,0 +1,24 @@
+FENNA: Goedemorgen Mike, welkom bij de Sligro-podcast van dinsdag 22 december.
+MAARTEN: Vandaag is er weer echt nieuw materiaal: de weekrapportage van 21 december. We lopen de belangrijkste punten door en vertalen ze steeds naar wat het voor Sligro betekent.
+FENNA: Eerst de beurs. Het aandeel sloot op vrijdag 18 december op 8,99 euro, een daling van 2,71 procent ten opzichte van 11 december. Dat is dicht bij het 52-wekenlaagtepunt van 8,79 euro.
+MAARTEN: De beurswaarde daalde naar ongeveer 380 miljoen euro. En de aandeleninkoop nadert het plafond. Cumulatief zijn 975.990 aandelen ingekocht voor 9,57 miljoen euro. Volgens eigen berekening in het rapport resteren er nog 130.385 aandelen tot het plafond van 1.106.375, en dat is in dit tempo rond half januari bereikt.
+FENNA: Analisten zijn ongewijzigd: twee keer houden, gemiddeld koersdoel 12,50 euro. Het volgende vaste moment blijft 4 februari 2027, de voorlopige jaarcijfers over 2026.
+MAARTEN: Onderwerp twee: de horeca, Sligro's klanten. De horeca-cao is vastgelopen. Na vijf onderhandelingsronden komen KHN en de vakbonden er niet uit. KHN wijst op hogere werkgeverslasten, het gestegen minimumloon en hogere energie- en inkoopkosten.
+FENNA: Tegelijk blijven de faillissementen hoog. Op 16 december werden 64 bedrijfsfaillissementen gepubliceerd, waarvan 8 in de horeca. Dat plaatst de horeca opnieuw in de top drie.
+MAARTEN: Wat betekent dit voor Sligro? Margedruk en debiteurenrisico bij de klanten blijven begin 2027 hoog. Klanten worden prijsgevoeliger, en dat raakt zowel de omzet als de kredietrisico's.
+FENNA: Onderwerp drie: concurrent METRO, de moeder van Makro. Jaarcijfers over 2025/26, gepubliceerd op 17 december. Omzet plus 3,0 procent valutagecorrigeerd naar 30,4 miljard euro, het vijfde groeijaar op rij.
+MAARTEN: De groeimotor is bezorging: plus 9,2 procent, nu 29 procent van de omzet. Het digitale horecaplatform DISH groeide met 22 procent. De adjusted EBITDA steeg met 104 miljoen naar 1.111 miljoen euro.
+FENNA: En de agenda voor 2026/27: 50.000 nieuwe horecaklanten internationaal, meer gezamenlijke inkoop, en systematisch meer AI in kernprocessen, met Centres of Excellence voor vestigingen en bezorging.
+MAARTEN: Voor Sligro is dit een benchmark: de concurrent investeert juist in bezorging, digitale horecabinding en AI. Let wel: specifieke uitspraken over Makro Nederland of de IT-harmonisatie stonden niet in het persbericht. Dat blijft open tot het volledige jaarverslag.
+FENNA: Onderwerp vier, dichter bij TCS. IDC benoemde TCS op 16 december tot Leader in de MarketScape voor SAP Supply Chain Ecosystem Services. TCS noemt daarbij eigen optimisers voor vrachtkosten, voorraadbeheer en procesprestaties.
+MAARTEN: Dat sluit aan op Sligro's SAP S/4HANA-transitie en de mechanisatie van de distributiecentra. Daarnaast opende TCS op 14 december in Londen een Google Cloud Gemini Experience Center, het eerste in het Verenigd Koninkrijk en Europa, gericht op agentic AI van prototype naar productie.
+FENNA: Opvallend uit TCS' eigen studie: slechts 5 tot 8 procent van de Britse organisaties heeft AI echt opgeschaald. Goed gespreksmateriaal voor het AI Centre uit Sligro's plan.
+MAARTEN: Eén kanttekening: het TCS-pricingstuk van 8 december is inmiddels gelezen. Het blijkt een door TCS gesponsorde IDC Spotlight. Gebruik het dus als perspectief, niet als onafhankelijk bewijs.
+FENNA: Onderwerp vijf: AI en e-commerce. Op 17 december publiceerden Shopware en A2CN resultaten van drie B2B-experimenten waarin een AI-inkoopagent onderhandelde over prijzen via het UCP-protocol.
+MAARTEN: De governance-les is cruciaal: er was een eenheidsfout die een order met factor 100 te hoog had kunnen maken. In foodservice-groothandel hebben bijna alle klanten klantspecifieke prijsafspraken, staffels en offertes. Zodra inkoop-agenten gaan bestellen, moet de ERP- en commerce-laag harde prijs-, eenheids- en mandaatregels afdwingen.
+FENNA: Morgen, of eigenlijk vandaag, 22 december, wordt de ledenlijst van de UCP-werkgroep B2B Procurement verwacht.
+MAARTEN: Quick hits. Lab Digital: geen nieuwe aankondigingen, dezelfde 16 klantcases, en geen nieuwe B2B- of foodservicereferenties. Management en governance bij Sligro: geen wijzigingen. België: geen nieuw nieuws, maar de turnaround blijft aandachtspunt voor 4 februari. En het sociaal plan bij Makro: nog niet publiek gemeld.
+FENNA: Energie nog kort. Het regionaal wisselende beeld van de netcongestie is bevestigd door de TenneT-herijkingen van 16 december. Relevant voor laadinfrastructuur en de elektrische vloot.
+MAARTEN: Aandachtspunten voor Mike. Eén: gebruik de IDC-erkenning en het Londense centrum in gesprekken over SAP S/4HANA en het AI Centre. Twee: breng de governance-les over AI-agenten en prijzen in bij het digitale team. Drie: houd de debiteurenrisico's bij horecaklanten in het oog richting de jaarcijfers.
+FENNA: Dat was het voor vandaag. Fijne dag, Mike.
+MAARTEN: Tot morgen!

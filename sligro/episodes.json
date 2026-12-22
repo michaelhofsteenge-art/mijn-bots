@@ -1,6 +1,26 @@
 {
  "episodes": [
   {
+   "date": "2026-12-22",
+   "title": "Aflevering 9 · 22 december: beurs, horeca-cao, METRO en AI-agenten",
+   "summary": "Koers nabij jaarlaag, horeca-cao vastgelopen, METRO-jaarcijfers, TCS-erkenning door IDC en AI-agenten die B2B-prijzen onderhandelen.",
+   "audio": "episodes/2026-12-22.mp3",
+   "script": "episodes/2026-12-22.txt",
+   "notes": null,
+   "seconds": 383.0,
+   "bytes": 3064315,
+   "words": 693,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "sligro/2026-12-21T07-23#1",
+    "sligro/2026-12-21T07-23#2",
+    "sligro/2026-12-21T07-23#9",
+    "sligro/2026-12-21T07-23#10",
+    "sligro/2026-12-21T07-23#8"
+   ],
+   "published": "2026-12-22T06:40:44+01:00"
+  },
+  {
    "date": "2026-12-21",
    "title": "Aflevering 8 · 21 december: cijfers, beurs en regelgeving",
    "summary": "Verdieping zonder nieuw materiaal: Sligro's cijfers en koers, de agenda tot 4 februari en de EU AI Act.",

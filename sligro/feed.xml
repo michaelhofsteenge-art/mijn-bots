@@ -15,7 +15,19 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Mon, 21 Dec 2026 06:34:27 +0100</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 06:40:44 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 9 · 22 december: beurs, horeca-cao, METRO en AI-agenten</title>
+   <description>Koers nabij jaarlaag, horeca-cao vastgelopen, METRO-jaarcijfers, TCS-erkenning door IDC en AI-agenten die B2B-prijzen onderhandelen.</description>
+   <itunes:summary>Koers nabij jaarlaag, horeca-cao vastgelopen, METRO-jaarcijfers, TCS-erkenning door IDC en AI-agenten die B2B-prijzen onderhandelen.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-22</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-22</guid>
+   <pubDate>Tue, 22 Dec 2026 06:40:44 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-22.mp3" length="3064315" type="audio/mpeg"/>
+   <itunes:duration>6:23</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
   <item>
    <title>Aflevering 8 · 21 december: cijfers, beurs en regelgeving</title>
    <description>Verdieping zonder nieuw materiaal: Sligro&#x27;s cijfers en koers, de agenda tot 4 februari en de EU AI Act.</description>
