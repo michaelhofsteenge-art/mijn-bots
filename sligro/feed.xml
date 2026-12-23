@@ -15,7 +15,19 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Tue, 22 Dec 2026 06:40:44 +0100</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 06:36:07 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 10 · 23 december: logistiek, unified commerce en bestuur</title>
+   <description>Verdieping zonder nieuw materiaal: SMDC Veghel en orderpicking, het Enactor POS-platform binnen unified commerce, en het bestuur en IT-speelveld van Sligro.</description>
+   <itunes:summary>Verdieping zonder nieuw materiaal: SMDC Veghel en orderpicking, het Enactor POS-platform binnen unified commerce, en het bestuur en IT-speelveld van Sligro.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-23</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-23</guid>
+   <pubDate>Wed, 23 Dec 2026 06:36:07 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-23.mp3" length="2621372" type="audio/mpeg"/>
+   <itunes:duration>5:28</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
   <item>
    <title>Aflevering 9 · 22 december: beurs, horeca-cao, METRO en AI-agenten</title>
    <description>Koers nabij jaarlaag, horeca-cao vastgelopen, METRO-jaarcijfers, TCS-erkenning door IDC en AI-agenten die B2B-prijzen onderhandelen.</description>

@@ -1,6 +1,27 @@
 {
  "episodes": [
   {
+   "date": "2026-12-23",
+   "title": "Aflevering 10 · 23 december: logistiek, unified commerce en bestuur",
+   "summary": "Verdieping zonder nieuw materiaal: SMDC Veghel en orderpicking, het Enactor POS-platform binnen unified commerce, en het bestuur en IT-speelveld van Sligro.",
+   "audio": "episodes/2026-12-23.mp3",
+   "script": "episodes/2026-12-23.txt",
+   "notes": null,
+   "seconds": 327.6,
+   "bytes": 2621372,
+   "words": 701,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "sligro/2026-12-03T12-36#5",
+    "sligro/2026-12-03T12-36#7",
+    "sligro/2026-12-14T07-45#5",
+    "sligro/2026-12-14T07-45#7",
+    "sligro/2026-12-21T07-23#9",
+    "sligro/2026-12-21T07-23#13"
+   ],
+   "published": "2026-12-23T06:36:07+01:00"
+  },
+  {
    "date": "2026-12-22",
    "title": "Aflevering 9 · 22 december: beurs, horeca-cao, METRO en AI-agenten",
    "summary": "Koers nabij jaarlaag, horeca-cao vastgelopen, METRO-jaarcijfers, TCS-erkenning door IDC en AI-agenten die B2B-prijzen onderhandelen.",
