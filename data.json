@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T13:25:56+01:00",
+  "generated_at": "2026-12-23T14:09:15+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-23T14:10+01:00",
+          "markdown": "**Actie nodig**\n\n- San Siro (Outlook): het restaurant vraagt of je dieetwens veganistisch of vegetarisch is, en of die voor 1 of 2 personen geldt. Antwoord vóór de reservering van morgen, donderdag 24 december, om 18:00. Je kunt antwoorden via de knop in de mail of bellen met 030 232 1683. [id:san-siro-24dec]\n- Herma (Outlook): het overleg over het draaiboek ‘Gevoelde kunst’ staat voor vandaag. [id:avgw-gevoelde-kunst-herma]\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00. [id:cv-onderhoud-14jan]"
+        },
+        {
           "date": "2026-12-23T08:10+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (23 dec):\n\n**Vandaag**\n- Herma/Aukje (Outlook): reageer op draaiboek AvGW 'Gevoelde kunst' [id:avgw-gevoelde-kunst]\n\n**Deze week**\n- San Siro (Outlook): reservering do 24 dec 18:00 in agenda [id:san-siro-24dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-onderhoud 14 jan 07:30–10:00 in agenda [id:feenstra-cv-14jan]\n- Prestige Vocal Groups (Outlook): ROCKkoor proefles, wacht op nieuwe data [id:rockkoor-proefles]\n\n**Voor Quinten**\n- Niets open."
         },
         {
           "date": "2026-12-23T08:07+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (23 dec):\n\n**Vandaag**\n- Herma (Outlook): voorstel voor het rijke A4 in het draaiboek ‘Gevoelde kunst’ (11.20–11.30, vraag 1, 2, 3 en 5 in de les, 4, 6 en 7 thuis). Jullie spreken vandaag verder. [id:avgw-gevoelde-kunst-herma]\n\n**Deze week**\n- San Siro (Outlook): reservering bevestigd voor morgen, donderdag 24 december, om 18:00, voor 2 personen. [id:san-siro-24dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]\n\nNiet meer in de Inbox: de Hospitium-mails over je beschikbaarheid in februari en over Corrie van Meenen. Bardienst en Winter St-Jan zijn voorbij. Voor Quinten staat niets open."
-        },
-        {
-          "date": "2026-12-22T16:10+01:00",
-          "markdown": "**Actie nodig**\n\n**Nieuw**\n- Hospitium Vleuten (Outlook): Corrie van Meenen, oud-gastvrouw, is vanmiddag in het hospitium overleden. De uitgeleide is morgen, woensdag 23 december, om 15.30 uur op de parkeerplaats; je bent welkom. [id:hospitium-uitgeleide-23dec]\n\n**Deze week**\n- Herma (Outlook): voorstel voor het rijke A4 in het draaiboek ‘Gevoelde kunst’ (11.20–11.30, ingekort, rest als huiswerk); jullie spreken morgen verder. [id:avgw-gevoelde-kunst-herma]\n- Rob van der Steenhoven (Outlook): bardienst vandaag, samen met Marcel. Wees er of regel vervanging; zet de container buiten voor de vuilnisman op woensdag. [id:bardienst-22dec]\n- Datumprikker / Thesaurier (Outlook): Winter St-Jan vanavond om 19:30. [id:datumprikker-winter-stjan]\n- Hospitium Vleuten, Rooster (Outlook): geef je beschikbaarheid voor februari op, uiterlijk zaterdag 26 december, via ons.rooster.nl of de Inplanning-app. [id:hospitium-beschikbaarheid-feb]\n- San Siro (Outlook): reservering bevestigd voor donderdag 24 december om 18:00, voor 2 personen. Zet het in je agenda. [id:san-siro-24dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:cv-onderhoud-14jan]"
         }
       ]
     },
