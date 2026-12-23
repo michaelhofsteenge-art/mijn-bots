@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T08:55:06+01:00",
+  "generated_at": "2026-12-23T09:02:06+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -636,8 +636,8 @@
       "text": "Rik kopje koffie drinken",
       "due": "2026-12-23T09:00",
       "created": "2026-12-17T19:33:29",
-      "status": "gepland",
-      "remindedAt": null
+      "status": "herinnerd",
+      "remindedAt": "2026-12-23T09:02:02"
     },
     {
       "id": "r-8fdb48c489",

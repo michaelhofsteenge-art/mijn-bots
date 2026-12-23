@@ -262,8 +262,8 @@
     "text": "Rik kopje koffie drinken",
     "due": "2026-12-23T09:00",
     "created": "2026-12-17T19:33:29",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "herinnerd",
+    "remindedAt": "2026-12-23T09:02:02"
   },
   {
     "id": "r-8fdb48c489",
