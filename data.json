@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T08:04:44+01:00",
+  "generated_at": "2026-12-24T08:05:33+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-24T08:06+01:00",
+          "markdown": "**Actie nodig**\n\nOpen mailacties (donderdag 24 december):\n\n**Deze week**\n- Batavia (Outlook): reservering bevestigd voor zaterdag 26 december om 19:30, voor 3 personen, Willemsplein 31 in Arnhem. Zet het in je agenda. [id:batavia-26dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Er zit een agenda-bestand bij. [id:quinten-tandarts-23jun]\n\nSan Siro vanavond om 18:00 heb je gisteravond in de app als afgerond gemarkeerd. Herma en Aukje over het draaiboek ‘Gevoelde kunst’: je stuurde gisteravond de aangescherpte versie en markeerde het als afgerond."
+        },
+        {
           "date": "2026-12-24T08:04+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (donderdag 24 december):\n\n**Deze week**\n- Batavia (Outlook): reservering bevestigd voor zaterdag 26 december om 19:30, voor 3 personen, in Arnhem. Zet het in je agenda. (nieuw) [id:batavia-26dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n- Prestige Vocal Groups (Outlook): je staat op de lijst voor de volgende proeflesgroep van Hét ROCKkoor Utrecht. Er zijn nog geen nieuwe data. [id:rockkoor-proefles]\n- IVSW (Outlook): 1-daagse Familieopstellingen op maandag 25 januari 2027 in De Dierense Sjoel, Dieren. Je bent ingeschreven door Lizette. Zet het in je agenda en lees de bijlage. [id:familieopstelling-25jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. (nieuw) [id:quinten-tandarts-23jun]\n\nSan Siro (vandaag 18:00) heb je gisteravond in de app als afgerond gemarkeerd, dus die staat niet meer open. Herma/Aukje over het draaiboek ‘Gevoelde kunst’ is afgehandeld: je stuurde op 23 december de aangescherpte versie."
         },
         {
           "date": "2026-12-24T08:04+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (donderdag 24 december):\n\n**Vandaag**\n- San Siro (Outlook): het restaurant vraagt of je dieetwens veganistisch of vegetarisch is, en of die voor 1 of 2 personen geldt. Antwoord vóór de reservering van vandaag om 18:00, voor 2 personen. Dat kan via de knop in de mail of telefonisch via 030 232 1683. [id:san-siro-24dec]\n\n**Deze week**\n- Batavia (Outlook): reservering bevestigd voor zaterdag 26 december om 19:30, voor 3 personen, in Arnhem. Zet het in je agenda. (nieuw) [id:batavia-26dec]\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n- Prestige Vocal Groups (Outlook): je staat op de lijst voor de volgende proeflesgroep van Hét ROCKkoor Utrecht. Er zijn nog geen nieuwe data. [id:rockkoor-proefles]\n- IVSW (Outlook): 1-daagse Familieopstellingen op maandag 25 januari 2027 in De Dierense Sjoel, Dieren. Je bent ingeschreven door Lizette. Zet het in je agenda en lees de bijlage. [id:familieopstelling-25jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. (nieuw) [id:quinten-tandarts-23jun]\n\nHerma/Aukje over het draaiboek ‘Gevoelde kunst’ is afgehandeld: je stuurde op 23 december de aangescherpte versie."
-        },
-        {
-          "date": "2026-12-23T14:10+01:00",
-          "markdown": "**Actie nodig**\n\n- San Siro (Outlook): het restaurant vraagt of je dieetwens veganistisch of vegetarisch is, en of die voor 1 of 2 personen geldt. Antwoord vóór de reservering van morgen, donderdag 24 december, om 18:00. Je kunt antwoorden via de knop in de mail of bellen met 030 232 1683. [id:san-siro-24dec]\n- Herma (Outlook): het overleg over het draaiboek ‘Gevoelde kunst’ staat voor vandaag. [id:avgw-gevoelde-kunst-herma]\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00. [id:cv-onderhoud-14jan]"
         }
       ]
     },
