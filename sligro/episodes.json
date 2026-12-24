@@ -1,6 +1,26 @@
 {
  "episodes": [
   {
+   "date": "2026-12-24",
+   "title": "Aflevering 11 · 24 december: continu prijsbeheer, kredietrisico en AI opschalen",
+   "summary": "Verdieping zonder nieuw materiaal: continu AI-prijsbeheer tegen margedruk, vroegsignalering van kredietrisico in order-to-cash, en AI opschalen met governance richting 2027.",
+   "audio": "episodes/2026-12-24.mp3",
+   "script": "episodes/2026-12-24.txt",
+   "notes": null,
+   "seconds": 325.5,
+   "bytes": 2604680,
+   "words": 667,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "sligro/2026-12-21T07-23#6",
+    "sligro/2026-12-21T07-23#9",
+    "sligro/2026-12-21T07-23#12",
+    "sligro/2026-12-21T07-23#13",
+    "sligro/2026-12-14T07-45#9"
+   ],
+   "published": "2026-12-24T06:37:11+01:00"
+  },
+  {
    "date": "2026-12-23",
    "title": "Aflevering 10 · 23 december: logistiek, unified commerce en bestuur",
    "summary": "Verdieping zonder nieuw materiaal: SMDC Veghel en orderpicking, het Enactor POS-platform binnen unified commerce, en het bestuur en IT-speelveld van Sligro.",

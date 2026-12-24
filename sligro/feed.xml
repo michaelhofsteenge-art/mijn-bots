@@ -15,7 +15,19 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Wed, 23 Dec 2026 06:36:07 +0100</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:37:11 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 11 · 24 december: continu prijsbeheer, kredietrisico en AI opschalen</title>
+   <description>Verdieping zonder nieuw materiaal: continu AI-prijsbeheer tegen margedruk, vroegsignalering van kredietrisico in order-to-cash, en AI opschalen met governance richting 2027.</description>
+   <itunes:summary>Verdieping zonder nieuw materiaal: continu AI-prijsbeheer tegen margedruk, vroegsignalering van kredietrisico in order-to-cash, en AI opschalen met governance richting 2027.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-24</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-24</guid>
+   <pubDate>Thu, 24 Dec 2026 06:37:11 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-24.mp3" length="2604680" type="audio/mpeg"/>
+   <itunes:duration>5:26</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
   <item>
    <title>Aflevering 10 · 23 december: logistiek, unified commerce en bestuur</title>
    <description>Verdieping zonder nieuw materiaal: SMDC Veghel en orderpicking, het Enactor POS-platform binnen unified commerce, en het bestuur en IT-speelveld van Sligro.</description>
