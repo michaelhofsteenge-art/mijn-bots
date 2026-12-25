@@ -1,6 +1,28 @@
 {
  "episodes": [
   {
+   "date": "2026-12-25",
+   "title": "Aflevering 12 · 25 december: netcongestie-herijking, aandeleninkoop en Lab Digital/TCS",
+   "summary": "Korte kerstverdieping zonder nieuw materiaal: TenneT's herijkte congestieonderzoek voor Brabant en Nederland, de eindfase van Sligro's aandeleninkoop onder €9, en de taakverdeling Lab Digital en TCS met Agentic AMS.",
+   "audio": "episodes/2026-12-25.mp3",
+   "script": "episodes/2026-12-25.txt",
+   "notes": null,
+   "seconds": 383.7,
+   "bytes": 3069903,
+   "words": 841,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "klimaatonderzoek/2026-12-21T07-10#3",
+    "sligro/2026-12-21T07-23#3",
+    "sligro/2026-12-21T07-23#4",
+    "sligro/2026-12-21T07-23#5",
+    "sligro/2026-12-21T07-23#7",
+    "sligro/2026-12-21T07-23#11",
+    "tcs/2026-12-01T09-03#3"
+   ],
+   "published": "2026-12-25T06:40:38+01:00"
+  },
+  {
    "date": "2026-12-24",
    "title": "Aflevering 11 · 24 december: continu prijsbeheer, kredietrisico en AI opschalen",
    "summary": "Verdieping zonder nieuw materiaal: continu AI-prijsbeheer tegen margedruk, vroegsignalering van kredietrisico in order-to-cash, en AI opschalen met governance richting 2027.",
