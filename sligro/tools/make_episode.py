@@ -21,7 +21,7 @@ EDGE_TTS = os.environ.get("EDGE_TTS", "/workspace/sligro-podcast/venv/bin/edge-t
 VOICES = {"FENNA": "nl-NL-FennaNeural", "MAARTEN": "nl-NL-MaartenNeural",
           "COLETTE": "nl-NL-ColetteNeural", "DENA": "nl-BE-DenaNeural", "ARNAUD": "nl-BE-ArnaudNeural"}
 OPENAI_VOICES = {"FENNA": "nova", "MAARTEN": "onyx"}
-MAX_SECONDS = 12 * 60
+MAX_SECONDS = 18 * 60
 
 SKIP_BOTS = {"gv", "email", "crypto", "congres"}   # geen onderzoek / niet relevant
 
@@ -282,7 +282,7 @@ def cmd_build(a):
     m, s = divmod(int(round(secs)), 60)
     print(f"MP3: {out} · {m}:{s:02d} (op 1,2x: {secs / 1.2 / 60:.1f} min) · {out.stat().st_size / 1e6:.1f} MB")
     if secs > MAX_SECONDS:
-        print(f"LET OP: langer dan 12:00 ({m}:{s:02d}). Kort het script in en draai build opnieuw.", file=sys.stderr)
+        print(f"LET OP: langer dan 18:00 ({m}:{s:02d}). Kort het script in en draai build opnieuw.", file=sys.stderr)
         sys.exit(3)
 
 def write_feed(data=None):

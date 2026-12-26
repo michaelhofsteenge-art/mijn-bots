@@ -1,6 +1,6 @@
 # Sligro Podcast
 
-Dagelijkse briefing over Sligro (max. 12 min op 1×, dus max. 10 min op 1,2×), gemaakt uit App Onderzoek.
+Tweewekelijkse briefing over Sligro (dinsdag & donderdag 06:00, max. 18 min op 1×, dus max. 15 min op 1,2×), gemaakt uit App Onderzoek.
 
 - Live: https://michaelhofsteenge-art.github.io/mijn-bots/sligro/
 - Feed (Apple Podcasts e.d.): https://michaelhofsteenge-art.github.io/mijn-bots/sligro/feed.xml
@@ -32,7 +32,7 @@ python3 sligro/tools/make_episode.py build --date <YYYY-MM-DD> \
    --items "$(python3 -c "import json;print(','.join(i['id'] for i in json.load(open('sligro/data/items.json'))['items']))")"
 python3 sligro/tools/make_episode.py publish -m "Sligro podcast <YYYY-MM-DD>"
 ```
-`build` stopt met exitcode 3 als de MP3 langer is dan 12:00: kort het script in en draai `build` opnieuw
+`build` stopt met exitcode 3 als de MP3 langer is dan 18:00: kort het script in en draai `build` opnieuw
 (segmenten worden gecachet in /workspace/sligro-podcast/tts-cache, dus alleen gewijzigde zinnen worden opnieuw ingesproken).
 
 TTS: standaard `edge-tts` (nl-NL-FennaNeural en nl-NL-MaartenNeural, geen sleutel nodig; venv in
