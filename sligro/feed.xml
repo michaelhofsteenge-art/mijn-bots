@@ -15,7 +15,19 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Fri, 25 Dec 2026 06:40:38 +0100</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 06:45:16 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 13 · 26 december: concurrentie, agentic supply chain en SAP Pay</title>
+   <description>Korte Tweede Kerstdag-verdieping zonder nieuw materiaal: bewegingen bij Hanos, Bidfood, Makro en Lekkerland, TCS&#x27;s agentic supply chain en de Walmart-factcheck, plus SAP Pay en de EU AI Act.</description>
+   <itunes:summary>Korte Tweede Kerstdag-verdieping zonder nieuw materiaal: bewegingen bij Hanos, Bidfood, Makro en Lekkerland, TCS&#x27;s agentic supply chain en de Walmart-factcheck, plus SAP Pay en de EU AI Act.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-26</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-26</guid>
+   <pubDate>Sat, 26 Dec 2026 06:45:16 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-26.mp3" length="2931267" type="audio/mpeg"/>
+   <itunes:duration>6:06</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
   <item>
    <title>Aflevering 12 · 25 december: netcongestie-herijking, aandeleninkoop en Lab Digital/TCS</title>
    <description>Korte kerstverdieping zonder nieuw materiaal: TenneT&#x27;s herijkte congestieonderzoek voor Brabant en Nederland, de eindfase van Sligro&#x27;s aandeleninkoop onder €9, en de taakverdeling Lab Digital en TCS met Agentic AMS.</description>

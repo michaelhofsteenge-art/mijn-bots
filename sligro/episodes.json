@@ -1,6 +1,26 @@
 {
  "episodes": [
   {
+   "date": "2026-12-26",
+   "title": "Aflevering 13 · 26 december: concurrentie, agentic supply chain en SAP Pay",
+   "summary": "Korte Tweede Kerstdag-verdieping zonder nieuw materiaal: bewegingen bij Hanos, Bidfood, Makro en Lekkerland, TCS's agentic supply chain en de Walmart-factcheck, plus SAP Pay en de EU AI Act.",
+   "audio": "episodes/2026-12-26.mp3",
+   "script": "episodes/2026-12-26.txt",
+   "notes": null,
+   "seconds": 366.4,
+   "bytes": 2931267,
+   "words": 803,
+   "tts": "edge-tts (nl-NL Fenna + Maarten)",
+   "items": [
+    "sligro/2026-12-03T12-36#8",
+    "sligro/2026-12-03T12-36#9",
+    "sligro/2026-12-03T12-36#10",
+    "blockchain/2026-11-16T08-50#3",
+    "tcs/2026-12-01T09-03#4"
+   ],
+   "published": "2026-12-26T06:45:16+01:00"
+  },
+  {
    "date": "2026-12-25",
    "title": "Aflevering 12 · 25 december: netcongestie-herijking, aandeleninkoop en Lab Digital/TCS",
    "summary": "Korte kerstverdieping zonder nieuw materiaal: TenneT's herijkte congestieonderzoek voor Brabant en Nederland, de eindfase van Sligro's aandeleninkoop onder €9, en de taakverdeling Lab Digital en TCS met Agentic AMS.",
