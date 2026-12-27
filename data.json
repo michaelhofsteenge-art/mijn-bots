@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T13:28:49+01:00",
+  "generated_at": "2026-12-27T14:32:31+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -654,6 +654,14 @@
       "text": "Zorgverzekering uitzoeken",
       "due": "2026-12-28T09:00",
       "created": "2026-12-27T12:46:48",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-d98640406a",
+      "text": "Zorgverzekering",
+      "due": "2026-12-28T09:00",
+      "created": "2026-12-27T13:52:20",
       "status": "gepland",
       "remindedAt": null
     },
