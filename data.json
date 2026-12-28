@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T19:32:38+01:00",
+  "generated_at": "2026-12-28T20:34:32+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -646,8 +646,9 @@
       "text": "Janneke bellen",
       "due": "2026-12-24T09:00",
       "created": "2026-12-23T22:34:44",
-      "status": "herinnerd",
-      "remindedAt": "2026-12-24T09:00:04"
+      "status": "afgerond",
+      "remindedAt": "2026-12-24T09:00:04",
+      "doneAt": "2026-12-28T19:33:47"
     },
     {
       "id": "r-72439db9c3",
@@ -662,8 +663,17 @@
       "text": "Zorgverzekering",
       "due": "2026-12-28T09:00",
       "created": "2026-12-27T13:52:20",
-      "status": "herinnerd",
-      "remindedAt": "2026-12-28T09:11:26"
+      "status": "afgerond",
+      "remindedAt": "2026-12-28T09:11:26",
+      "doneAt": "2026-12-28T19:33:52"
+    },
+    {
+      "id": "r-cf85e2b0f3",
+      "text": "Vitemine d en wishkey kopen",
+      "due": "2026-12-29T09:00",
+      "created": "2026-12-28T19:34:17",
+      "status": "gepland",
+      "remindedAt": null
     },
     {
       "id": "r-8fdb48c489",
