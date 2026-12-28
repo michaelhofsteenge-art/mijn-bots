@@ -280,16 +280,16 @@
     "text": "Zorgverzekering uitzoeken",
     "due": "2026-12-28T09:00",
     "created": "2026-12-27T12:46:48",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "herinnerd",
+    "remindedAt": "2026-12-28T09:11:23"
   },
   {
     "id": "r-d98640406a",
     "text": "Zorgverzekering",
     "due": "2026-12-28T09:00",
     "created": "2026-12-27T13:52:20",
-    "status": "gepland",
-    "remindedAt": null
+    "status": "herinnerd",
+    "remindedAt": "2026-12-28T09:11:26"
   },
   {
     "id": "r-8fdb48c489",
