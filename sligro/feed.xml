@@ -15,7 +15,19 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>episodic</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Sat, 26 Dec 2026 06:45:16 +0100</lastBuildDate>
+  <lastBuildDate>Tue, 29 Dec 2026 06:00:09 +0100</lastBuildDate>
+  <item>
+   <title>Aflevering 14 · 29 december: weekoverzicht horeca 2027, Bidfood en UCP B2B</title>
+   <description>Weekoverzicht om fris in te stappen in het nieuwe ritme van dinsdag en donderdag: ING verwacht opnieuw een zwaar horecajaar in 2027, Bidfood verlengt met Sodexo, UCP publiceert de B2B-inkoopraad met SAP en commercetools, plus koers, aandeleninkoop en de kernpunten van de afgelopen week.</description>
+   <itunes:summary>Weekoverzicht om fris in te stappen in het nieuwe ritme van dinsdag en donderdag: ING verwacht opnieuw een zwaar horecajaar in 2027, Bidfood verlengt met Sodexo, UCP publiceert de B2B-inkoopraad met SAP en commercetools, plus koers, aandeleninkoop en de kernpunten van de afgelopen week.</itunes:summary>
+   <link>https://michaelhofsteenge-art.github.io/mijn-bots/sligro/#ep-2026-12-29</link>
+   <guid isPermaLink="false">sligro-podcast-2026-12-29</guid>
+   <pubDate>Tue, 29 Dec 2026 06:00:09 +0100</pubDate>
+   <enclosure url="https://michaelhofsteenge-art.github.io/mijn-bots/sligro/episodes/2026-12-29.mp3" length="6942339" type="audio/mpeg"/>
+   <itunes:duration>14:28</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:explicit>false</itunes:explicit>
+  </item>
   <item>
    <title>Aflevering 13 · 26 december: concurrentie, agentic supply chain en SAP Pay</title>
    <description>Korte Tweede Kerstdag-verdieping zonder nieuw materiaal: bewegingen bij Hanos, Bidfood, Makro en Lekkerland, TCS&#x27;s agentic supply chain en de Walmart-factcheck, plus SAP Pay en de EU AI Act.</description>

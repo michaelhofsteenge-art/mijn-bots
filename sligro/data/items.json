@@ -1,8 +1,542 @@
 {
- "generated": "2026-12-26T06:37+01:00",
- "count": 79,
- "reports": 22,
+ "generated": "2026-12-29T05:44+01:00",
+ "count": 93,
+ "reports": 24,
  "items": [
+  {
+   "id": "sligro/2026-12-28T07-16#13",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "12. Om in de gaten te houden",
+   "categories": [
+    "Sligro",
+    "Lab Digital",
+    "Concurrenten & groothandel",
+    "Horeca NL/BE",
+    "Regelgeving",
+    "AI, data & e-commerce",
+    "TCS",
+    "Economie & arbeidsmarkt",
+    "Energie & logistiek"
+   ],
+   "score": 83,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, partner Lab Digital en composable commerce, concurrenten en de foodservicemarkt.",
+   "facts": [
+    "UCP B2B Procurement Technical Council: afgehandeld — oprichtende leden gepubliceerd op 23 december, inclusief SAP en commercetools; geen foodservice-groothandel (blok 9).",
+    "Aandeleninkoop: update 21 december verwerkt (91,9% van het aandelenplafond; blok 2). Update van 28 december nog niet gepubliceerd bij het schrijven.",
+    "METRO-jaarverslag: geen nieuwe uitspraken over Makro NL of de TCS-IT-harmonisatie gevonden. Inhaalpunt: IT-beveiligingsincident METRO, status 18 december (blok 7).",
+    "Uitslag sociaal plan Makro: nog niet publiek gevonden; blijft open."
+   ],
+   "sources": [],
+   "chars": 1964,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#1",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "Samenvatting en conclusies",
+   "categories": [
+    "Sligro",
+    "Lab Digital",
+    "Concurrenten & groothandel",
+    "Horeca NL/BE",
+    "AI, data & e-commerce"
+   ],
+   "score": 72,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, partner Lab Digital en composable commerce, concurrenten en de foodservicemarkt.",
+   "facts": [
+    "Koersherstel in een dunne handelsweek. Het aandeel sloot op 24 december op €9,50, tegen €8,99 op 18 december (+5,67%). Het dagvolume op 24 december was laag (30.806 aandelen, handel tot 14:00 uur), dus het herstel moet niet te zwaar worden gewogen. De consensus blijft \"Houden\" (2× Houden, gemiddeld koersdoel €12,50). B…",
+    "Aandeleninkoop nadert het plafond sneller. Cumulatief zijn 1.016.890 aandelen ingekocht (€9,95 mln). Eigen berekening: er resteren 89.485 aandelen tot het plafond van 1.106.375. In het tempo van 40.900 per week is dat ruim twee weken, dus afronding rond begin/half januari 2027 is waarschijnlijk. Bron: persbericht 21 de…",
+    "Vooruitzicht 2027 voor horecaklanten blijft zwak. ING verwacht opnieuw een lichte volumedaling, hogere kosten (onder meer door het hogere minimumjeugdloon) en een tweedeling tussen sterke ketens en kwetsbare zelfstandigen. Daarnaast bleef volgens een KHN-peiling ruim de helft van de horeca met kerst geheel of gedeeltel…",
+    "Bidfood versterkt zijn positie bij grote contractcateraars. Na Vitam (2 december) verlengt Bidfood nu ook met Sodexo voor vijf jaar, met expliciete nadruk op \"data beter benutten\" en duurzaamheid. Bron: Out.of.Home Shops."
+   ],
+   "sources": [
+    {
+     "t": "nieuwspagina",
+     "u": "https://www.sligrofoodgroup.nl/nl/nieuws"
+    },
+    {
+     "t": "Euronext",
+     "u": "https://live.euronext.com/en/product/equities/NL0000817179-XAMS"
+    },
+    {
+     "t": "persbericht 21 december",
+     "u": "https://www.sligrofoodgroup.nl/sites/default/files/pdf/aandeleninkoopprogramma/2026%2012%2021%20Persbericht%20-%20Voortgang%20aandeleninkoopprogramma.pdf"
+    },
+    {
+     "t": "Sligro",
+     "u": "https://www.sligro.nl/nieuws/veiligheidswaarschuwingen/recall-runder-carpaccio.html"
+    },
+    {
+     "t": "Omroep Brabant",
+     "u": "https://www.omroepbrabant.nl/nieuws/6040947/sligro-roept-rundercarpaccio-terug-vanwege-ziekmakende-poepbacterie"
+    }
+   ],
+   "chars": 4873,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#10",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "9. AI, data, e-commerce en customer engagement",
+   "categories": [
+    "Sligro",
+    "Concurrenten & groothandel",
+    "Lab Digital",
+    "AI, data & e-commerce",
+    "TCS",
+    "Retail & consument"
+   ],
+   "score": 62,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, concurrenten en de foodservicemarkt, partner Lab Digital en composable commerce.",
+   "facts": [
+    "UCP B2B Procurement Technical Council — oprichtende leden gepubliceerd (23 december): op 23 december zijn in de UCP-governance de goedgekeurde oprichtende groepen van de B2B Procurement TC en de Local Services TC toegevoegd. De B2B-groep: Amazon Business, commercetools, GMO Payment Gateway, Google, Microsoft, Procurify…",
+    "Relevantie voor Sligro & TCS: de raad werkt aan zakelijke prijzen, goedkeuringsworkflows, inkooporders, facturatie en reconciliatie. Dat raakt precies Sligro's SAP-, commerce- en order-to-cash-landschap. Dat SAP en commercetools meeschrijven, maakt het onderwerp concreet voor de CIO.",
+    "Shopware: MCP-tool voor statuswijzigingen met proefrun (21 december): Shopware voegde de MCP-tool shopware-state-transition toe aan de ontwikkelversie (nog niet uitgebracht). Een AI-assistent kan orders, betalingen, terugbetalingen, retouren en offertes naar een nieuwe status zetten; dryRun staat standaard aan, zodat e…",
+    "Relevantie voor Sligro & TCS: een praktisch ontwerppatroon voor AI-agents in klantenservice en orderbeheer: eerst tonen, dan uitvoeren, met expliciete rechten per object."
+   ],
+   "sources": [
+    {
+     "t": "commit 23 december",
+     "u": "https://github.com/Universal-Commerce-Protocol/.github/commit/0184455"
+    },
+    {
+     "t": "UCP GOVERNANCE.md",
+     "u": "https://github.com/Universal-Commerce-Protocol/.github/blob/main/GOVERNANCE.md"
+    },
+    {
+     "t": "UCP MAINTAINERS.md",
+     "u": "https://github.com/Universal-Commerce-Protocol/.github/blob/main/MAINTAINERS.md"
+    },
+    {
+     "t": "UCP announcements",
+     "u": "https://ucp.dev/documentation/announcements/"
+    },
+    {
+     "t": "Agentic Commerce",
+     "u": "https://www.agentic-commerce.sh/en/news/shopware-mcp-state-transition-tool-refunds-dry-run/"
+    }
+   ],
+   "chars": 3202,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#11",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "10. Partner Lab Digital",
+   "categories": [
+    "Sligro",
+    "Lab Digital",
+    "AI, data & e-commerce",
+    "TCS",
+    "Concurrenten & groothandel"
+   ],
+   "score": 59,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, partner Lab Digital en composable commerce, AI, data en e-commerce in Sligro's plan.",
+   "facts": [
+    "Geen nieuwe publieke aankondigingen deze week (21–28 december):",
+    "Klanten en cases: labdigital.nl/work toont dezelfde 16 klantcases (o.a. Libra Energy, Frasers Group, HBM Machines, Danone, Zeeman, Louwman Group, Heijmans App). Geen nieuwe B2B- of foodservice-referenties.",
+    "Publicaties: op labdigital.nl/blog zijn de meest recente bijdragen nog van 1 december 2026.",
+    "Mensen en partnerschappen: geen publieke wijzigingen gevonden."
+   ],
+   "sources": [
+    {
+     "t": "labdigital.nl/work",
+     "u": "https://www.labdigital.nl/work"
+    },
+    {
+     "t": "labdigital.nl/blog",
+     "u": "https://www.labdigital.nl/blog"
+    },
+    {
+     "t": "commercetools-partnerpagina",
+     "u": "https://commercetools.com/partners/lab-digital"
+    }
+   ],
+   "chars": 1636,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#9",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "8. IT-innovaties en TCS-kansen per tower",
+   "categories": [
+    "Sligro",
+    "TCS",
+    "Horeca NL/BE",
+    "Retail & consument",
+    "AI, data & e-commerce",
+    "Concurrenten & groothandel",
+    "Regelgeving"
+   ],
+   "score": 46,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, TCS-kansen bij Sligro, Sligro's klanten in de horeca.",
+   "facts": [
+    "Inhaalpunt — TCS en Mondra, strategisch partnerschap (aangekondigd 16 december, niet in eerdere edities): een meerjarig go-to-market-partnerschap waarin TCS Britse en Europese foodretailers helpt het AI-platform van Mondra in te zetten: een \"digital twin\" van de voedselketen met productdata over CO₂, kosten, herkomst e…",
+    "Logistics / Supply Chain & duurzaamheid: het Mondra-partnerschap is een publiek voorbeeld van TCS op productniveau-data voor herkomst, kosten en CO₂; bruikbaar als gesprekshaak voor Sligro's duurzaamheidsrapportages en supply-chainplanning, met de kanttekening dat het om retail gaat.",
+    "AI & Digital Analytics: de UCP B2B Procurement TC (blok 9) maakt \"agent-ready\" order-, prijs- en factuurdata een concreet thema voor Sligro's AI Centre.",
+    "Customer Experience & Digital CX: de terugroepactie (blok 3) illustreert het belang van snelle, gerichte klantcommunicatie; geen aanleiding voor conclusies over Sligro's systemen."
+   ],
+   "sources": [
+    {
+     "t": "TCS-newsroom",
+     "u": "https://www.tcs.com/who-we-are/newsroom"
+    },
+    {
+     "t": "Process and Control Today",
+     "u": "https://www.pandct.com/news/tcs-and-mondra-partner-to-build-resilient-ai-enabled-supply-chains-for-food-retailers/"
+    }
+   ],
+   "chars": 2090,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#2",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "1. Top 3 van de week",
+   "categories": [
+    "Sligro",
+    "Concurrenten & groothandel",
+    "Horeca NL/BE",
+    "AI, data & e-commerce",
+    "Lab Digital",
+    "TCS"
+   ],
+   "score": 44,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, concurrenten en de foodservicemarkt, Sligro's klanten in de horeca.",
+   "facts": [
+    "ING voorziet opnieuw een zwaar jaar voor de horeca in 2027 (23 december). ING verwacht opnieuw een lichte volumedaling en verdere kostenstijgingen; vooral de verhoging van het minimumjeugdloon per 1 januari 2027 raakt de sector. Na +4,5% in 2026 verwacht ING voor 2027 een gemiddelde stijging van de horecaprijzen van 3,…",
+    "UCP publiceert de oprichtende leden van de B2B Procurement Technical Council (23 december). De door de Governing Council goedgekeurde oprichtende groep bestaat uit Amazon Business, commercetools, GMO Payment Gateway, Google, Microsoft, Procurify, SAP, Shopify, Shopware, Vroozi, Wholesail en Workday; vier zetels staan n…",
+    "Bidfood sluit nieuw vijfjarig contract met Sodexo (21 december). Na een uitgebreid tendertraject blijft Sodexo voor al zijn Nederlandse locaties samenwerken met Bidfood; de samenwerking duurt inmiddels dertig jaar. De afspraken bevatten meetbare doelen voor CO₂-reductie, sociale inclusie en duurzaamheidsprestaties (ond…"
+   ],
+   "sources": [
+    {
+     "t": "Out.of.Home Shops",
+     "u": "https://www.outofhome-shops.nl/ing-voorziet-opnieuw-zwaar-jaar-voor-horeca-in-2027"
+    },
+    {
+     "t": "commit 23 december",
+     "u": "https://github.com/Universal-Commerce-Protocol/.github/commit/0184455"
+    },
+    {
+     "t": "UCP MAINTAINERS.md",
+     "u": "https://github.com/Universal-Commerce-Protocol/.github/blob/main/MAINTAINERS.md"
+    },
+    {
+     "t": "UCP announcements",
+     "u": "https://ucp.dev/documentation/announcements/"
+    },
+    {
+     "t": "Out.of.Home Shops",
+     "u": "https://www.outofhome-shops.nl/sodexo-en-bidfood-blijven-samenwerken"
+    }
+   ],
+   "chars": 2180,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#8",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "7. Concurrenten en markt",
+   "categories": [
+    "Sligro",
+    "Concurrenten & groothandel",
+    "Retail & consument",
+    "Regelgeving",
+    "TCS"
+   ],
+   "score": 44,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, concurrenten en de foodservicemarkt, retail- en consumententrends.",
+   "facts": [
+    "Bidfood — Sodexo verlengt voor vijf jaar (21 december): zie blok 1. Bidfood en Sodexo willen onder meer slimmer en duurzamer werken door data beter te benutten, voedselverspilling tegen te gaan en het assortiment te verduurzamen. Bron: Out.of.Home Shops.",
+    "Bidfood — voedselbanken (23 december): ruim 450 medewerkers van Unilever en Bidfood pakten begin december 45.000 feestpakketten in voor klanten van de voedselbanken. Bron: Levensmiddelenkrant.",
+    "Vitam naar Bidfood per 1 januari (opvolging): het bericht van 2 december noemt de vorige leverancier niet; impact op Sligro blijft niet bevestigd. Bron: Out.of.Home Shops.",
+    "Makro Nederland — sociaal plan (opvolging): de pagina van De Unie vermeldt nog steeds alleen het principeakkoord van 27 november en de stemming tot 10 december; een uitslag is niet gevonden. Bron: De Unie."
+   ],
+   "sources": [
+    {
+     "t": "Out.of.Home Shops",
+     "u": "https://www.outofhome-shops.nl/sodexo-en-bidfood-blijven-samenwerken"
+    },
+    {
+     "t": "Levensmiddelenkrant",
+     "u": "https://www.levensmiddelenkrant.nl/kerstgedachte-overspoelt-de-voedselbanken-ook-dit-jaar"
+    },
+    {
+     "t": "Out.of.Home Shops",
+     "u": "https://www.outofhome-shops.nl/vitam-kiest-voor-bidfood-als-landelijke-leverancier"
+    },
+    {
+     "t": "De Unie",
+     "u": "https://www.unie.nl/jouw-cao-en-branche/makro-principeakkoord-over-nieuw-sociaal-plan"
+    },
+    {
+     "t": "METRO AG newsroom",
+     "u": "https://newsroom.metroag.de/en"
+    }
+   ],
+   "chars": 2764,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#6",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "5. Zorgen en risico's",
+   "categories": [
+    "Sligro",
+    "Horeca NL/BE",
+    "Regelgeving",
+    "Economie & arbeidsmarkt",
+    "Concurrenten & groothandel",
+    "TCS"
+   ],
+   "score": 38,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, Sligro's klanten in de horeca, regelgeving die Sligro raakt.",
+   "facts": [
+    "ING: opnieuw een zwaar jaar voor de horeca in 2027 (23 december): ING verwacht dat consumenten in de eerste helft van 2027 terughoudend blijven, met minder gasten en oplopende kosten. Horecaondernemers kunnen kosten steeds moeilijker doorberekenen; een op de vijf noemt de eigen schuldenlast problematisch, deels nog cor…",
+    "Kerstsluiting in de horeca (21 december): volgens een KHN-peiling onder 379 ondernemers hield 34,3% de deuren met kerst volledig dicht en ging 19,3% alleen deels open; 46,4% draaide de hele kerst door. Bijna een kwart vond openblijven niet rendabel. Bron: DGKI.",
+    "Horeca-cao (opvolging): geen nieuw vervolg gevonden na het vastlopen van de onderhandelingen op 17 december. De huidige cao loopt op 31 december 2026 af; De Horecabond wil begin 2027 opnieuw aan tafel. Bron: KHN, De Horecabond.",
+    "Faillissementen: in het weekoverzicht van 23 december stond de horeca met 3 zaken niet meer in de top 3; over de laatste zeven dagen waren er 48 bekendmakingen, tegen 68 in de week ervoor. Kanttekening: feestdagen vertekenen deze cijfers. De CBS-maandcijfers over december volgen rond half januari. Bron: failliet.org, 2…"
+   ],
+   "sources": [
+    {
+     "t": "Out.of.Home Shops",
+     "u": "https://www.outofhome-shops.nl/ing-voorziet-opnieuw-zwaar-jaar-voor-horeca-in-2027"
+    },
+    {
+     "t": "DGKI",
+     "u": "https://dgki.nl/posts/0235a09-horeca-kerstdagen/"
+    },
+    {
+     "t": "KHN",
+     "u": "https://khn.nl/nieuws/geen-akkoord-over-nieuwe-horeca-cao-per-1-januari-2027"
+    },
+    {
+     "t": "De Horecabond",
+     "u": "https://dehorecabond.nl/nieuws/horeca/geen-cao-horeca-2027"
+    },
+    {
+     "t": "failliet.org, 23 december",
+     "u": "https://failliet.org/nieuws/2026-12-23"
+    }
+   ],
+   "chars": 2298,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#12",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "11. Gespreksstarters voor directie en CIO",
+   "categories": [
+    "Sligro",
+    "Concurrenten & groothandel",
+    "AI, data & e-commerce",
+    "Lab Digital",
+    "Horeca NL/BE",
+    "Regelgeving"
+   ],
+   "score": 37,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, concurrenten en de foodservicemarkt, AI, data en e-commerce in Sligro's plan.",
+   "facts": [
+    "Voor CEO/CFO (klantvooruitzicht 2027): \"ING verwacht op 23 december opnieuw een zwaar jaar voor de horeca in 2027, met een lichte volumedaling, hogere kosten en een groeiende tweedeling tussen sterke ketens en kwetsbare zelfstandigen. Hoe differentiëren jullie in 2027 kredietbeleid, prijzen en service tussen die twee g…",
+    "Voor de CIO (B2B agentic commerce en standaarden): \"Op 23 december publiceerde UCP de oprichtende leden van zijn B2B Procurement Technical Council, met onder meer SAP en commercetools. Die raad gaat over zakelijke prijzen, inkooporders, facturatie en reconciliatie. Willen jullie deze standaard volgen bij de SAP S/4HANA…",
+    "Voor de CIO & Digital/Commerce-team (governance van AI-agents): \"Shopware bouwt MCP-tools waarbij een AI-assistent eerst in een proefrun laat zien wat hij aan orders, terugbetalingen of offertes zou wijzigen. Welke acties mag een AI-assistent bij Sligro straks zelfstandig uitvoeren, en welke alleen na menselijke goedke…",
+    "Voor de commercieel directeur / national accounts (concurrentie bij cateraars): \"Bidfood verlengde op 21 december met Sodexo voor vijf jaar en noemt daarbij expliciet het beter benutten van data en duurzaamheid. Welke data- en duurzaamheidsrapportages verwachten grote contractcateraars van Sligro, en kunnen we die vand…"
+   ],
+   "sources": [],
+   "chars": 1435,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#3",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "2. Cijfers en financiële prestaties",
+   "categories": [
+    "Sligro",
+    "TCS"
+   ],
+   "score": 22,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, TCS-kansen bij Sligro.",
+   "facts": [
+    "Koers en beurswaarde: Sligro sloot donderdag 24 december (verkorte handel, laatste transactie 14:00 CET) op €9,50, tegen €8,99 op vrijdag 18 december: +5,67%. Tussenliggende slotkoersen: 21 december €9,13, 22 december €9,28, 23 december €9,37. Op 25, 26 en 27 december was de beurs gesloten; op 28 december was bij het s…",
+    "Analisten en koersdoelen: ongewijzigd. De consensus op IEX staat op 0 Kopen, 2 Houden, 0 Verkopen met een gemiddeld koersdoel van €12,50 (Degroof Petercam: Houden, €11,00 op 15 oktober; ABN AMRO Oddo: Houden, €14,00 op 11 juni). Bron: IEX adviezen.",
+    "Aandeleninkoopprogramma (update 21 december): in de periode 14 t/m 18 december kocht Sligro 40.900 aandelen in voor €373.223,06 tegen een gemiddelde koers van €9,1253 (week ervoor 37.136). Cumulatief (24 juli t/m 18 december) staat de teller op 1.016.890 aandelen voor €9.947.536,94 (gemiddeld €9,7823). Eigen berekening…",
+    "IR-kalender: ongewijzigd. Eerstvolgende moment: 4 februari 2027 (voorlopige jaarcijfers 2026, unaudited). Voor januari 2027 staat nog steeds geen apart jaaromzetbericht op de kalender (in 2026 verscheen dat op 8 januari). Bron: IR-kalender."
+   ],
+   "sources": [
+    {
+     "t": "Euronext",
+     "u": "https://live.euronext.com/en/product/equities/NL0000817179-XAMS"
+    },
+    {
+     "t": "IEX adviezen",
+     "u": "https://www.iex.nl/Aandeel-Koers/11951/Sligro-Food-Group/Adviezen.aspx"
+    },
+    {
+     "t": "persbericht 21 december",
+     "u": "https://www.sligrofoodgroup.nl/sites/default/files/pdf/aandeleninkoopprogramma/2026%2012%2021%20Persbericht%20-%20Voortgang%20aandeleninkoopprogramma.pdf"
+    },
+    {
+     "t": "overzichtspagina",
+     "u": "https://sligrofoodgroup.nl/nl/aandeleninkoopprogramma"
+    },
+    {
+     "t": "IR-kalender",
+     "u": "https://www.sligrofoodgroup.nl/nl/investor-relations/kalender"
+    }
+   ],
+   "chars": 2504,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#4",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "3. Persberichten en nieuws",
+   "categories": [
+    "Sligro",
+    "TCS"
+   ],
+   "score": 22,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, TCS-kansen bij Sligro.",
+   "facts": [
+    "21 december, Sligro Food Group: wekelijkse voortgangsupdate van het aandeleninkoopprogramma (zie blok 2). Bron: persbericht 21 december.",
+    "25 december, terugroepactie Kaldenberg rundercarpaccio: Sligro gaf een veiligheidswaarschuwing af voor Kaldenberg rundercarpaccio (10 x 80 gram, artikelnummer 32336) met specifieke houdbaarheidsdata tussen 20 oktober en 28 november 2027, omdat het product volgens de leverancier mogelijk STEC bevat. Klanten krijgen het …",
+    "Geen overige persberichten: op de nieuwspagina van Sligro Food Group zijn tussen 21 en 28 december geen nieuwe berichten geplaatst."
+   ],
+   "sources": [
+    {
+     "t": "persbericht 21 december",
+     "u": "https://www.sligrofoodgroup.nl/sites/default/files/pdf/aandeleninkoopprogramma/2026%2012%2021%20Persbericht%20-%20Voortgang%20aandeleninkoopprogramma.pdf"
+    },
+    {
+     "t": "Sligro",
+     "u": "https://www.sligro.nl/nieuws/veiligheidswaarschuwingen/recall-runder-carpaccio.html"
+    },
+    {
+     "t": "Transport Online",
+     "u": "https://www.transport-online.nl/149390/sligro-waarschuwt-voor-rundercarpaccio-met-mogelijk-gevaarlijke-e-coli-bacterie/"
+    },
+    {
+     "t": "Omroep Brabant",
+     "u": "https://www.omroepbrabant.nl/nieuws/6040947/sligro-roept-rundercarpaccio-terug-vanwege-ziekmakende-poepbacterie"
+    },
+    {
+     "t": "nieuwspagina van Sligro Food Group",
+     "u": "https://www.sligrofoodgroup.nl/nl/nieuws"
+    }
+   ],
+   "chars": 1640,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#7",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "6. Strategie en nieuwe ontwikkelingen",
+   "categories": [
+    "Sligro",
+    "AI, data & e-commerce",
+    "TCS",
+    "Energie & logistiek"
+   ],
+   "score": 17,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, AI, data en e-commerce in Sligro's plan, TCS-kansen bij Sligro.",
+   "facts": [
+    "Geen nieuwe publieke strategie-aankondigingen van Sligro deze week rond het Capital Markets Day-plan 2026–2030 (CRM, consolidatie van IT-partners, SAP S/4HANA, mechanisatie, AI Centre of energiemanagement). Wat betekent dit voor TCS: gebruik de rustige periode om intern vast te stellen welke 2027-mijlpalen voor CRM, SA…"
+   ],
+   "sources": [],
+   "chars": 461,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "klimaatonderzoek/2026-12-28T07-17#3",
+   "bot": "klimaatonderzoek",
+   "botName": "Klimaat Kritisch Onderzoek – Algemeen",
+   "date": "2026-12-28",
+   "report": "KLIMAAT & ENERGIE — WEKELIJKSE KRITISCHE WETENSCHAPSMONITOR — 28 december 2026 (periode 21 – 27 december 2026)",
+   "title": "3. Nederlandse energietransitie, netcongestie en kosten",
+   "categories": [
+    "Energie & logistiek"
+   ],
+   "score": 8,
+   "why": "Relevant voor Sligro: energie, netcongestie en de elektrische vloot.",
+   "facts": [
+    "Geverifieerde bevinding: Enexis (17-12-2026) meldt geen nieuwe knelpunten, één nieuw congestieonderzoek voor afname in Groningen (Weiwerd, van fase 1a naar fase 2; klanten blijven op de wachtlijst), en dat de eerste vrijgave capaciteit opleverde voor 3.118 aansluitingen (182 MW) in Groningen, Drenthe, Overijssel, Noord…",
+    "Onafhankelijke beoordeling: De berichten van 22–24 december voegen geen nieuwe meetgegevens toe, maar bevestigen de lijn dat lagere vraagverwachtingen regionaal ruimte geven, terwijl uitbreiding noodzakelijk blijft. Dat \"de stroomfiles langzaam oplossen\" is een journalistieke samenvatting en geen kwantitatieve uitkomst…",
+    "Onzekerheid: De Volkskrant- en Industrylinqs-artikelen zijn alleen via zoekresultaten en koppen gezien; de volledige tekst is niet gelezen. Primaire TenneT-rapporten van deze week zijn er niet aangetroffen."
+   ],
+   "sources": [],
+   "chars": 2278,
+   "file": "updates/klimaatonderzoek/2026-12-28T07-17.md",
+   "firstSeen": "2026-12-29"
+  },
+  {
+   "id": "sligro/2026-12-28T07-16#5",
+   "bot": "sligro",
+   "botName": "Sligro",
+   "date": "2026-12-28",
+   "report": "Sligro — weekupdate 28 december 2026",
+   "title": "4. Management en governance",
+   "categories": [
+    "Sligro",
+    "TCS"
+   ],
+   "score": 2,
+   "why": "Relevant voor Sligro: gaat direct over Sligro, TCS-kansen bij Sligro.",
+   "facts": [
+    "Geen nieuws deze week. Er zijn geen benoemingen, vertrekken of wijzigingen in de Raad van Bestuur, Raad van Commissarissen of de Belgische directie gevonden. Wat betekent dit voor TCS: geen wijziging in het bestuurlijke speelveld richting de jaarcijfers op 4 februari 2027. ---"
+   ],
+   "sources": [],
+   "chars": 284,
+   "file": "updates/sligro/2026-12-28T07-16.md",
+   "firstSeen": "2026-12-29"
+  },
   {
    "id": "sligro/2026-12-21T07-23#1",
    "bot": "sligro",
