@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T09:15:56+01:00",
+  "generated_at": "2026-12-29T09:16:45+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -672,8 +672,8 @@
       "text": "Vitemine d en wishkey kopen",
       "due": "2026-12-29T09:00",
       "created": "2026-12-28T19:34:17",
-      "status": "gepland",
-      "remindedAt": null
+      "status": "herinnerd",
+      "remindedAt": "2026-12-29T09:16:42"
     },
     {
       "id": "r-8fdb48c489",
