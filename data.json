@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T21:32:07+01:00",
+  "generated_at": "2026-12-29T08:08:34+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-29T08:08+01:00",
+          "markdown": "**Actie nodig**\n\nOpen mailacties (dinsdag 29 december):\n\n**Wanneer het uitkomt**\n- Anne Robijn, Johannes Hospitium Vleuten (Outlook): scholing Voetmassage en Aromatherapie op woensdagmiddag 27 januari 2027 van 14.30 tot 16.30 uur, of dinsdagavond 16 februari 2027 van 18.30 tot 20.30 uur, in het JHV. Aanmelden bij Rinske via rinske@hospitiumvleuten.nl en het tijdstip vermelden. Er is een maximum aantal deelnemers. (nieuw) [id:hospitium-scholing-voetmassage]\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
+        },
+        {
           "date": "2026-12-28T12:02+01:00",
           "markdown": "**Actie nodig**\n\n**Nieuw**\n- Hospitium Vleuten (Outlook): dhr. Z.S.G. Stegen (Zjef) van kamer 3 is vanmorgen rond 4:45 overleden. De uitgeleide is vanavond rond 19:00. [id:hospitium-uitgeleide-stegen-28dec]\n- Anne Robijn, Johannes Hospitium Vleuten (Outlook): scholing Voetmassage en Aromatherapie op woensdagmiddag 27 januari 2027 van 14.30 tot 16.30 uur, of dinsdagavond 16 februari 2027 van 18.30 tot 20.30 uur, in het JHV. Aanmelden bij Rinske via rinske@hospitiumvleuten.nl en het tijdstip vermelden. Er is een maximum aantal deelnemers. [id:hospitium-scholing-voetmassage]\n\nVerder nog open:\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
         },
         {
           "date": "2026-12-28T08:09+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (maandag 28 december):\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
-        },
-        {
-          "date": "2026-12-27T10:08+01:00",
-          "markdown": "**Actie nodig**\n\n**Nieuw**\n- Hospitium Vleuten (Outlook): namens de familie is de rouwkaart van Corrie van Meenen gestuurd. De afscheidsdienst is dinsdag 29 december om 13.30 uur in De Torenpleinkerk, Schoolstraat 5 in Vleuten. Daarna is de begrafenis rond 14.45 uur op de Protestantse Begraafplaats, Europaweg 18 in Vleuten. Je bent welkom; er wordt geen reactie gevraagd. [id:hospitium-afscheid-corrie-29dec]\n\nVerder nog open:\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
         }
       ]
     },
