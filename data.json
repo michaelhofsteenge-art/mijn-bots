@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T13:33:37+01:00",
+  "generated_at": "2026-12-30T14:08:17+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,15 +120,15 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2026-12-30T14:08+01:00",
+          "markdown": "**Actie nodig**\n\n**Nieuw**\n- Herma (Outlook): vraagt of het oké is dat ze op vrijdag 1 januari of zaterdag 2 januari naar 'Gevoelde kunst' kijkt, omdat ze anders de hele vakantie met de opleiding bezig is. Laat haar weten of je daarmee akkoord bent. [id:avgw-gevoelde-kunst-herma-30dec]\n\nVerder nog open:\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
+        },
+        {
           "date": "2026-12-30T08:12+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (woensdag 30 december):\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
         },
         {
           "date": "2026-12-29T08:09+01:00",
-          "markdown": "**Actie nodig**\n\nOpen mailacties (dinsdag 29 december):\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
-        },
-        {
-          "date": "2026-12-29T08:08+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (dinsdag 29 december):\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
         }
       ]
