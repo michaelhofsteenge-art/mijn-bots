@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T15:35:08+01:00",
+  "generated_at": "2027-01-01T16:37:55+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -655,8 +655,9 @@
       "text": "Zorgverzekering uitzoeken",
       "due": "2026-12-28T09:00",
       "created": "2026-12-27T12:46:48",
-      "status": "herinnerd",
-      "remindedAt": "2026-12-28T09:11:23"
+      "status": "afgerond",
+      "remindedAt": "2026-12-28T09:11:23",
+      "doneAt": "2027-01-01T15:28:21"
     },
     {
       "id": "r-d98640406a",
@@ -672,8 +673,9 @@
       "text": "Vitemine d en kaarsen kopen",
       "due": "2026-12-29T09:00",
       "created": "2026-12-28T19:34:17",
-      "status": "herinnerd",
-      "remindedAt": "2026-12-29T09:16:42"
+      "status": "afgerond",
+      "remindedAt": "2026-12-29T09:16:42",
+      "doneAt": "2027-01-01T15:28:26"
     },
     {
       "id": "r-8fdb48c489",
@@ -682,6 +684,14 @@
       "created": "2026-12-09T23:36:37",
       "status": "herinnerd",
       "remindedAt": "2027-01-01T09:17:56"
+    },
+    {
+      "id": "r-5c483a6e47",
+      "text": "Pinkerweekend groep vastleggen",
+      "due": "2027-01-02T09:00",
+      "created": "2027-01-01T15:29:05",
+      "status": "gepland",
+      "remindedAt": null
     }
   ]
 }
