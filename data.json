@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T21:28:40+01:00",
+  "generated_at": "2027-01-02T08:04:24+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -120,16 +120,16 @@
       "subtitle": "Mails waar je op moet reageren",
       "updates": [
         {
+          "date": "2027-01-02T08:04+01:00",
+          "markdown": "**Actie nodig**\n\nOpen mailacties (zaterdag 2 januari):\n\n**Vandaag**\n- MijnOverheid (Outlook): er staat een ongelezen bericht van de Belastingdienst in je Berichtenbox op MijnOverheid. Lees het zo snel mogelijk; mogelijk moet je actie ondernemen. (nieuw) [id:mijnoverheid-belastingdienst-2jan]\n\n**Wanneer het uitkomt**\n- NGF (Outlook): je persoonsgegevens uit de NGF-ledendatabase zijn gelekt. Je hoeft niets te doen, maar wees extra alert op phishing, ook als een bericht van de NGF lijkt te komen. (nieuw) [id:ngf-datalek-2jan]\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
+        },
+        {
           "date": "2027-01-01T08:05+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (vrijdag 1 januari):\n\n**Wanneer het uitkomt**\n- Nationale-Nederlanden (Outlook): er staat een nieuw bericht voor je klaar op Mijn NN Zorgverzekering. Bekijk het bericht. [id:nn-zorg-bericht-1jan]\n- Lineke Berkelaar, Hospitium Vleuten (Outlook): Joke Breunisse ligt in het UMC Utrecht. Lineke stelt voor haar kaarten te sturen, naar Joke Breunissen, C2 west - kamer 25, p/a UMC Utrecht, Postbus 85500, 3508 GA Utrecht. Je kunt haar een kaart sturen als je wilt. [id:hospitium-kaart-joke-breunisse]\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
         },
         {
           "date": "2027-01-01T08:04+01:00",
           "markdown": "**Actie nodig**\n\nOpen mailacties (vrijdag 1 januari):\n\n**Wanneer het uitkomt**\n- Nationale-Nederlanden (Outlook): er staat een nieuw bericht voor je klaar op Mijn NN Zorgverzekering. Bekijk het bericht. [id:nn-zorg-bericht-1jan]\n- Lineke Berkelaar, Hospitium Vleuten (Outlook): Joke Breunisse ligt in het UMC Utrecht. Lineke stelt voor haar kaarten te sturen, naar Joke Breunissen, C2 west - kamer 25, p/a UMC Utrecht, Postbus 85500, 3508 GA Utrecht. Je kunt haar een kaart sturen als je wilt. [id:hospitium-kaart-joke-breunisse]\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
-        },
-        {
-          "date": "2026-12-31T08:04+01:00",
-          "markdown": "**Actie nodig**\n\nOpen mailacties (donderdag 31 december):\n\n**Wanneer het uitkomt**\n- Feenstra (Outlook): cv-ketelonderhoud donderdag 14 januari 2027 tussen 07:30 en 10:00, Zilverschoonlaan 6. Zet het in je agenda. [id:feenstra-cv-14jan]\n\n**Voor Quinten**\n- Uyên (Gmail Quinten): tandartsafspraak voor Quinten en Uyên op woensdag 23 juni 2027 om 08:00 bij Tandartsenpraktijk Leidsche Rijn. Zet het in de agenda. [id:quinten-tandarts-23jun]"
         }
       ]
     },
@@ -690,6 +690,14 @@
       "text": "Pinkerweekend groep vastleggen",
       "due": "2027-01-02T09:00",
       "created": "2027-01-01T15:29:05",
+      "status": "gepland",
+      "remindedAt": null
+    },
+    {
+      "id": "r-0403b0bb72",
+      "text": "Opzeggen Evernote",
+      "due": "2027-01-02T09:00",
+      "created": "2027-01-01T23:00:13",
       "status": "gepland",
       "remindedAt": null
     }
