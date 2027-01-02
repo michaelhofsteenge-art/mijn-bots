@@ -327,5 +327,13 @@
     "status": "afgerond",
     "remindedAt": "2027-01-02T09:10:37",
     "doneAt": "2027-01-02T10:37:01"
+  },
+  {
+    "id": "r-2d63f3bb60",
+    "text": "26 jan q oogarts",
+    "due": "2027-01-22T09:00",
+    "created": "2027-01-02T16:59:41",
+    "status": "gepland",
+    "remindedAt": null
   }
 ]

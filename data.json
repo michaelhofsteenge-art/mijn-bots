@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T16:31:27+01:00",
+  "generated_at": "2027-01-02T17:29:53+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -701,6 +701,14 @@
       "status": "afgerond",
       "remindedAt": "2027-01-02T09:10:37",
       "doneAt": "2027-01-02T10:37:01"
+    },
+    {
+      "id": "r-2d63f3bb60",
+      "text": "26 jan q oogarts",
+      "due": "2027-01-22T09:00",
+      "created": "2027-01-02T16:59:41",
+      "status": "gepland",
+      "remindedAt": null
     }
   ]
 }
