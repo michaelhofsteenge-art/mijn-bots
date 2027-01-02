@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T08:31:35+01:00",
+  "generated_at": "2027-01-02T09:10:40+01:00",
   "bots": [
     {
       "id": "9a6d0150-5f98-4827-9e94-ec044c5b3054",
@@ -690,16 +690,16 @@
       "text": "Pinkerweekend groep vastleggen",
       "due": "2027-01-02T09:00",
       "created": "2027-01-01T15:29:05",
-      "status": "gepland",
-      "remindedAt": null
+      "status": "herinnerd",
+      "remindedAt": "2027-01-02T09:10:34"
     },
     {
       "id": "r-0403b0bb72",
       "text": "Opzeggen Evernote",
       "due": "2027-01-02T09:00",
       "created": "2027-01-01T23:00:13",
-      "status": "gepland",
-      "remindedAt": null
+      "status": "herinnerd",
+      "remindedAt": "2027-01-02T09:10:37"
     }
   ]
 }
